@@ -12,20 +12,30 @@ import net.minecraft.util.Mth;
 
 /** Movement for the Ankylosaurus: a low, swaying tank with a tail that does the talking. */
 public class AnkylosaurusModel extends EntityModel<HeavyRenderState> {
-    private final ModelPart body;
-    private final ModelPart neck;
+    protected final ModelPart body;
+    protected final ModelPart neck;
     private final ModelPart head;
     private final ModelPart jaw;
     private final ModelPart saddle;
     private final ModelPart club;
-    private final ModelPart[] tail = new ModelPart[5];
+    protected final ModelPart[] tail = new ModelPart[5];
     private final QuadrupedLeg leftFront;
     private final QuadrupedLeg rightFront;
     private final QuadrupedLeg leftBack;
     private final QuadrupedLeg rightBack;
 
+    private final float reachWalk;
+    private final float reachRun;
+
     public AnkylosaurusModel(ModelPart baked) {
+        this(baked, new float[] {22, 10, 9}, new float[] {26, 12, 11}, 7, 10);      // same numbers as tools/dinos/ankylosaurus.py
+    }
+
+    /** Legs: height of the joint, upper bone, lower bone, in pixels. */
+    protected AnkylosaurusModel(ModelPart baked, float[] front, float[] back, float reachWalk, float reachRun) {
         super(baked);
+        this.reachWalk = reachWalk;
+        this.reachRun = reachRun;
         ModelPart root = baked.getChild("root");
         body = root.getChild("body");
         neck = body.getChild("neck");
@@ -37,11 +47,10 @@ public class AnkylosaurusModel extends EntityModel<HeavyRenderState> {
         }
         saddle = body.getChild("saddle");
         club = parent.getChild("club");
-        // Same numbers as tools/dinos/ankylosaurus.py.
-        leftFront = new QuadrupedLeg(root, "left_front", 22, 10, 9, 5, 1);
-        rightFront = new QuadrupedLeg(root, "right_front", 22, 10, 9, 5, 1);
-        leftBack = new QuadrupedLeg(root, "left_back", 26, 12, 11, 5, -1);
-        rightBack = new QuadrupedLeg(root, "right_back", 26, 12, 11, 5, -1);
+        leftFront = new QuadrupedLeg(root, "left_front", front[0], front[1], front[2], 5, 1);
+        rightFront = new QuadrupedLeg(root, "right_front", front[0], front[1], front[2], 5, 1);
+        leftBack = new QuadrupedLeg(root, "left_back", back[0], back[1], back[2], 5, -1);
+        rightBack = new QuadrupedLeg(root, "right_back", back[0], back[1], back[2], 5, -1);
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -124,7 +133,7 @@ public class AnkylosaurusModel extends EntityModel<HeavyRenderState> {
         bob -= 2.5F * angry + 8 * flat;
 
         body.y -= bob;
-        float reach = Mth.lerp(s.run, 7, 10);
+        float reach = Mth.lerp(s.run, reachWalk, reachRun);
         leftFront.pose(s.gait + 0.25F, bob, walk, s.run, reach, 0, 0);
         rightFront.pose(s.gait + 0.75F, bob, walk, s.run, reach, -1, 0);
         leftBack.pose(s.gait, bob, walk, s.run, reach, 1, 0);

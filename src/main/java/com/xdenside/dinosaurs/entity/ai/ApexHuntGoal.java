@@ -89,7 +89,7 @@ public final class ApexHuntGoal extends Goal {
             }
             case CHARGE -> {
                 dino.setMood(Mood.CHARGE);
-                run = new ChargeRun(dino, dino.getTarget(), CHARGE_SPEED, 5);
+                run = new ChargeRun(dino, dino.getTarget(), CHARGE_SPEED, dino.mouth());
             }
             case CHASE -> dino.setMood(Mood.HUNT);
         }
@@ -156,7 +156,7 @@ public final class ApexHuntGoal extends Goal {
             dino.startAction(Action.BITE);
             return;
         }
-        if (distance < 6) {
+        if (distance < dino.mouth() + 1) {
             dino.getNavigation().stop();
             turnTowards(target, 7);
         } else if (phaseTicks % 6 == 0) {

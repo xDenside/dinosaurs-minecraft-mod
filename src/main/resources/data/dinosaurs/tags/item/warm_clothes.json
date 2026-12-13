@@ -1,0 +1,12 @@
+{
+  "values": [
+    "dinosaurs:hide_hood",
+    "dinosaurs:hide_coat",
+    "dinosaurs:hide_trousers",
+    "dinosaurs:hide_boots",
+    "minecraft:leather_helmet",
+    "minecraft:leather_chestplate",
+    "minecraft:leather_leggings",
+    "minecraft:leather_boots"
+  ]
+}

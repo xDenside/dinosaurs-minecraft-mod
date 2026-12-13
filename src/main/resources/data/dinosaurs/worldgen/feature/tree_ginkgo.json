@@ -1,0 +1,17 @@
+{
+  "type": "dinosaurs:prehistoric_tree",
+  "shape": "ginkgo",
+  "min_height": 11,
+  "max_height": 20,
+  "log": "dinosaurs:araucaria_log",
+  "wood": "dinosaurs:araucaria_wood",
+  "leaves": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "dinosaurs:ginkgo_leaves",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -74,7 +74,7 @@ public final class BehaviorGoals {
         dino.goalSelector.addGoal(5, new PatrolGoal(dino));
         dino.goalSelector.addGoal(6, new RandomLookAroundGoal(dino));
 
-        dino.targetSelector.addGoal(1, new HurtByTargetGoal(dino));
+        dino.targetSelector.addGoal(1, new HurtByTargetGoal(dino));      // a mate joins in by itself, see ApexPredatorEntity.tick
         dino.targetSelector.addGoal(2, new CompanionGoals.StandBy(dino));
         dino.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(dino, Player.class, 10, true, false, (prey, level) -> !dino.isTame() && !dino.full()));
         // Hungry only now and then, so it does not empty the valley.

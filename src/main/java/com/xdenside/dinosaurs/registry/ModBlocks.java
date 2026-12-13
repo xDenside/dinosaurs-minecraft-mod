@@ -58,6 +58,9 @@ public final class ModBlocks {
     public static final DeferredBlock<Block> BANDED_LIMESTONE = BLOCKS.registerSimpleBlock("banded_limestone", ROCK);
     public static final DeferredBlock<Block> MOSSY_LIMESTONE = BLOCKS.registerSimpleBlock("mossy_limestone", ROCK);
     /** Lies under waterfalls and throws up their mist. */
+    /** The pale crust of a hot spring. It glows a little, which also keeps the water from freezing. */
+    public static final DeferredBlock<SprayBlock> SINTER = BLOCKS.registerBlock("sinter", SprayBlock::new, () -> BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE)
+            .strength(1, 3).requiresCorrectToolForDrops().sound(SoundType.CALCITE).lightLevel(state -> 13));
     public static final DeferredBlock<SprayBlock> WET_LIMESTONE = BLOCKS.registerBlock("wet_limestone", SprayBlock::new, ROCK);
     public static final DeferredBlock<Block> FOREST_FLOOR = BLOCKS.registerSimpleBlock("forest_floor",
             () -> BlockBehaviour.Properties.ofFullCopy(Blocks.PODZOL).sound(SoundType.ROOTED_DIRT));
@@ -67,6 +70,8 @@ public final class ModBlocks {
     public static final DeferredBlock<RotatedPillarBlock> ARAUCARIA_WOOD = log("araucaria_wood", MapColor.COLOR_GRAY);
     public static final DeferredBlock<UntintedParticleLeavesBlock> REDWOOD_LEAVES = needles("redwood_leaves");
     public static final DeferredBlock<UntintedParticleLeavesBlock> ARAUCARIA_LEAVES = needles("araucaria_leaves");
+    public static final DeferredBlock<UntintedParticleLeavesBlock> FIR_LEAVES = needles("fir_leaves");
+    public static final DeferredBlock<UntintedParticleLeavesBlock> GINKGO_LEAVES = needles("ginkgo_leaves");
     public static final DeferredBlock<BushBlock> GIANT_FERN = BLOCKS.registerBlock("giant_fern",
             BushBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FERN));
     public static final DeferredBlock<BushBlock> GIANT_LEAF = BLOCKS.registerBlock("giant_leaf",
@@ -97,7 +102,8 @@ public final class ModBlocks {
 
     static {
         for (DinosaurSpecies species : List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.VELOCIRAPTOR,
-                Species.BRACHIOSAURUS, Species.PTERANODON, Species.TYRANNOSAURUS)) {
+                Species.BRACHIOSAURUS, Species.PTERANODON, Species.TYRANNOSAURUS, Species.GALLIMIMUS,
+                Species.STEGOSAURUS, Species.ALLOSAURUS, Species.PACHYRHINOSAURUS, Species.NANUQSAURUS)) {
             ALL_NESTS.put(species, BLOCKS.registerBlock(species.id() + "_nest", props -> new NestBlock(species, props),
                     () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.ROOTED_DIRT).noOcclusion()));
             ALL_EGGS.put(species, BLOCKS.registerBlock(species.id() + "_egg", props -> new EggBlock(species, props),

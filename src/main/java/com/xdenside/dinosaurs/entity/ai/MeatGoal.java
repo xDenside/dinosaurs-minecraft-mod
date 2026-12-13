@@ -67,7 +67,7 @@ final class MeatGoal extends Goal {
         Vec3 to = meat.position().subtract(dino.position());
         dino.getLookControl().setLookAt(meat.getX(), meat.getY(), meat.getZ(), 10, 40);
         if (eating == 0) {
-            if (to.horizontalDistance() < 5.6) {
+            if (to.horizontalDistance() < dino.mouth() + 0.6) {
                 eating = MEAL;
                 dino.getNavigation().stop();
             } else if (ticks++ % 8 == 0) {

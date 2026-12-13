@@ -6,9 +6,12 @@ import com.xdenside.dinosaurs.client.NameScreen;
 import com.xdenside.dinosaurs.client.CameraShake;
 import com.xdenside.dinosaurs.client.Footsteps;
 import com.xdenside.dinosaurs.client.RideControls;
+import com.xdenside.dinosaurs.client.WarmthOverlay;
 import com.xdenside.dinosaurs.client.journal.JournalClient;
 import com.xdenside.dinosaurs.client.model.AnkylosaurusModel;
+import com.xdenside.dinosaurs.client.model.StegosaurusModel;
 import com.xdenside.dinosaurs.client.model.BrachiosaurusModel;
+import com.xdenside.dinosaurs.client.model.GallimimusModel;
 import com.xdenside.dinosaurs.client.model.ParasaurolophusModel;
 import com.xdenside.dinosaurs.client.model.PteranodonModel;
 import com.xdenside.dinosaurs.client.model.TriceratopsModel;
@@ -51,6 +54,7 @@ public final class DinosaursModClient {
         Footsteps.register();
         RideControls.register();
         JournalClient.register(modBus);
+        WarmthOverlay.register(modBus);
         CompanionEntity.namer = NameScreen::open;
         if (!FMLEnvironment.isProduction() && System.getProperty("dinosaurs.shots") != null) {
             ShotRunner.start(System.getProperty("dinosaurs.shots"));
@@ -60,21 +64,32 @@ public final class DinosaursModClient {
     private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
         event.registerLayerDefinition(ModModelLayers.ANKYLOSAURUS, AnkylosaurusModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.BRACHIOSAURUS, BrachiosaurusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.GALLIMIMUS, GallimimusModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.PARASAUROLOPHUS, ParasaurolophusModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.PTERANODON, PteranodonModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.TRICERATOPS, TriceratopsModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.TYRANNOSAURUS, TyrannosaurusModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.VELOCIRAPTOR, VelociraptorModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.STEGOSAURUS, StegosaurusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.ALLOSAURUS, TyrannosaurusModel::createAllosaurus);
+        event.registerLayerDefinition(ModModelLayers.PACHYRHINOSAURUS, TriceratopsModel::createPachyrhinosaurus);
+        event.registerLayerDefinition(ModModelLayers.NANUQSAURUS, TyrannosaurusModel::createNanuqsaurus);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(ModEntities.SLING_SHOT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
         dinosaur(event, ModEntities.ANKYLOSAURUS.get(), ModModelLayers.ANKYLOSAURUS, AnkylosaurusModel::new, 1.6F);
         dinosaur(event, ModEntities.BRACHIOSAURUS.get(), ModModelLayers.BRACHIOSAURUS, BrachiosaurusModel::new, 3.2F);
+        dinosaur(event, ModEntities.GALLIMIMUS.get(), ModModelLayers.GALLIMIMUS, GallimimusModel::new, 0.8F);
         dinosaur(event, ModEntities.PARASAUROLOPHUS.get(), ModModelLayers.PARASAUROLOPHUS, ParasaurolophusModel::new, 1.2F);
         dinosaur(event, ModEntities.PTERANODON.get(), ModModelLayers.PTERANODON, PteranodonModel::new, 1.2F);
         dinosaur(event, ModEntities.TRICERATOPS.get(), ModModelLayers.TRICERATOPS, TriceratopsModel::new, 1.9F);
         dinosaur(event, ModEntities.TYRANNOSAURUS.get(), ModModelLayers.TYRANNOSAURUS, TyrannosaurusModel::new, 2.4F);
         dinosaur(event, ModEntities.VELOCIRAPTOR.get(), ModModelLayers.VELOCIRAPTOR, VelociraptorModel::new, 0.6F);
+        dinosaur(event, ModEntities.STEGOSAURUS.get(), ModModelLayers.STEGOSAURUS, StegosaurusModel::new, 1.6F);
+        dinosaur(event, ModEntities.ALLOSAURUS.get(), ModModelLayers.ALLOSAURUS, part -> new TyrannosaurusModel(part, TyrannosaurusModel.Build.ALLOSAURUS), 1.7F);
+        dinosaur(event, ModEntities.PACHYRHINOSAURUS.get(), ModModelLayers.PACHYRHINOSAURUS, part -> new TriceratopsModel(part, TriceratopsModel.Build.PACHYRHINOSAURUS), 1.7F);
+        dinosaur(event, ModEntities.NANUQSAURUS.get(), ModModelLayers.NANUQSAURUS, part -> new TyrannosaurusModel(part, TyrannosaurusModel.Build.NANUQSAURUS), 1.6F);
     }
 
     /** The texture is named like the layer. */

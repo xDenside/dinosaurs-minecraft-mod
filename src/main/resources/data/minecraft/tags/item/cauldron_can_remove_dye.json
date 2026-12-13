@@ -5,6 +5,11 @@
     "dinosaurs:ankylosaurus_saddle",
     "dinosaurs:brachiosaurus_saddle",
     "dinosaurs:pteranodon_saddle",
-    "dinosaurs:tyrannosaurus_saddle"
+    "dinosaurs:tyrannosaurus_saddle",
+    "dinosaurs:gallimimus_saddle",
+    "dinosaurs:stegosaurus_saddle",
+    "dinosaurs:allosaurus_saddle",
+    "dinosaurs:pachyrhinosaurus_saddle",
+    "dinosaurs:nanuqsaurus_saddle"
   ]
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "dinosaurs:item/gallimimus_saddle",
+    "layer1": "dinosaurs:item/gallimimus_saddle_cloth"
+  }
+}

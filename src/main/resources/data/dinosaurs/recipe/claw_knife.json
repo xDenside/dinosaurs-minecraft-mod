@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "dinosaurs:dinosaur_hide",
+    "B": "minecraft:bone",
+    "C": "dinosaurs:dinosaur_claw"
+  },
+  "pattern": [
+    "C",
+    "H",
+    "B"
+  ],
+  "result": {
+    "id": "dinosaurs:claw_knife"
+  }
+}

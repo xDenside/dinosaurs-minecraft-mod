@@ -49,10 +49,11 @@ public final class SpawnVista {
         DeltaTerrain t = DeltaWorld.terrain(level);
         clearView(level, t);
         RandomSource random = RandomSource.create(level.getSeed());
-        // Parasaurs and Triceratops on this bank, giants across the water, Pteranodons over the river.
+        // Parasaurs, a flock of Gallimimus and Triceratops on this bank, giants across the water, Pteranodons over the river.
         herd(level, t, random, Species.TRICERATOPS, 6, 50, 68, 26);
         herd(level, t, random, Species.BRACHIOSAURUS, 3, 92, 150, 44);
         herd(level, t, random, Species.PARASAUROLOPHUS, 5, 56, 125, 30);
+        herd(level, t, random, Species.GALLIMIMUS, 7, 60, 130, 34);
         for (int i = 0; i < 4; i++) {
             Wildlife.place(level, Species.PTERANODON, column(t, 60 + random.nextInt(30), random.nextInt(50) - 25), random, false);
         }

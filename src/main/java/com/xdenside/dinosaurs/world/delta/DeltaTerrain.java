@@ -9,6 +9,9 @@ package com.xdenside.dinosaurs.world.delta;
  *
  * <p>Past that the land is free-form and built from big contrasts: wide flat lowlands, then walls. Table mountains rise
  * 70 to 150 blocks in two cliffs, rivers cut gorges through them, and rock towers stand in groups in front.
+ *
+ * <p>Two colder regions lie round cold poles, always in the same order: the Conifer Valleys first, with ridges, lakes and tall
+ * forests, and inside them the Snowlands, with ice fields and frozen lakes. {@link #chill} says how deep in a place is.
  */
 public final class DeltaTerrain {
     public static final int SEA_LEVEL = 63;
@@ -16,14 +19,24 @@ public final class DeltaTerrain {
     private static final double FIRST_VOLCANO_DISTANCE = 236;
     private static final double VOLCANO_CELL = 1150;
 
-    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS, VALLEY }
+    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS, VALLEY, CONIFER, PEAKS, LAKE, SNOWFIELD, SNOW_WOOD, GLACIER;
+
+        public boolean snowy() {
+            return this == SNOWFIELD || this == SNOW_WOOD || this == GLACIER;
+        }
+
+        public boolean cold() {
+            return ordinal() >= CONIFER.ordinal();
+        }
+    }
 
     /** @param lava    above 0 where lava lies on the surface
      *  @param shore   0 in the water, 1 well away from it
      *  @param volcano 0 outside, rising to 1 at the crater
      *  @param cliff   blocks from the nearest table mountain's edge: negative below it, positive on top
+     *  @param chill   blocks past the border of the Conifer Valleys; the snow starts at {@link #SNOW_LINE}
      *  @param view    1 inside the spawn view, where tall trees would block it */
-    public record Sample(double height, Zone zone, double lava, double shore, double volcano, double view, double cliff) {}
+    public record Sample(double height, Zone zone, double lava, double shore, double volcano, double view, double cliff, double chill) {}
 
     private record Volcano(double x, double z, double radius, double peak, double flowAngle, int salt) {}
 
@@ -35,13 +48,20 @@ public final class DeltaTerrain {
      */
     public record Valley(double x, double z, double radius, double rise, double cleft, int salt) {}
 
+    /** The middle of a cold region, and how far the Conifer Valleys reach from it. */
+    private record Pole(double x, double z, double radius) {}
+
     private static final double VALLEY_CELL = 1700;
+    private static final double POLE_CELL = 6500;
+    /** How wide the Conifer Valleys are before the snow. */
+    public static final double SNOW_LINE = 700;
 
     private final long seed;
     private final double facingX;
     private final double facingZ;
     private final Volcano first;
     private final Valley firstValley;
+    private final Pole firstPole;
     private final ThreadLocal<Memo> memo = ThreadLocal.withInitial(Memo::new);
 
     private static final class Memo {
@@ -55,7 +75,11 @@ public final class DeltaTerrain {
         this.facingX = Math.cos(angle);
         this.facingZ = Math.sin(angle);
         this.first = new Volcano(facingX * FIRST_VOLCANO_DISTANCE, facingZ * FIRST_VOLCANO_DISTANCE, 146, 142, angle + Math.PI, 7);
-        this.firstValley = firstValley(angle + Math.PI);
+        // To one side of the first view. The valley search below needs to know where the cold is, and keeps to the other side.
+        double side = unit(hash(3, 4, 99)) < 0.5 ? 1 : -1;
+        double north = angle + side * (1.35 + 0.35 * unit(hash(5, 6, 99)));
+        this.firstPole = new Pole(Math.cos(north) * 2600, Math.sin(north) * 2600, 1700);
+        this.firstValley = firstValley(angle + Math.PI + side * 0.5);
     }
 
     /** Behind the first camp, away from the volcano; far enough that nobody sees it from the start. */
@@ -95,7 +119,7 @@ public final class DeltaTerrain {
     }
 
     private boolean clearOfVolcanoes(Valley valley) {
-        return cratersNear(valley.x, valley.z, valley.radius * 1.9 + 320).isEmpty();
+        return chill(valley.x, valley.z) < -valley.radius * 2.6 - 120 && cratersNear(valley.x, valley.z, valley.radius * 1.9 + 320).isEmpty();
     }
 
     /** The valley whose ring covers this column, or null. */
@@ -153,6 +177,32 @@ public final class DeltaTerrain {
         double c = Math.cos(valley.cleft + 0.9);
         double s = Math.sin(valley.cleft + 0.9);
         return Math.hypot((dx * c + dz * s) * 0.84, (dz * c - dx * s) * 1.2) / valley.radius + noise(x / 12, z / 12, valley.salt + 1) * 0.02;
+    }
+
+    /** Blocks past the border of the cold, wandering; far below 0 in the warm land. */
+    public double chill(double x, double z) {
+        double best = firstPole.radius - Math.hypot(x - firstPole.x, z - firstPole.z);
+        int cx = (int) Math.floor(x / POLE_CELL);
+        int cz = (int) Math.floor(z / POLE_CELL);
+        long h = hash(cx, cz, 901);
+        double px = (cx + 0.36 + 0.28 * unit(mix(h + 1))) * POLE_CELL;
+        double pz = (cz + 0.36 + 0.28 * unit(mix(h + 2))) * POLE_CELL;
+        double radius = 1350 + 600 * unit(mix(h + 3));
+        if (unit(h) < 0.75 && Math.hypot(px, pz) > radius + 1400) {
+            best = Math.max(best, radius - Math.hypot(x - px, z - pz));
+        }
+        return best < -1000 ? best : best + 230 * noise(x / 800, z / 800, 901) + 100 * noise(x / 330, z / 330, 902) + 34 * noise(x / 96, z / 96, 903);
+    }
+
+    /** The middle of the closest cold region, {x, z}. */
+    public double[] firstSnow() {
+        return new double[]{firstPole.x, firstPole.z};
+    }
+
+    /** Where the first cold border lies, seen from the start: {x, z} a little way into the forest. */
+    public double[] firstForest() {
+        double share = (Math.hypot(firstPole.x, firstPole.z) - firstPole.radius + 130) / Math.hypot(firstPole.x, firstPole.z);
+        return new double[]{firstPole.x * share, firstPole.z * share};
     }
 
     /** Direction from the spawn bluff towards the volcano. */
@@ -223,6 +273,49 @@ public final class DeltaTerrain {
         }
         double tower = towers > 0.02 ? towerHeight(x, z, towers) : 0;
         h += tower;
+
+        // The cold regions replace all of that, over a wide border.
+        double chill = chill(x, z);
+        double cold = smooth(-110, 60, chill);
+        double ice = 0;
+        double alpine = 0;
+        double mere = 0;
+        if (cold > 0) {
+            double winter = smooth(SNOW_LINE - 90, SNOW_LINE + 90, chill);
+            double still = fbm(x, z, 340, 2, 911);
+            double ridge = ridge(x, z, 560, 912);
+            alpine = Math.pow(ridge, 2.1) * smooth(-0.35, 0.25, noise(x / 640, z / 640, 914) + 0.12);
+            mere = smooth(0.13, 0.24, still) * (1 - smooth(0.10, 0.30, alpine));
+            double floor = 69 + 4.5 * fbm(x, z, 170, 3, 915) + 0.9 * noise(x / 9, z / 9, 13);
+            double there = 99;
+            if (winter < 1) {
+                // Long ridges with level valley floors between them.
+                there = floor + 126 * alpine + 20 * fbm(x, z, 74, 3, 916) * smooth(0.08, 0.5, alpine);
+                there = terrace(there, 19, 0.42 * smooth(84, 100, there));
+            }
+            if (winter > 0) {
+                // White swells, a few bare horns, and ice fields that end in a wall.
+                double drift = floor + 3 + 6.5 * noise(x / 88, z / 88, 921) + 1.6 * Math.abs(noise(x / 24, z / 11, 922));
+                double horns = Math.pow(alpine, 1.5) * 128;
+                drift += horns + 16 * fbm(x, z, 46, 3, 923) * smooth(6, 50, horns);
+                double edge = edge(x, z, 520, 931, 0.06) + 13 * noise(x / 34, z / 34, 932) + 4 * noise(x / 11, z / 11, 933);
+                ice = smooth(-2, 5, edge) * (1 - smooth(16, 34, horns)) * winter;
+                if (ice > 0) {
+                    double sheet = 33 + 11 * noise(x / 150, z / 150, 934) + 16 * smooth(30, 160, edge) + 2.2 * noise(x / 19, z / 19, 935);
+                    double split = Math.abs(noise(x / 62, z / 62, 936)) + 0.25 * Math.abs(noise(x / 21, z / 21, 937));
+                    sheet *= 1 - 0.8 * (1 - smooth(0.035, 0.065, split)) * smooth(2, 12, edge) * (1 - smooth(90, 150, edge));
+                    drift += sheet * ice;
+                    mere *= 1 - ice;
+                }
+                there = lerp(winter, there, drift);
+            }
+            there = lerp(mere, there, 53 + 3 * noise(x / 31, z / 31, 55));
+            h = lerp(cold, h, there);
+            towers *= 1 - cold;
+            tower *= 1 - cold;
+            highland *= 1 - cold;
+            cliff = lerp(cold, cliff, -200);
+        }
 
         // Volcano: the strongest one wins.
         Volcano volcano = nearestVolcano(x, z);
@@ -327,16 +420,19 @@ public final class DeltaTerrain {
         double side = channelDistance(wx, wz, u + 34, v, 118, 52, scenic * 0.75);
         double mainWidth = 12 + 5 * noise(x / 190, z / 190, 53);
         double sideWidth = 5.5 + 2.5 * noise(x / 120, z / 120, 54);
+        // Fewer rivers in the cold: they begin and end in springs.
+        double spring = lerp(cold, 1, smooth(0, 0.22, noise(x / 360, z / 360, 951) + 0.04));
+        mainWidth *= 0.3 + 0.7 * spring;
         double braid = 1 - smooth(60, 120, main);           // side channels live near the main river
         double upHere = Math.max(0, h - 70);
         double bankMain = 13 + upHere * 0.30;               // gorges, not ramps
         double bankSide = 8 + upHere * 0.9;
         double cutMain = 1 - smooth(mainWidth, mainWidth + bankMain, main);
-        double cutSide = (1 - smooth(sideWidth, sideWidth + bankSide, side)) * braid * (1 - smooth(8, 20, upHere));
+        double cutSide = (1 - smooth(sideWidth, sideWidth + bankSide, side)) * braid * (1 - cold) * (1 - smooth(8, 20, upHere));
         double bed = 57.5 + 1.5 * noise(x / 19, z / 19, 55);
         double channel = lerp(smooth(mainWidth * 0.35, mainWidth + 2, main), bed, 62.2);
         double sideBed = lerp(smooth(sideWidth * 0.3, sideWidth + 1.5, side), 60, 62.4);
-        double riverFade = smooth(1.0, 1.15, t) * (1 - 0.9 * smooth(6, 30, tower)) * smooth(1.45, 1.75, ring);
+        double riverFade = spring * smooth(1.0, 1.15, t) * (1 - 0.9 * smooth(6, 30, tower)) * smooth(1.45, 1.75, ring);
         h = lerp(cutMain * riverFade, h, Math.min(h, channel));
         h = lerp(cutSide * riverFade, h, Math.min(h, sideBed));
 
@@ -357,7 +453,14 @@ public final class DeltaTerrain {
         if (volcanoness > 0.28) {
             zone = Zone.VOLCANO;
         } else if (h < 62.9) {
-            zone = Zone.RIVER;
+            zone = chill > SNOW_LINE ? Zone.SNOWFIELD : chill > 0 ? Zone.LAKE : Zone.RIVER;
+        } else if (chill + 40 * noise(x / 37, z / 37, 904) + 22 * noise(x / 9, z / 9, 905) > 0) {
+            double depth = chill + 40 * noise(x / 37, z / 37, 904) + 22 * noise(x / 9, z / 9, 905);
+            if (depth > SNOW_LINE) {
+                zone = ice > 0.3 ? Zone.GLACIER : alpine < 0.5 && noise(x / 190, z / 190, 941) + 0.4 * noise(x / 46, z / 46, 942) > 0.12 ? Zone.SNOW_WOOD : Zone.SNOWFIELD;
+            } else {
+                zone = h > 121 + 12 * noise(x / 40, z / 40, 943) ? Zone.PEAKS : Zone.CONIFER;
+            }
         } else if (ring < 0.80) {
             zone = Zone.VALLEY;
         } else if (ring < 1.38 && gap > 4.5) {
@@ -376,7 +479,23 @@ public final class DeltaTerrain {
 
         double sight = smooth(-14, 2, u) * (1 - smooth(22 + 0.30 * Math.max(0, u), 40 + 0.42 * Math.max(0, u), Math.abs(v)))
                 * (1 - smooth(120, 170, u));
-        return new Sample(h, zone, lava, shore, volcanoness, Math.max(sight, bluff > 0.6 ? 1 : 0), cliff);
+        return new Sample(h, zone, lava, shore, volcanoness, Math.max(sight, bluff > 0.6 ? 1 : 0), cliff, chill);
+    }
+
+    /** 1 along winding crest lines, falling to 0 in the land between them. */
+    private double ridge(double x, double z, double scale, int salt) {
+        double wx = x + 70 * noise(x / 210, z / 210, salt + 40);
+        double wz = z + 70 * noise(x / 210, z / 210, salt + 41);
+        return Math.max(0, 1 - Math.abs(fbm(wx, wz, scale, 2, salt)) * 3.1);
+    }
+
+    /** Signed distance in blocks to the line where a noise field passes a level, positive where it is higher. */
+    private double edge(double x, double z, double scale, int salt, double level) {
+        double e = 6;
+        double f = fbm(x, z, scale, 2, salt) - level;
+        double fx = (fbm(x + e, z, scale, 2, salt) - level - f) / e;
+        double fz = (fbm(x, z + e, scale, 2, salt) - level - f) / e;
+        return f / Math.max(Math.sqrt(fx * fx + fz * fz), 0.0007);
     }
 
     /** Signed distance in blocks to the edge of the nearest table mountain, positive on top of it. */
@@ -498,7 +617,7 @@ public final class DeltaTerrain {
         long h = hash(cellX, cellZ, 301);
         double x = (cellX + 0.2 + 0.6 * unit(mix(h + 1))) * VOLCANO_CELL;
         double z = (cellZ + 0.2 + 0.6 * unit(mix(h + 2))) * VOLCANO_CELL;
-        if (unit(h) > 0.42 || Math.hypot(x, z) < 700) {
+        if (unit(h) > 0.42 || Math.hypot(x, z) < 700 || chill(x, z) > -420) {
             return null;
         }
         double radius = 140 + 80 * unit(mix(h + 3));

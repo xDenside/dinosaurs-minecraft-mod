@@ -1,0 +1,299 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -90 150 -90 90 150 90 grass_block
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty normal
+subject stegosaurus
+cmd gamemode creative @a
+cmd tp @a 0 152 4
+cmd summon dinosaurs:stegosaurus 0 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+hatch 0 0:0
+cmd gamemode spectator @a
+cmd tp @a 5.5 153 4.5 facing 0.5 152.6 0.3
+wait 15
+shot st_stand
+act GRAZE
+wait 30
+shot st_graze
+wait 110
+act WARN
+wait 14
+shot st_warn
+wait 110
+act SWING
+wait 13
+shot st_swing
+wait 110
+act BRACE
+wait 20
+shot st_brace
+wait 110
+cmd kill @e[type=!player]
+cmd setblock 20 151 20 dinosaurs:stegosaurus_nest[eggs=3]
+cmd tp @a 21.6 152.4 22.2 facing 20 150.8 20
+wait 10
+shot st_nest
+cmd setblock 20 151 20 air
+cmd summon dinosaurs:stegosaurus 0 151 -60
+cmd gamemode creative @a
+cmd tp @a 0 151 -57 0 10
+wait 10
+ride
+camera THIRD_PERSON_BACK
+wait 20
+turn 0 10
+wait 10
+shot st_ride_stand
+keys forward
+wait 30
+where
+shot st_ride_walk
+keys forward sprint
+wait 40
+where
+shot st_ride_run
+camera FIRST_PERSON
+wait 2
+shot st_ride_eyes
+camera THIRD_PERSON_FRONT
+wait 2
+shot st_ride_front
+camera THIRD_PERSON_BACK
+keys forward sprint jump
+wait 14
+keys forward sprint
+wait 8
+where
+shot st_ride_jump
+keys off
+wait 60
+gore
+wait 8
+shot st_ride_hit
+camera FIRST_PERSON
+wait 5
+cmd kill @e[type=!player]
+wait 10
+subject allosaurus
+cmd gamemode creative @a
+cmd tp @a 0 152 4
+cmd summon dinosaurs:allosaurus 0 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+hatch 0 0:0
+cmd gamemode spectator @a
+cmd tp @a 5.5 153 4.5 facing 0.5 152.6 0.3
+wait 15
+shot al_stand
+act ROAR
+wait 26
+shot al_roar
+wait 110
+act BITE
+wait 8
+shot al_bite
+wait 110
+cmd kill @e[type=!player]
+cmd setblock 20 151 20 dinosaurs:allosaurus_nest[eggs=3]
+cmd tp @a 21.6 152.4 22.2 facing 20 150.8 20
+wait 10
+shot al_nest
+cmd setblock 20 151 20 air
+cmd summon dinosaurs:allosaurus 0 151 -60
+cmd gamemode creative @a
+cmd tp @a 0 151 -57 0 10
+wait 10
+ride
+camera THIRD_PERSON_BACK
+wait 20
+turn 0 10
+wait 10
+shot al_ride_stand
+keys forward
+wait 30
+where
+shot al_ride_walk
+keys forward sprint
+wait 40
+where
+shot al_ride_run
+camera FIRST_PERSON
+wait 2
+shot al_ride_eyes
+camera THIRD_PERSON_FRONT
+wait 2
+shot al_ride_front
+camera THIRD_PERSON_BACK
+keys forward sprint jump
+wait 14
+keys forward sprint
+wait 8
+where
+shot al_ride_jump
+keys off
+wait 60
+gore
+wait 8
+shot al_ride_hit
+camera FIRST_PERSON
+wait 5
+cmd kill @e[type=!player]
+wait 10
+cmd fill -90 150 -90 90 150 90 snow_block
+wait 10
+subject pachyrhinosaurus
+cmd gamemode creative @a
+cmd tp @a 0 152 4
+cmd summon dinosaurs:pachyrhinosaurus 0 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+hatch 0 0:0
+cmd gamemode spectator @a
+cmd tp @a 5.5 153 4.5 facing 0.5 152.6 0.3
+wait 15
+shot pa_stand
+act GRAZE
+wait 30
+shot pa_graze
+wait 110
+act WARN
+wait 14
+shot pa_warn
+wait 110
+act GORE
+wait 9
+shot pa_gore
+wait 110
+cmd kill @e[type=!player]
+cmd setblock 20 151 20 dinosaurs:pachyrhinosaurus_nest[eggs=3]
+cmd tp @a 21.6 152.4 22.2 facing 20 150.8 20
+wait 10
+shot pa_nest
+cmd setblock 20 151 20 air
+cmd summon dinosaurs:pachyrhinosaurus 0 151 -60
+cmd gamemode creative @a
+cmd tp @a 0 151 -57 0 10
+wait 10
+ride
+camera THIRD_PERSON_BACK
+wait 20
+turn 0 10
+wait 10
+shot pa_ride_stand
+keys forward
+wait 30
+where
+shot pa_ride_walk
+keys forward sprint
+wait 40
+where
+shot pa_ride_run
+camera FIRST_PERSON
+wait 2
+shot pa_ride_eyes
+camera THIRD_PERSON_FRONT
+wait 2
+shot pa_ride_front
+camera THIRD_PERSON_BACK
+keys forward sprint jump
+wait 14
+keys forward sprint
+wait 8
+where
+shot pa_ride_jump
+keys off
+wait 60
+gore
+wait 8
+shot pa_ride_hit
+camera FIRST_PERSON
+wait 5
+cmd kill @e[type=!player]
+wait 10
+subject nanuqsaurus
+cmd gamemode creative @a
+cmd tp @a 0 152 4
+cmd summon dinosaurs:nanuqsaurus 0 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+hatch 0 0:0
+cmd gamemode spectator @a
+cmd tp @a 5.5 153 4.5 facing 0.5 152.6 0.3
+wait 15
+shot na_stand
+act ROAR
+wait 26
+shot na_roar
+wait 110
+act SNIFF
+wait 30
+shot na_sniff
+wait 110
+cmd kill @e[type=!player]
+cmd setblock 20 151 20 dinosaurs:nanuqsaurus_nest[eggs=3]
+cmd tp @a 21.6 152.4 22.2 facing 20 150.8 20
+wait 10
+shot na_nest
+cmd setblock 20 151 20 air
+cmd summon dinosaurs:nanuqsaurus 0 151 -60
+cmd gamemode creative @a
+cmd tp @a 0 151 -57 0 10
+wait 10
+ride
+camera THIRD_PERSON_BACK
+wait 20
+turn 0 10
+wait 10
+shot na_ride_stand
+keys forward
+wait 30
+where
+shot na_ride_walk
+keys forward sprint
+wait 40
+where
+shot na_ride_run
+camera FIRST_PERSON
+wait 2
+shot na_ride_eyes
+camera THIRD_PERSON_FRONT
+wait 2
+shot na_ride_front
+camera THIRD_PERSON_BACK
+keys forward sprint jump
+wait 14
+keys forward sprint
+wait 8
+where
+shot na_ride_jump
+keys off
+wait 60
+gore
+wait 8
+shot na_ride_hit
+camera FIRST_PERSON
+wait 5
+cmd kill @e[type=!player]
+wait 10
+cmd gamemode creative @a
+hud on
+journal 0
+shot n_j0
+journal 9
+shot n_j9
+journal 14
+shot n_j14
+learn all SEEN
+learn all FRIEND
+wait 5
+journal 0
+shot n_j0b
+journal 9
+shot n_jb9
+journal 10
+shot n_jb10
+journal 13
+shot n_jb13
+journal 14
+shot n_jb14

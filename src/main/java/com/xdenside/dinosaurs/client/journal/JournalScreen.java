@@ -27,8 +27,8 @@ import net.minecraft.util.Mth;
  * shadow on the paper, one that was seen is a sketch, and one that has been tamed is painted.
  */
 public final class JournalScreen extends Screen {
-    private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS,
-            Species.VELOCIRAPTOR, Species.PTERANODON, Species.TYRANNOSAURUS);
+    private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS, Species.GALLIMIMUS,
+            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.VELOCIRAPTOR, Species.PTERANODON, Species.ALLOSAURUS, Species.NANUQSAURUS, Species.TYRANNOSAURUS);
     private static final Identifier BOOK = DinosaursMod.id("textures/gui/journal/book.png");
     private static final int WIDTH = 320;
     private static final int HEIGHT = 208;
@@ -41,11 +41,11 @@ public final class JournalScreen extends Screen {
     private static final int RED = 0xFF8C3420;
     private static final int FADED = 0xFF8D7150;
     private static final int RULE = 0x66805F3C;
-    private static final int FIRST = 3;          // spreads before the animals
-    private static final int PLACES = FIRST + 7;     // after the seven animals in ORDER
+    private static final int FIRST = 4;          // spreads before the animals
+    private static final int PLACES = FIRST + 12;    // after the animals in ORDER
     private static final int LOOSE = PLACES + 2;
     private static final int LAST = LOOSE + 1;
-    private static final int ROW = 16;
+    private static final int ROW = 10;
 
     private static int spread;
 
@@ -168,6 +168,16 @@ public final class JournalScreen extends Screen {
                 y = part(graphics, RIGHT, y, "trough");
                 part(graphics, RIGHT, y, "bed");
             }
+            case 3 -> {
+                int y = title(graphics, LEFT, say("tools"));
+                for (String part : new String[] {"hunt", "sling", "whistle"}) {
+                    y = part(graphics, LEFT, y, part);
+                }
+                y = title(graphics, RIGHT, say("weather"));
+                for (String part : new String[] {"cold", "hot"}) {
+                    y = part(graphics, RIGHT, y, part);
+                }
+            }
             case PLACES, PLACES + 1 -> {
                 int i = (spread - PLACES) * 2;
                 place(graphics, notes, JournalNotes.PLACES.get(i), LEFT, mouseX, mouseY);
@@ -197,16 +207,16 @@ public final class JournalScreen extends Screen {
             DinosaurSpecies species = ORDER.get(i);
             int at = y0 + TOP + 18 + i * ROW;
             boolean seen = notes.has(species, Note.SEEN);
-            graphics.text(font, seen ? name(species) : say("unknown"), x0 + RIGHT, at + 3, over == i ? RED : seen ? INK : FADED, false);
+            graphics.text(font, seen ? name(species) : say("unknown"), x0 + RIGHT, at + 1, over == i ? RED : seen ? INK : FADED, false);
             int x = x0 + RIGHT + PAGE - JournalNotes.most(species) * 6;
             for (Note note : Note.values()) {
                 if (note.fits(species)) {
                     boolean done = notes.has(species, note);
-                    graphics.fill(x, at + 4, x + 4, at + 8, done ? RED : 0x55805F3C);
+                    graphics.fill(x, at + 2, x + 4, at + 6, done ? RED : 0x55805F3C);
                     x += 6;
                 }
             }
-            graphics.fill(x0 + RIGHT, at + ROW - 2, x0 + RIGHT + PAGE, at + ROW - 1, RULE);
+            graphics.fill(x0 + RIGHT, at + ROW - 1, x0 + RIGHT + PAGE, at + ROW, RULE);
         }
         tally(graphics, ORDER.size(), say("places"), notes.places(), JournalNotes.PLACES.size(), over);
         tally(graphics, ORDER.size() + 1, say("pages"), notes.pages(), JournalNotes.PAGES, over);
@@ -214,12 +224,12 @@ public final class JournalScreen extends Screen {
 
     private void tally(GuiGraphicsExtractor graphics, int row, Component text, int found, int most, int over) {
         int at = y0 + TOP + 18 + row * ROW;
-        graphics.text(font, text, x0 + RIGHT, at + 3, over == row ? RED : INK, false);
+        graphics.text(font, text, x0 + RIGHT, at + 1, over == row ? RED : INK, false);
         for (int i = 0; i < most; i++) {
             int x = x0 + RIGHT + PAGE - (most - i) * 6;
-            graphics.fill(x, at + 4, x + 4, at + 8, i < found ? RED : 0x55805F3C);
+            graphics.fill(x, at + 2, x + 4, at + 6, i < found ? RED : 0x55805F3C);
         }
-        graphics.fill(x0 + RIGHT, at + ROW - 2, x0 + RIGHT + PAGE, at + ROW - 1, RULE);
+        graphics.fill(x0 + RIGHT, at + ROW - 1, x0 + RIGHT + PAGE, at + ROW, RULE);
     }
 
     /** What to try next, so that nobody has to look anything up. */
@@ -237,7 +247,7 @@ public final class JournalScreen extends Screen {
         if (!notes.has(Site.CAMP)) {
             return "camp";
         }
-        if (notes.othersSeen() < ORDER.size() - 1) {
+        if (notes.othersSeen() < JournalNotes.KING_NEEDS) {
             return "see";
         }
         if (!king) {
@@ -273,6 +283,10 @@ public final class JournalScreen extends Screen {
         y = TOP;
         if (!seen) {
             y = section(graphics, y, say("where"), say("where." + id));
+            BlockPos land = JournalNotes.land(species).map(notes.leads()::get).orElse(null);
+            if (land != null) {
+                y = write(graphics, RIGHT, y, say("land.here", Bearing.distance(minecraft.player.getX(), minecraft.player.getZ(), land), Bearing.way(minecraft.player.getX(), minecraft.player.getZ(), land)), RED) + 5;
+            }
         } else {
             y = section(graphics, y, say("about"), say("about." + id));
             if (species != Species.TYRANNOSAURUS || tame) {
@@ -289,7 +303,7 @@ public final class JournalScreen extends Screen {
 
     private void lair(GuiGraphicsExtractor graphics, JournalNotes notes, int y) {
         if (notes.lair().isEmpty()) {
-            section(graphics, y, say("lair"), say("lair.unknown", notes.othersSeen(), ORDER.size() - 1));
+            section(graphics, y, say("lair"), say("lair.unknown", notes.othersSeen(), JournalNotes.KING_NEEDS));
             return;
         }
         var lair = notes.lair().get();

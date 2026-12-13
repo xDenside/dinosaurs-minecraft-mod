@@ -282,15 +282,14 @@ public class HerdGrazerEntity extends CompanionEntity {
         return Mth.lerp(run, 0.68F, 0.5F);
     }
 
-
     @Override
     protected float strideBlocks(float run) {
-        return Mth.lerp(run, style().reachWalk(), style().reachRun()) * 2 / 16 / footDown(run);
+        return Mth.lerp(run, style().reachWalk(), style().reachRun()) * 2 / 16 / (style().runner() ? PackHunterEntity.footDown(run) : footDown(run));
     }
 
     @Override
     protected int feet() {
-        return 4;
+        return style().runner() ? 2 : 4;
     }
 
     @Override

@@ -1,0 +1,17 @@
+{
+  "type": "dinosaurs:prehistoric_tree",
+  "shape": "fir",
+  "min_height": 12,
+  "max_height": 27,
+  "log": "minecraft:spruce_log",
+  "wood": "minecraft:spruce_wood",
+  "leaves": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "dinosaurs:fir_leaves",
+        "weight": 1
+      }
+    ]
+  }
+}

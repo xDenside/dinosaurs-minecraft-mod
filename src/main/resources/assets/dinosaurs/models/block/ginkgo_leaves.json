@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/leaves",
+  "textures": {
+    "all": "dinosaurs:block/ginkgo_leaves"
+  }
+}

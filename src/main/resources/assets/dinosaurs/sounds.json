@@ -146,6 +146,35 @@
       "dinosaurs:parasaurolophus/death1"
     ]
   },
+  "gallimimus.ambient": {
+    "subtitle": "subtitles.dinosaurs.gallimimus.ambient",
+    "sounds": [
+      "dinosaurs:gallimimus/ambient1",
+      "dinosaurs:gallimimus/ambient2",
+      "dinosaurs:gallimimus/ambient3"
+    ]
+  },
+  "gallimimus.warn": {
+    "subtitle": "subtitles.dinosaurs.gallimimus.warn",
+    "sounds": [
+      "dinosaurs:gallimimus/warn1",
+      "dinosaurs:gallimimus/warn2"
+    ]
+  },
+  "gallimimus.hurt": {
+    "subtitle": "subtitles.dinosaurs.gallimimus.hurt",
+    "sounds": [
+      "dinosaurs:gallimimus/hurt1",
+      "dinosaurs:gallimimus/hurt2",
+      "dinosaurs:gallimimus/hurt3"
+    ]
+  },
+  "gallimimus.death": {
+    "subtitle": "subtitles.dinosaurs.gallimimus.death",
+    "sounds": [
+      "dinosaurs:gallimimus/death1"
+    ]
+  },
   "ankylosaurus.ambient": {
     "subtitle": "subtitles.dinosaurs.ankylosaurus.ambient",
     "sounds": [
@@ -173,6 +202,116 @@
     "subtitle": "subtitles.dinosaurs.ankylosaurus.death",
     "sounds": [
       "dinosaurs:ankylosaurus/death1"
+    ]
+  },
+  "stegosaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.stegosaurus.ambient",
+    "sounds": [
+      "dinosaurs:stegosaurus/ambient1",
+      "dinosaurs:stegosaurus/ambient2",
+      "dinosaurs:stegosaurus/ambient3"
+    ]
+  },
+  "stegosaurus.warn": {
+    "subtitle": "subtitles.dinosaurs.stegosaurus.warn",
+    "sounds": [
+      "dinosaurs:stegosaurus/warn1",
+      "dinosaurs:stegosaurus/warn2"
+    ]
+  },
+  "stegosaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.stegosaurus.hurt",
+    "sounds": [
+      "dinosaurs:stegosaurus/hurt1",
+      "dinosaurs:stegosaurus/hurt2"
+    ]
+  },
+  "stegosaurus.death": {
+    "subtitle": "subtitles.dinosaurs.stegosaurus.death",
+    "sounds": [
+      "dinosaurs:stegosaurus/death1"
+    ]
+  },
+  "allosaurus.roar": {
+    "subtitle": "subtitles.dinosaurs.allosaurus.roar",
+    "sounds": [
+      "dinosaurs:allosaurus/roar1",
+      "dinosaurs:allosaurus/roar2"
+    ]
+  },
+  "allosaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.allosaurus.ambient",
+    "sounds": [
+      "dinosaurs:allosaurus/ambient1",
+      "dinosaurs:allosaurus/ambient2"
+    ]
+  },
+  "allosaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.allosaurus.hurt",
+    "sounds": [
+      "dinosaurs:allosaurus/hurt1",
+      "dinosaurs:allosaurus/hurt2"
+    ]
+  },
+  "allosaurus.death": {
+    "subtitle": "subtitles.dinosaurs.allosaurus.death",
+    "sounds": [
+      "dinosaurs:allosaurus/death1"
+    ]
+  },
+  "pachyrhinosaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.pachyrhinosaurus.ambient",
+    "sounds": [
+      "dinosaurs:pachyrhinosaurus/ambient1",
+      "dinosaurs:pachyrhinosaurus/ambient2",
+      "dinosaurs:pachyrhinosaurus/ambient3"
+    ]
+  },
+  "pachyrhinosaurus.warn": {
+    "subtitle": "subtitles.dinosaurs.pachyrhinosaurus.warn",
+    "sounds": [
+      "dinosaurs:pachyrhinosaurus/warn1",
+      "dinosaurs:pachyrhinosaurus/warn2"
+    ]
+  },
+  "pachyrhinosaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.pachyrhinosaurus.hurt",
+    "sounds": [
+      "dinosaurs:pachyrhinosaurus/hurt1",
+      "dinosaurs:pachyrhinosaurus/hurt2"
+    ]
+  },
+  "pachyrhinosaurus.death": {
+    "subtitle": "subtitles.dinosaurs.pachyrhinosaurus.death",
+    "sounds": [
+      "dinosaurs:pachyrhinosaurus/death1"
+    ]
+  },
+  "nanuqsaurus.roar": {
+    "subtitle": "subtitles.dinosaurs.nanuqsaurus.roar",
+    "sounds": [
+      "dinosaurs:nanuqsaurus/roar1",
+      "dinosaurs:nanuqsaurus/roar2"
+    ]
+  },
+  "nanuqsaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.nanuqsaurus.ambient",
+    "sounds": [
+      "dinosaurs:nanuqsaurus/ambient1",
+      "dinosaurs:nanuqsaurus/ambient2"
+    ]
+  },
+  "nanuqsaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.nanuqsaurus.hurt",
+    "sounds": [
+      "dinosaurs:nanuqsaurus/hurt1",
+      "dinosaurs:nanuqsaurus/hurt2"
+    ]
+  },
+  "nanuqsaurus.death": {
+    "subtitle": "subtitles.dinosaurs.nanuqsaurus.death",
+    "sounds": [
+      "dinosaurs:nanuqsaurus/death1"
     ]
   },
   "velociraptor.ambient": {
@@ -264,6 +403,22 @@
     "sounds": [
       {
         "name": "dinosaurs:air/highlands",
+        "stream": true
+      }
+    ]
+  },
+  "air.conifer": {
+    "sounds": [
+      {
+        "name": "dinosaurs:air/conifer",
+        "stream": true
+      }
+    ]
+  },
+  "air.snow": {
+    "sounds": [
+      {
+        "name": "dinosaurs:air/snow",
         "stream": true
       }
     ]

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "S": "minecraft:string",
+    "L": "dinosaurs:giant_leaf"
+  },
+  "pattern": [
+    " L ",
+    "LSL"
+  ],
+  "result": {
+    "id": "dinosaurs:leaf_hat"
+  }
+}

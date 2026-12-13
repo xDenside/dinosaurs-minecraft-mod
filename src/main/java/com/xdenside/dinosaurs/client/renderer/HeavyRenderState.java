@@ -13,6 +13,7 @@ public class HeavyRenderState extends LivingEntityRenderState {
     public float run;
     /** Degrees per tick the body is turning. */
     public float turn;
+    public float ridden;
     public float stalk;
     public float charge;
     /** 1 for a hatchling, 0 for an adult: how childlike the proportions are. */

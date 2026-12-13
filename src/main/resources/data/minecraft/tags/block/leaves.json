@@ -2,6 +2,8 @@
   "values": [
     "dinosaurs:magnolia_leaves",
     "dinosaurs:redwood_leaves",
-    "dinosaurs:araucaria_leaves"
+    "dinosaurs:araucaria_leaves",
+    "dinosaurs:fir_leaves",
+    "dinosaurs:ginkgo_leaves"
   ]
 }

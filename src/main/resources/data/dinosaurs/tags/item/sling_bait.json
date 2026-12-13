@@ -1,0 +1,18 @@
+{
+  "values": [
+    "#minecraft:meat",
+    "#minecraft:fishes",
+    "#dinosaurs:triceratops_food",
+    "#dinosaurs:parasaurolophus_food",
+    "#dinosaurs:ankylosaurus_food",
+    "#dinosaurs:brachiosaurus_food",
+    "#dinosaurs:pteranodon_food",
+    "#dinosaurs:tyrannosaurus_food",
+    "#dinosaurs:velociraptor_food",
+    "#dinosaurs:gallimimus_food",
+    "#dinosaurs:stegosaurus_food",
+    "#dinosaurs:allosaurus_food",
+    "#dinosaurs:pachyrhinosaurus_food",
+    "#dinosaurs:nanuqsaurus_food"
+  ]
+}

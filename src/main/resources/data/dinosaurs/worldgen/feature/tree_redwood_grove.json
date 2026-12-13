@@ -1,0 +1,17 @@
+{
+  "type": "dinosaurs:prehistoric_tree",
+  "shape": "redwood",
+  "min_height": 44,
+  "max_height": 66,
+  "log": "dinosaurs:redwood_log",
+  "wood": "dinosaurs:redwood_wood",
+  "leaves": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "dinosaurs:redwood_leaves",
+        "weight": 1
+      }
+    ]
+  }
+}

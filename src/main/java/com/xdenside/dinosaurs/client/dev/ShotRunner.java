@@ -55,6 +55,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * journal 3                  open the journal at a spread; off = close
  * learn triceratops SEEN     write a note; "all" = for every species
  * site dx dy dz CAMP         go to the camp (or LAIR, TAR_PIT, TITAN, VALLEY) nearest to the start
+ * land GLACIER 2 14 12       the second-best view over that kind of land, 14 above the ground, looking 12 down
  * crack 1.1                  stand in the way into the nearest valley, looking in; logs whether one can walk through
  * name [off|Biscuit]         open or close the naming screen, or name every subject
  * tame hungry 0.4            every subject joins the player, stays, is hungry and has that part of its health
@@ -234,6 +235,7 @@ public final class ShotRunner {
                 run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d", lair.getX() + Double.parseDouble(a[1]), lair.getY() + Double.parseDouble(a[2]),
                         lair.getZ() + Double.parseDouble(a[3]), lair.getX(), lair.getY() + 2, lair.getZ()));
             }));
+            case "land" -> server.execute(() -> land(server, DeltaTerrain.Zone.valueOf(a[1]), Integer.parseInt(a[2]), Double.parseDouble(a[3]), a[4]));
             case "crack" -> server.execute(() -> crack(server, Double.parseDouble(a[1])));
             case "name" -> {        // name = open the screen, name off = close it, name Biscuit = name the subject
                 if (a.length == 1) {
@@ -263,6 +265,12 @@ public final class ShotRunner {
                 server.overworld().getBlockState(pos).useWithoutItem(server.overworld(), player, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
                 DinosaursMod.LOGGER.info("SHOTS state used {}, sleeping {}", server.overworld().getBlockState(pos), player.isSleeping());
             });
+            case "warmth" -> server.execute(() -> com.xdenside.dinosaurs.survival.Warmth.feel(server.getPlayerList().getPlayers().getFirst(), Float.parseFloat(a[1])));
+            case "climate" -> server.execute(() -> {
+                var player = server.getPlayerList().getPlayers().getFirst();
+                DinosaursMod.LOGGER.info("SHOTS state climate {} feels {} at {}", com.xdenside.dinosaurs.survival.Warmth.target(player), com.xdenside.dinosaurs.survival.Warmth.of(player), player.blockPosition().toShortString());
+            });
+            case "sling" -> mc.options.keyUse.setDown(a[1].equals("on"));      // hold or let go of the use key
             case "dye" -> server.execute(() -> apex(server).forEach(d -> {
                 ((CompanionEntity) d).setSaddled(true);
                 ((CompanionEntity) d).setCloth(Integer.parseInt(a[1], 16));
@@ -315,6 +323,34 @@ public final class ShotRunner {
                 run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d", nest.getX() + Double.parseDouble(a[1]), nest.getY() + Double.parseDouble(a[2]),
                         nest.getZ() + Double.parseDouble(a[3]), nest.getX(), nest.getY() + 1, nest.getZ()));
             }));
+            case "find" -> server.execute(() -> {       // find BLOCK_ID dx dy dz: the loaded ones, one place per chunk, and look at the nearest
+                var player = server.getPlayerList().getPlayers().getFirst();
+                var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(a[1]));
+                List<net.minecraft.core.BlockPos> found = new java.util.ArrayList<>();
+                int loaded = 0;
+                for (int cx = -24; cx <= 24; cx++) {
+                    for (int cz = -24; cz <= 24; cz++) {
+                        var chunk = server.overworld().getChunkSource().getChunkNow(player.chunkPosition().x() + cx, player.chunkPosition().z() + cz);
+                        if (chunk == null) {
+                            continue;
+                        }
+                        loaded++;
+                        net.minecraft.core.BlockPos[] top = {null};
+                        chunk.findBlocks(state -> state.is(block), (pos, state) -> {
+                            if (top[0] == null || pos.getY() > top[0].getY()) {
+                                top[0] = pos.immutable();
+                            }
+                        });
+                        if (top[0] != null) {
+                            found.add(top[0]);
+                        }
+                    }
+                }
+                DinosaursMod.LOGGER.info("SHOTS state found {} in {} of {} chunks", a[1], found.size(), loaded);
+                found.stream().min(Comparator.comparingDouble(pos -> pos.distSqr(player.blockPosition()))).ifPresent(pos ->
+                        run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d", pos.getX() + Double.parseDouble(a[2]), pos.getY() + Double.parseDouble(a[3]),
+                                pos.getZ() + Double.parseDouble(a[4]), pos.getX(), pos.getY(), pos.getZ())));
+            });
             case "keys" -> {
                 mc.options.keyUp.setDown(line.contains("forward"));
                 mc.options.keySprint.setDown(line.contains("sprint"));
@@ -391,6 +427,52 @@ public final class ShotRunner {
 
     private static void run(MinecraftServer server, String command) {
         server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
+    }
+
+    /** Looks for spots with open ground in front and a lot of relief behind it. */
+    private static void land(MinecraftServer server, DeltaTerrain.Zone zone, int rank, double up, String pitch) {
+        DeltaTerrain t = DeltaWorld.terrain(server.overworld());
+        double[] pole = t.firstSnow();
+        record Spot(double x, double y, double z, double yaw, double score) {}
+        var spots = new java.util.ArrayList<Spot>();
+        var random = new java.util.Random(5);
+        for (int i = 0; i < 4000; i++) {
+            double f = random.nextDouble() * 1.1;
+            int x = (int) (pole[0] * f + random.nextInt(1600) - 800);
+            int z = (int) (pole[1] * f + random.nextInt(1600) - 800);
+            var here = t.sample(x, z);
+            if (here.zone() != zone) {
+                continue;
+            }
+            double eye = Math.max(63, here.height()) + up;
+            for (int k = 0; k < 8; k++) {
+                double a = k * Math.PI / 4;
+                double low = 999;
+                double high = 0;
+                int same = 0;
+                boolean open = true;
+                for (int d = 8; d < 170 && open; d += 9) {
+                    var there = t.sample(x + (int) (Math.cos(a) * d), z + (int) (Math.sin(a) * d));
+                    open = d > 70 || there.height() < eye - 4;
+                    low = Math.min(low, there.height());
+                    high = Math.max(high, there.height());
+                    same += there.zone() == zone ? 1 : 0;
+                }
+                if (open) {
+                    spots.add(new Spot(x + 0.5, eye, z + 0.5, Math.toDegrees(Math.atan2(-Math.cos(a), Math.sin(a))), Math.min(90, high - low) + same * 4));
+                }
+            }
+        }
+        spots.sort(java.util.Comparator.comparingDouble(Spot::score).reversed());
+        var kept = new java.util.ArrayList<Spot>();
+        for (Spot spot : spots) {
+            if (kept.stream().allMatch(k -> Math.hypot(k.x - spot.x, k.z - spot.z) > 220)) {
+                kept.add(spot);
+            }
+        }
+        Spot s = kept.get(Math.min(rank, kept.size()) - 1);
+        DinosaursMod.LOGGER.info("SHOTS state land {} {} at {} {} {}", zone, rank, s.x, s.y, s.z);
+        run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f %s", s.x, s.y, s.z, s.yaw, pitch));
     }
 
     private static double[] place(MinecraftServer server, double u, double v, double dy) {

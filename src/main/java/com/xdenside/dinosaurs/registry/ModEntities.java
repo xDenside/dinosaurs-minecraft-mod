@@ -11,6 +11,7 @@ import com.xdenside.dinosaurs.entity.dinosaur.MountStyle;
 import com.xdenside.dinosaurs.entity.dinosaur.PackHunterEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.Species;
 import com.xdenside.dinosaurs.entity.dinosaur.TowerEntity;
+import com.xdenside.dinosaurs.tool.SlingShot;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -48,6 +49,16 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> ANKYLOSAURUS = BY_SPECIES.get(Species.ANKYLOSAURUS);
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> VELOCIRAPTOR = BY_SPECIES.get(Species.VELOCIRAPTOR);
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> PTERANODON = BY_SPECIES.get(Species.PTERANODON);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> GALLIMIMUS = BY_SPECIES.get(Species.GALLIMIMUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> STEGOSAURUS = BY_SPECIES.get(Species.STEGOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> ALLOSAURUS = BY_SPECIES.get(Species.ALLOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> PACHYRHINOSAURUS = BY_SPECIES.get(Species.PACHYRHINOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> NANUQSAURUS = BY_SPECIES.get(Species.NANUQSAURUS);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<SlingShot>> SLING_SHOT = ENTITY_TYPES.register("sling_shot", () ->
+            EntityType.Builder.<SlingShot>of(SlingShot::new, MobCategory.MISC).noLootTable().sized(0.25F, 0.25F).clientTrackingRange(5).updateInterval(10)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, DinosaursMod.id("sling_shot"))));
 
     private ModEntities() {}
 

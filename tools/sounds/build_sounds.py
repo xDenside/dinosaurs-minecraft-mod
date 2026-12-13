@@ -157,6 +157,8 @@ def airs():
     yield 'air.delta', air(('wind', 20, 1.0, 1.0, 60, 900), ('dawn', 4, 0.82, 0.55, 700, None), ('crickets', 5, 0.9, 0.35, 900, None))
     yield 'air.jungle', air(('dawn', 24, 0.6, 0.9, 400, None), ('frogs', 2, 0.55, 0.35, 500, 5000), ('crickets', 5, 0.7, 0.6, 700, None), ('wind', 120, 0.8, 0.6, 50, 500))
     yield 'air.highlands', air(('wind', 90, 0.95, 1.0, 80, 1600), ('dawn', 30, 0.75, 0.22, 900, None))
+    yield 'air.conifer', air(('wind', 60, 0.85, 0.9, 60, 1200), ('dawn', 40, 0.9, 0.3, 900, None))
+    yield 'air.snow', air(('wind', 110, 0.7, 1.0, 120, 2200))
     yield 'air.volcano', air(('dragon', 22, 0.6, 1.0, 30, 900), ('mudpots', 30, 0.6, 0.7, 40, 1500), ('steam', 10, 0.8, 0.35, 300, 2500), ('wind', 150, 0.8, 0.4, 60, 700))
 
 
@@ -250,6 +252,21 @@ def sounds():
     yield 'parasaurolophus.death', 'Parasaurolophus falls', [
         mix(clip('crane', 9.1, 11.0, 0.45, 1.0, 0.0, fade=(0.05, 1.8)), clip('body', 0.05, 1.4, 0.75, 1.0, 0.9, high=2200), air=0.2),
     ]
+    yield 'gallimimus.ambient', 'Gallimimus clucks', [           # short and throaty, like a crane talking to its chick
+        mix(*[clip('cranes', a, a + 0.22, 0.62, 0.8, n * 0.42, high=2200, fade=(0.02, 0.12)) for n, a in enumerate((9.1, 9.5))], peak=0.4),
+        mix(*[clip('crane', a, a + 0.2, 0.7, 0.8, n * 0.36, high=2200, fade=(0.02, 0.1)) for n, a in enumerate((6.2, 6.5, 6.8))], peak=0.4),
+        mix(clip('geese', 3.1, 3.45, 0.55, 0.8, fade=(0.03, 0.18), high=2000), peak=0.36),
+    ]
+    yield 'gallimimus.warn', 'Gallimimus barks', [
+        mix(clip('geese', 2.2, 2.55, 0.72, 1.0, 0.0, fade=(0.01, 0.12)), clip('crane', 9.2, 9.55, 0.9, 0.7, 0.0, fade=(0.01, 0.12)), clip('geese', 5.2, 5.55, 0.72, 1.0, 0.55, fade=(0.01, 0.15)), clip('crane', 13.4, 13.8, 0.9, 0.7, 0.55, fade=(0.01, 0.15)), drive=1.2, air=0.2, peak=0.7),
+        mix(clip('geese', 7.4, 7.75, 0.68, 1.0, fade=(0.01, 0.15)), clip('crane', 11.5, 11.9, 0.85, 0.7, fade=(0.01, 0.15)), drive=1.2, air=0.2, peak=0.7),
+    ]
+    yield 'gallimimus.hurt', 'Gallimimus squawks', [
+        mix(clip('geese', a, a + 0.4, 0.82, 1.0, fade=(0.005, 0.2)), clip('crane', b, b + 0.4, 1.0, 0.6, fade=(0.01, 0.2)), drive=1.2, peak=0.65) for a, b in ((2.2, 9.2), (5.2, 13.4), (7.4, 7.7))
+    ]
+    yield 'gallimimus.death', 'Gallimimus falls', [
+        mix(clip('geese', 2.2, 2.9, 0.58, 1.0, 0.0, fade=(0.01, 0.7)), clip('crane', 9.1, 10.4, 0.6, 0.6, 0.05, fade=(0.03, 1.2)), clip('bag', 12.77, 13.1, 0.8, 0.8, 0.75, high=2500), drive=1.1, peak=0.7),
+    ]
     yield 'ankylosaurus.ambient', 'Ankylosaurus grumbles', [
         mix(clip('camel', 1.4, 3.1, 0.65, 1.0, high=1800, fade=(0.2, 0.7)), peak=0.55),
         mix(clip('camel', 4.1, 4.8, 0.55, 0.9, high=1800, fade=(0.1, 0.4)), clip('snort', 7.7, 8.4, 0.55, 0.5, 0.8, fade=(0.05, 0.3)), peak=0.5),
@@ -264,6 +281,65 @@ def sounds():
     ]
     yield 'ankylosaurus.death', 'Ankylosaurus falls', [
         mix(clip('camel', 1.4, 3.1, 0.45, 1.0, 0.0, fade=(0.1, 1.6)), clip('body', 0.05, 1.5, 0.6, 1.2, 1.1, high=1800), air=0.15),
+    ]
+    yield 'stegosaurus.ambient', 'Stegosaurus grumbles', [       # a low breath through a small head
+        mix(clip('bison', 22.3, 23.4, 0.55, 1.0, high=1100, fade=(0.2, 0.7)), clip('cows', 28.0, 28.95, 0.42, 0.4, 0.2, high=700, fade=(0.3, 0.8)), peak=0.5),
+        mix(clip('cow', 1.3, 2.5, 0.42, 0.9, high=900, fade=(0.3, 0.9)), clip('snort', 7.7, 8.4, 0.5, 0.4, 1.4, fade=(0.1, 0.4)), peak=0.48),
+        mix(clip('pig', 0.95, 1.5, 0.4, 0.8, high=1100, fade=(0.2, 0.5)), clip('camel', 4.1, 4.8, 0.45, 0.6, 0.5, high=1200, fade=(0.2, 0.6)), peak=0.48),
+    ]
+    yield 'stegosaurus.warn', 'Stegosaurus warns', [
+        mix(clip('bull', 0.6, 2.65, 0.52, 1.0, 0.15, high=1800, fade=(0.1, 0.8)), clip('alligator', 1.7, 4.4, 0.75, 0.4, 0.0, low=100, high=1500, fade=(0.2, 0.8)), drive=1.3, air=0.15, peak=0.8),
+        mix(clip('cow', 17.0, 19.1, 0.5, 1.0, 0.15, high=1800, fade=(0.1, 0.9)), clip('snort', 4.85, 5.55, 0.5, 0.7, 0.0), drive=1.3, air=0.15, peak=0.8),
+    ]
+    yield 'stegosaurus.hurt', 'Stegosaurus grunts', [
+        mix(clip('pig', 0.08, 0.52, 0.42, 0.9, fade=(0.01, 0.4)), clip('cows', a, b, 0.5, 0.7, fade=(0.02, 0.3)), drive=1.2, peak=0.7) for a, b in ((20.45, 21.0), (23.45, 24.0))
+    ]
+    yield 'stegosaurus.death', 'Stegosaurus falls', [
+        mix(clip('cow', 17.0, 19.1, 0.42, 1.0, 0.0, high=1600, fade=(0.1, 2.0)), clip('body', 0.05, 1.5, 0.55, 1.2, 1.2, high=1500), air=0.2, peak=0.8),
+    ]
+    yield 'allosaurus.roar', 'Allosaurus roars', [              # higher and rougher than the king
+        mix(clip('tiger', 11.15, 13.75, 0.92, 1.0, 0.05, fade=(0.08, 0.8)), clip('elephant', 0.08, 1.35, 0.72, 0.6, 0.0, fade=(0.05, 0.6)), clip('gators', 15.55, 17.3, 0.8, 0.5, 0.0, high=700, fade=tail), drive=1.5, air=0.3, peak=0.85),
+        mix(clip('tiger', 34.3, 37.2, 0.95, 1.0, 0.0, fade=(0.08, 0.9)), clip('eagle', 48.0, 49.0, 0.3, 0.35, 0.1, high=2200, fade=(0.1, 0.9)), clip('gators', 33.1, 34.9, 0.8, 0.5, 0.1, high=700, fade=tail), drive=1.5, air=0.3, peak=0.85),
+    ]
+    yield 'allosaurus.ambient', 'Allosaurus growls', [
+        mix(clip('lion', 3.7, 5.1, 0.72, 0.8, fade=(0.2, 0.7)), clip('alligator', 13.4, 15.4, 0.85, 0.5, 0.1, high=1200, fade=(0.3, 0.8)), peak=0.5),
+        mix(clip('lion', 7.9, 9.6, 0.8, 0.8, fade=(0.3, 0.8)), clip('raven', 3.9, 4.25, 0.4, 0.4, 0.8, high=1600, fade=(0.05, 0.3)), peak=0.5),
+    ]
+    yield 'allosaurus.hurt', 'Allosaurus snarls', [
+        mix(clip('tiger', a, b, 0.95, 1.0, fade=(0.02, 0.3)), clip('geese', 5.2, 5.55, 0.6, 0.35, 0.02, fade=(0.02, 0.2)), drive=1.3, peak=0.75) for a, b in ((3.05, 3.8), (16.6, 17.35))
+    ]
+    yield 'allosaurus.death', 'Allosaurus falls', [
+        mix(clip('tiger', 26.1, 27.9, 0.68, 1.0, 0.0, fade=(0.05, 1.4)), clip('gators', 9.8, 11.2, 0.65, 0.5, 0.6, high=600, fade=(0.3, 1.0)), clip('body', 0.05, 1.5, 0.65, 1.1, 0.8, high=1700), drive=1.2, air=0.2, peak=0.85),
+    ]
+    yield 'pachyrhinosaurus.ambient', 'Pachyrhinosaurus huffs', [        # a herd of bison at night, slowed a little
+        mix(clip('bison', 22.3, 23.4, 0.82, 1.0, high=1700, fade=(0.1, 0.4)), clip('snort', 7.7, 8.4, 0.7, 0.4, 0.9, fade=(0.05, 0.3)), peak=0.5),
+        mix(clip('bison', 22.3, 23.4, 0.68, 0.9, high=1500, fade=(0.15, 0.6)), clip('pig', 0.95, 1.5, 0.55, 0.5, 0.2, high=1500, fade=(0.1, 0.4)), peak=0.5),
+        mix(clip('snort', 0.2, 0.75, 0.65, 0.9, fade=(0.03, 0.3)), clip('cows', 19.0, 19.85, 0.6, 0.5, 0.5, high=1200, fade=(0.1, 0.5)), peak=0.48),
+    ]
+    yield 'pachyrhinosaurus.warn', 'Pachyrhinosaurus warns', [
+        mix(clip('bull', 0.6, 2.65, 0.66, 1.0, 0.2, fade=(0.1, 0.6)), clip('bison', 22.3, 23.4, 0.6, 0.8, 0.0, high=1500, fade=(0.05, 0.5)), clip('snort', 0.2, 0.75, 0.55, 0.8, 0.0), drive=1.4, air=0.2, peak=0.85),
+        mix(clip('bull', 1.0, 2.6, 0.62, 1.0, 0.2, fade=(0.1, 0.7)), clip('snort', 4.85, 5.55, 0.55, 0.8, 0.0), clip('pig', 0.95, 1.5, 0.42, 0.6, 0.3, fade=(0.1, 0.5)), drive=1.4, air=0.2, peak=0.85),
+    ]
+    yield 'pachyrhinosaurus.hurt', 'Pachyrhinosaurus grunts', [
+        mix(clip('pig', 0.08, 0.52, 0.56, 1.0, fade=(0.01, 0.3)), clip('bison', 22.4, 22.9, 0.8, 0.8, fade=(0.02, 0.3)), drive=1.3, peak=0.72),
+        mix(clip('cows', 31.4, 31.95, 0.6, 0.9, fade=(0.02, 0.3)), clip('snort', 0.2, 0.75, 0.7, 0.6, fade=(0.02, 0.3)), drive=1.3, peak=0.72),
+    ]
+    yield 'pachyrhinosaurus.death', 'Pachyrhinosaurus falls', [
+        mix(clip('bull', 0.6, 2.65, 0.48, 1.0, 0.0, fade=(0.1, 1.8)), clip('bison', 22.3, 23.4, 0.5, 0.7, 0.2, high=1400, fade=(0.1, 1.0)), clip('body', 0.05, 1.5, 0.6, 1.2, 1.0, high=1700), drive=1.2, air=0.2, peak=0.85),
+    ]
+    yield 'nanuqsaurus.roar', 'Nanuqsaurus screams', [           # thin and cold, with a growl under it
+        mix(clip('elk', 0.5, 1.9, 0.5, 0.9, 0.1, fade=(0.1, 0.9)), clip('tiger', 34.3, 36.4, 0.85, 0.9, 0.0, fade=(0.05, 0.8)), clip('gators', 15.55, 17.3, 0.75, 0.5, 0.0, high=600, fade=tail), drive=1.4, air=0.4, peak=0.82),
+        mix(clip('eagle', 48.0, 49.0, 0.3, 0.8, 0.1, high=2600, fade=(0.1, 1.2)), clip('tiger', 11.15, 13.3, 0.85, 0.9, 0.0, fade=(0.05, 0.8)), drive=1.4, air=0.4, peak=0.82),
+    ]
+    yield 'nanuqsaurus.ambient', 'Nanuqsaurus rattles', [
+        mix(clip('raven', 3.9, 4.25, 0.38, 0.8, 0.0, high=1800, fade=(0.02, 0.2)), clip('raven', 5.7, 6.0, 0.36, 0.7, 1.0, high=1800, fade=(0.02, 0.2)), clip('lion', 3.7, 4.8, 0.65, 0.4, 0.2, fade=(0.2, 0.6)), peak=0.45),
+        mix(clip('alligator', 13.4, 15.2, 0.95, 0.7, high=1600, fade=(0.3, 0.7)), clip('raven', 7.9, 8.2, 0.42, 0.6, 0.9, high=1800, fade=(0.02, 0.2)), peak=0.45),
+    ]
+    yield 'nanuqsaurus.hurt', 'Nanuqsaurus snarls', [
+        mix(clip('tiger', a, b, 1.05, 0.9, fade=(0.01, 0.3)), clip('raven', 5.7, 6.0, 0.5, 0.6, fade=(0.01, 0.2)), drive=1.3, peak=0.72) for a, b in ((47.1, 47.8), (3.05, 3.8))
+    ]
+    yield 'nanuqsaurus.death', 'Nanuqsaurus falls', [
+        mix(clip('elk', 0.5, 1.9, 0.36, 0.7, 0.0, fade=(0.1, 1.8)), clip('tiger', 26.1, 27.9, 0.75, 0.8, 0.0, fade=(0.05, 1.2)), clip('body', 0.05, 1.5, 0.7, 1.0, 0.8, high=1900), drive=1.2, air=0.3, peak=0.8),
     ]
     yield 'velociraptor.ambient', 'Velociraptor clicks and hisses', [
         mix(clip('raven', 3.9, 4.25, 0.55, 0.9, 0.0, fade=(0.01, 0.1)), clip('raven', 5.7, 6.0, 0.6, 0.8, 0.45, fade=(0.01, 0.1)), clip('alligator', 1.7, 2.6, 1.3, 0.25, 0.8, low=500, fade=(0.2, 0.3)), peak=0.5),

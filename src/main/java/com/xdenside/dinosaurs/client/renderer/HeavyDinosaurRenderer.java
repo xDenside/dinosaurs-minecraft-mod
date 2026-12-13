@@ -42,6 +42,7 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         state.stride = Mth.lerp(partialTicks, dino.strideOld, dino.stride);
         state.run = Mth.lerp(partialTicks, dino.runOld, dino.run);
         state.turn = Mth.lerp(partialTicks, dino.turnOld, dino.turn);
+        state.ridden = Mth.lerp(partialTicks, dino.riddenOld, dino.ridden);
         state.stalk = Mth.lerp(partialTicks, dino.stalkOld, dino.stalk);
         state.charge = Mth.lerp(partialTicks, dino.chargeOld, dino.charge);
         state.baby = Mth.clamp((1 - dino.getScale()) / 0.8F, 0, 1);

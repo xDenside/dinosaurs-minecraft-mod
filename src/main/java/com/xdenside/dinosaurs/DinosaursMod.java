@@ -13,7 +13,9 @@ import com.xdenside.dinosaurs.registry.ModEntities;
 import com.xdenside.dinosaurs.registry.ModItems;
 import com.xdenside.dinosaurs.registry.ModParticles;
 import com.xdenside.dinosaurs.registry.ModSounds;
+import com.xdenside.dinosaurs.survival.Warmth;
 import com.xdenside.dinosaurs.test.CompanionTests;
+import com.xdenside.dinosaurs.tool.ToolKit;
 import com.xdenside.dinosaurs.world.ModWorldgen;
 import com.xdenside.dinosaurs.world.SpawnVista;
 import com.xdenside.dinosaurs.world.VolcanoPlume;
@@ -45,6 +47,7 @@ public final class DinosaursMod {
         ModSounds.register(modBus);
         ModCreativeTabs.register(modBus);
         ModWorldgen.register(modBus);
+        Warmth.register(modBus);
 
         modBus.addListener(DinosaurEvents::registerAttributes);
         modBus.addListener(DinosaurEvents::registerSpawnPlacements);
@@ -64,6 +67,8 @@ public final class DinosaursMod {
         NeoForge.EVENT_BUS.addListener(Sites::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(VolcanoPlume::onLevelTick);
         NeoForge.EVENT_BUS.addListener(MountEntity::shelterRiders);
+        NeoForge.EVENT_BUS.addListener(ToolKit::onDrops);
+        NeoForge.EVENT_BUS.addListener(Warmth::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(FieldJournal::onLogin);
         NeoForge.EVENT_BUS.addListener(FieldJournal::onPlayerTick);
 

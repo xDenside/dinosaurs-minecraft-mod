@@ -116,6 +116,13 @@ public final class Bond {
         }
     }
 
+    /** Somebody whistled: it follows whoever did, or stays where it is. */
+    public void hear(Player player, Order order) {
+        dino.setOrder(order);
+        friend = player.getUUID();
+        dino.setTarget(null);
+    }
+
     /** @return whether it ate */
     public boolean feed(Player player, ItemStack stack) {
         ServerLevel level = (ServerLevel) dino.level();
@@ -213,7 +220,7 @@ public final class Bond {
     /** Once a second. */
     void tick() {
         if (grown < 1) {
-            grow((float) (1 / (DinoConfig.GROW_MINUTES.get() * 60)) * (hungry() ? 0.4F : 1) / (dino instanceof ApexPredatorEntity ? 1.6F : 1));
+            grow((float) (1 / (DinoConfig.GROW_MINUTES.get() * 60)) * (hungry() ? 0.4F : 1) / (dino instanceof ApexPredatorEntity hunter ? hunter.style.growth() : 1));
         }
         if (dino.isTame() && !hungry() && dino.getHealth() < dino.getMaxHealth() && dino.tickCount - dino.getLastHurtByMobTimestamp() > 200) {
             dino.heal(dino.getMaxHealth() * 0.01F);      // wounds close by themselves, slowly

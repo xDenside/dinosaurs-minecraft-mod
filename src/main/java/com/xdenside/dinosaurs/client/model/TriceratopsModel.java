@@ -11,8 +11,15 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.util.Mth;
 
-/** Movement for the Triceratops; the shape comes from {@link TriceratopsGeometry} (generated). */
+/** Movement for the Triceratops and its northern cousin; the shapes are generated ({@link TriceratopsGeometry}). */
 public class TriceratopsModel extends EntityModel<HeavyRenderState> {
+    /** Lengths in pixels, the same numbers as in tools/dinos: height of the joint, upper bone, lower bone. */
+    public record Build(float shoulder, float frontUpper, float frontLower, float hip, float backUpper, float backLower, float reachWalk, float reachRun) {
+        static final Build TRICERATOPS = new Build(30, 15, 13, 35, 18, 16, 11, 16);
+        public static final Build PACHYRHINOSAURUS = new Build(27, 13, 12, 31, 16, 14, 10, 14);
+    }
+
+    private final Build build;
     private final ModelPart body;
     private final ModelPart neck;
     private final ModelPart head;
@@ -28,28 +35,38 @@ public class TriceratopsModel extends EntityModel<HeavyRenderState> {
     private final QuadrupedLeg rightBack;
 
     public TriceratopsModel(ModelPart baked) {
+        this(baked, Build.TRICERATOPS);
+    }
+
+    public TriceratopsModel(ModelPart baked, Build build) {
         super(baked);
+        this.build = build;
         ModelPart root = baked.getChild("root");
         body = root.getChild("body");
         neck = body.getChild("neck");
         head = neck.getChild("head");
         jaw = head.getChild("jaw");
         frill = head.getChild("frill");
-        leftHorn = head.getChild("left_horn");
-        rightHorn = head.getChild("right_horn");
+        ModelPart horns = head.hasChild("left_horn") ? head : frill;
+        leftHorn = horns.getChild("left_horn");
+        rightHorn = horns.getChild("right_horn");
         saddle = body.getChild("saddle");
         ModelPart parent = body;
         for (int i = 0; i < tail.length; i++) {
             parent = tail[i] = parent.getChild("tail" + (i + 1));
         }
-        leftFront = new QuadrupedLeg(root, "left_front", 30, 15, 13, 4, 1);
-        rightFront = new QuadrupedLeg(root, "right_front", 30, 15, 13, 4, 1);
-        leftBack = new QuadrupedLeg(root, "left_back", 35, 18, 16, 4, -1);
-        rightBack = new QuadrupedLeg(root, "right_back", 35, 18, 16, 4, -1);
+        leftFront = new QuadrupedLeg(root, "left_front", build.shoulder, build.frontUpper, build.frontLower, 4, 1);
+        rightFront = new QuadrupedLeg(root, "right_front", build.shoulder, build.frontUpper, build.frontLower, 4, 1);
+        leftBack = new QuadrupedLeg(root, "left_back", build.hip, build.backUpper, build.backLower, 4, -1);
+        rightBack = new QuadrupedLeg(root, "right_back", build.hip, build.backUpper, build.backLower, 4, -1);
     }
 
     public static LayerDefinition createBodyLayer() {
         return TriceratopsGeometry.create();
+    }
+
+    public static LayerDefinition createPachyrhinosaurus() {
+        return PachyrhinosaurusGeometry.create();
     }
 
     @Override
@@ -88,7 +105,7 @@ public class TriceratopsModel extends EntityModel<HeavyRenderState> {
         head.xRot += rad(13) * s.charge;
         body.xRot += rad(2) * s.charge;
 
-        float reach = Mth.lerp(s.run, 11, 16);
+        float reach = Mth.lerp(s.run, build.reachWalk, build.reachRun);
         float stamp = act(s.action, s.actionTime, age);
 
         leftFront.pose(s.gait + Mth.lerp(s.run, 0.25F, 0.42F), bob, walk, s.run, reach, 0, 0);

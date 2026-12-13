@@ -45,7 +45,9 @@ public abstract class HeavyDinosaurEntity extends DinosaurEntity {
         /** Ankylosaurus flat on the ground with its armour up. */
         BRACE(90),
         /** Raptors. */
-        CALL(34), POUNCE(18);
+        CALL(34), POUNCE(18),
+        /** Gallimimus, with one long leg. */
+        KICK(18);
 
         public final int ticks;
 
@@ -80,6 +82,9 @@ public abstract class HeavyDinosaurEntity extends DinosaurEntity {
     public float strideOld;
     public float run;
     public float runOld;
+    /** 1 while somebody sits on it. */
+    public float ridden;
+    public float riddenOld;
     public float turn;
     public float turnOld;
     public float stalk;
@@ -179,6 +184,8 @@ public abstract class HeavyDinosaurEntity extends DinosaurEntity {
         strideOld = stride;
         runOld = run;
         turnOld = turn;
+        riddenOld = ridden;
+        ridden = Mth.lerp(0.12F, ridden, isVehicle() ? 1 : 0);
         stalkOld = stalk;
         chargeOld = charge;
         double dx = getX() - xo;

@@ -61,6 +61,15 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "dinosaurs:gallimimus",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 5,
+                "max_inclusive": 7
+              }
             }
           ],
           "monster": [],

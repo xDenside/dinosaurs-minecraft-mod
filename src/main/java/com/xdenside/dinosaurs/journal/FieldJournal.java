@@ -77,7 +77,7 @@ public final class FieldJournal extends SavedData {
         entries.put(note.key(species), entry(level, player));
         notes = new JournalNotes(Map.copyOf(entries), notes.lair(), notes.leads());
         ServerLevel world = level.getServer().overworld();
-        boolean lead = notes.lair().isEmpty() && notes.othersSeen() == Species.ALL.size() - 1 && DeltaWorld.isPrehistoric(world);
+        boolean lead = notes.lair().isEmpty() && notes.othersSeen() >= JournalNotes.KING_NEEDS && DeltaWorld.isPrehistoric(world);
         if (lead) {
             notes = new JournalNotes(notes.entries(), Sites.nearest(Site.LAIR, DeltaWorld.terrain(world), 0, 0), notes.leads());
         }
@@ -133,8 +133,16 @@ public final class FieldJournal extends SavedData {
         return true;
     }
 
-    /** An old map in the cover shows the camp from the start. */
+    /** An old map in the cover shows the camp from the start, and which way the cold lands lie. */
     private void unfoldMap(ServerLevel level) {
+        if (!notes.leads().containsKey(JournalNotes.SNOW) && DeltaWorld.isPrehistoric(level)) {
+            DeltaTerrain terrain = DeltaWorld.terrain(level);
+            Map<String, BlockPos> leads = new LinkedHashMap<>(notes.leads());
+            leads.put(JournalNotes.FOREST, BlockPos.containing(terrain.firstForest()[0], 70, terrain.firstForest()[1]));
+            leads.put(JournalNotes.SNOW, BlockPos.containing(terrain.firstSnow()[0], 70, terrain.firstSnow()[1]));
+            notes = new JournalNotes(notes.entries(), notes.lair(), Map.copyOf(leads));
+            setDirty();
+        }
         String camp = JournalNotes.key(Site.CAMP);
         if (!notes.leads().containsKey(camp) && DeltaWorld.isPrehistoric(level)) {
             Sites.nearest(Site.CAMP, DeltaWorld.terrain(level), 0, 0).ifPresent(at -> {

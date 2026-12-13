@@ -1,0 +1,27 @@
+seed 7
+cmd gamerule advance_time false
+cmd time set 3000
+hud off
+wait 100
+cmd gamemode spectator @a
+cmd tp @a -8 70.5 74 facing 4 69 83
+wait 50
+shot w_flock_a
+cmd tp @a 10 71 92 facing 1 69 81
+wait 30
+shot w_flock_b
+hud on
+cmd effect give @a resistance infinite 5 true
+cmd gamemode survival @a
+climate
+cmd time set 15000
+wait 10
+climate
+site 0 40 0 VALLEY
+wait 60
+climate
+cmd weather rain
+wait 60
+climate
+cmd weather clear
+cmd time set 3000

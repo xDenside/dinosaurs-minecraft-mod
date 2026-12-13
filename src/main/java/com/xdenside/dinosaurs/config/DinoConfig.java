@@ -4,7 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * Gameplay toggles. Every survival extra from the design doc gets a switch here so difficulty can be tuned
- * without code changes. Phase 0 only has the switches; the systems behind them come in later phases.
+ * without code changes. Temperature works; the systems behind the other survival switches are still to come.
  */
 public final class DinoConfig {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();

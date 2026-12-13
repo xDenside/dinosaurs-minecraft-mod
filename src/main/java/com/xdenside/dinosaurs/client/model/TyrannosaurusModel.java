@@ -13,12 +13,19 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.util.Mth;
 
 /**
- * Movement for the T. rex. The shape comes from {@link TyrannosaurusGeometry} (generated); the legs are solved from
+ * Movement for the T. rex and its smaller cousins, which are built the same way. The shapes are generated ({@link TyrannosaurusGeometry}); the legs are solved from
  * where each foot should be, everything else is layered on top: breathing, walk, mood, then roar or bite.
  */
 public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
-    // Same numbers as tools/dinos/tyrannosaurus.py.
-    private static final float HIP = 63;
+    /** Lengths in pixels, the same numbers as in tools/dinos; a planted foot goes {@code reach} ahead of and behind the hip. */
+    public record Build(float hip, float thigh, float shin, float meta, float foot, float reach) {
+        static final Build TYRANNOSAURUS = new Build(63, 25, 24, 18, 5, 20);
+        public static final Build ALLOSAURUS = new Build(48, 20, 19, 13, 4, 16);
+        public static final Build NANUQSAURUS = new Build(43, 18, 17, 11, 4, 14.4F);
+    }
+
+    private final Build build;
+    private final float scale;
 
     private final ModelPart root;
     private final ModelPart hips;
@@ -38,7 +45,13 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
     private final TheropodLeg right;
 
     public TyrannosaurusModel(ModelPart baked) {
+        this(baked, Build.TYRANNOSAURUS);
+    }
+
+    public TyrannosaurusModel(ModelPart baked, Build build) {
         super(baked);
+        this.build = build;
+        scale = build.hip / Build.TYRANNOSAURUS.hip;
         root = baked.getChild("root");
         hips = root.getChild("hips");
         torso = hips.getChild("torso");
@@ -56,12 +69,24 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
         rightArm = chest.getChild("right_arm");
         leftForearm = leftArm.getChild("left_forearm");
         rightForearm = rightArm.getChild("right_forearm");
-        left = new TheropodLeg(root, "left", HIP, 25, 24, 18, 5, 20, -20);
-        right = new TheropodLeg(root, "right", HIP, 25, 24, 18, 5, 20, -20);
+        left = leg("left");
+        right = leg("right");
+    }
+
+    private TheropodLeg leg(String side) {
+        return new TheropodLeg(root, side, build.hip, build.thigh, build.shin, build.meta, build.foot, build.reach, -20);
     }
 
     public static LayerDefinition createBodyLayer() {
         return TyrannosaurusGeometry.create();
+    }
+
+    public static LayerDefinition createAllosaurus() {
+        return AllosaurusGeometry.create();
+    }
+
+    public static LayerDefinition createNanuqsaurus() {
+        return NanuqsaurusGeometry.create();
     }
 
     @Override
@@ -86,6 +111,7 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
 
         // --- weight of the walk: drops after each footfall, rolls over the standing leg
         float bob = (-Mth.cos(step * 2 - 0.6F) * Mth.lerp(s.run, 1.3F, 2.2F) - 0.6F) * walk + s.stalk * -5 + breath * 0.25F;
+        bob *= scale;
         hips.y -= bob;
         hips.zRot += Mth.sin(step) * 0.035F * walk;
         hips.yRot += Mth.cos(step) * 0.05F * walk;
@@ -125,10 +151,10 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
 
         act(s.action, s.actionTime, age);
 
-        float hipHeight = HIP + bob;
+        float hipHeight = build.hip + bob;
         float down = ApexPredatorEntity.footDown(s.run);
-        left.pose(s.gait, hipHeight, walk, s.run, down, 1.5F, 0);
-        right.pose(s.gait + 0.5F, hipHeight, walk, s.run, down, -2.5F, 0);
+        left.pose(s.gait, hipHeight, walk, s.run, down, 1.5F * scale, 0);
+        right.pose(s.gait + 0.5F, hipHeight, walk, s.run, down, -2.5F * scale, 0);
     }
 
     private void act(HeavyDinosaurEntity.Action action, float t, float age) {

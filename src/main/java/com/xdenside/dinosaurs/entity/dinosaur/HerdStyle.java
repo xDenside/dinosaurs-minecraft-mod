@@ -38,7 +38,29 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
     private static final HerdStyle BRACHIOSAURUS = new HerdStyle(Temper.IGNORES, 21, 26, 0.34F, 0.6F, 10,
             ModSounds.BRACHIOSAURUS_AMBIENT, null, ModSounds.BRACHIOSAURUS_HURT, ModSounds.BRACHIOSAURUS_DEATH, 5.5F, 700);
 
+    private static final HerdStyle GALLIMIMUS = new HerdStyle(Temper.FLEES, 15, 15, 0.005F, 0.06F, 2.4,
+            ModSounds.GALLIMIMUS_AMBIENT, ModSounds.GALLIMIMUS_WARN, ModSounds.GALLIMIMUS_HURT, ModSounds.GALLIMIMUS_DEATH, 1.2F, 520);
+
+    private static final HerdStyle STEGOSAURUS = new HerdStyle(Temper.SWINGS, 8, 10, 0.05F, 0.2F, 2.8,
+            ModSounds.STEGOSAURUS_AMBIENT, ModSounds.STEGOSAURUS_WARN, ModSounds.STEGOSAURUS_HURT, ModSounds.STEGOSAURUS_DEATH, 1.2F, 440);
+    private static final HerdStyle PACHYRHINOSAURUS = new HerdStyle(Temper.FIGHTS, 10, 14, 0.06F, 0.34F, 3.0,
+            ModSounds.PACHYRHINOSAURUS_AMBIENT, ModSounds.PACHYRHINOSAURUS_WARN, ModSounds.PACHYRHINOSAURUS_HURT, ModSounds.PACHYRHINOSAURUS_DEATH, 1.4F, 400);
+
+    /** Runs on two legs, and the whole flock turns as one. */
+    public boolean runner() {
+        return this == GALLIMIMUS;
+    }
+
     public static HerdStyle of(DinosaurSpecies species) {
+        if (species == Species.STEGOSAURUS) {
+            return STEGOSAURUS;
+        }
+        if (species == Species.PACHYRHINOSAURUS) {
+            return PACHYRHINOSAURUS;
+        }
+        if (species == Species.GALLIMIMUS) {
+            return GALLIMIMUS;
+        }
         if (species == Species.BRACHIOSAURUS) {
             return BRACHIOSAURUS;
         }

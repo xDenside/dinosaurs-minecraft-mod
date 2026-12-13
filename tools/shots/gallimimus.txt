@@ -1,0 +1,101 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -90 150 -90 90 150 90 grass_block
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty normal
+cmd gamemode creative @a
+subject gallimimus
+cmd summon dinosaurs:gallimimus 0 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+cmd summon dinosaurs:gallimimus 5 151 -4 {NoAI:1b,Rotation:[20f,0f]}
+hatch 0 0:0
+cmd gamemode spectator @a
+cmd tp @a 3 152.5 7 facing 1 152.6 0
+wait 15
+shot g_stand
+act GRAZE
+wait 30
+shot g_graze
+wait 100
+act WARN
+wait 12
+shot g_warn
+wait 60
+act KICK
+wait 5
+shot g_kick
+wait 5
+cmd kill @e[type=!player]
+cmd summon dinosaurs:gallimimus 0 151 0
+cmd summon dinosaurs:gallimimus 3 151 4
+cmd summon dinosaurs:gallimimus -4 151 3
+cmd summon dinosaurs:gallimimus 2 151 -5
+cmd summon dinosaurs:gallimimus -5 151 -4
+cmd summon dinosaurs:gallimimus -8 151 1
+cmd summon dinosaurs:gallimimus -9 151 6
+cmd tp @a -35 157 26 facing -20 151 0
+wait 40
+cmd summon dinosaurs:velociraptor 16 151 0
+wait 35
+burst g_flock 5 12
+cmd setblock 20 151 20 dinosaurs:gallimimus_nest[eggs=3]
+cmd tp @a 22 152.2 23 facing 20 150.5 20
+wait 10
+shot g_nest
+states
+cmd kill @e[type=!player]
+cmd kill @e[type=!player]
+cmd summon dinosaurs:gallimimus 0 151 0
+cmd tp @a 0 151 3
+wait 10
+ride
+camera THIRD_PERSON_BACK
+wait 20
+shot g_ride_stand
+keys forward
+wait 25
+where
+shot g_ride_walk
+keys forward sprint
+wait 40
+where
+shot g_ride_run
+camera FIRST_PERSON
+wait 2
+shot g_ride_eyes
+camera THIRD_PERSON_BACK
+wait 2
+keys forward sprint jump
+wait 14
+keys forward sprint
+wait 14
+where
+shot g_ride_burst
+turn 70 5
+wait 8
+shot g_ride_turn
+keys off
+wait 20
+gore
+wait 6
+shot g_ride_kick
+camera FIRST_PERSON
+wait 20
+shot g_ride_first
+cmd gamemode creative @a
+hud on
+journal 0
+shot g_j0
+journal 3
+shot g_j3
+learn gallimimus SEEN
+learn gallimimus FRIEND
+wait 5
+journal 8
+shot g_j8

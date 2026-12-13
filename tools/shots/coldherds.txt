@@ -1,0 +1,64 @@
+seed 7
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 4000
+hud off
+wait 20
+cmd gamemode spectator @a
+land SNOWFIELD 2 18 10
+wait 220
+cmd execute as @e[type=dinosaurs:pachyrhinosaurus,limit=1,sort=nearest] at @s run tp @a ~ ~9 ~12 facing ~ ~2 ~
+wait 240
+cmd execute as @e[type=dinosaurs:pachyrhinosaurus,limit=1,sort=nearest] at @s run tp @a ~11 ~4 ~6 facing ~ ~1.5 ~
+wait 6
+shot hp0
+cmd execute as @e[type=dinosaurs:pachyrhinosaurus,limit=1,sort=nearest] at @s run tp @a ~-11 ~4 ~6 facing ~ ~1.5 ~
+wait 6
+shot hp1
+cmd execute as @e[type=dinosaurs:pachyrhinosaurus,limit=1,sort=nearest] at @s run tp @a ~3 ~6 ~-12 facing ~ ~1.5 ~
+wait 6
+shot hp2
+land SNOW_WOOD 2 18 10
+wait 220
+cmd execute as @e[type=dinosaurs:nanuqsaurus,limit=1,sort=nearest] at @s run tp @a ~ ~9 ~12 facing ~ ~2 ~
+wait 240
+cmd execute as @e[type=dinosaurs:nanuqsaurus,limit=1,sort=nearest] at @s run tp @a ~11 ~4 ~6 facing ~ ~1.5 ~
+wait 6
+shot hn0
+cmd execute as @e[type=dinosaurs:nanuqsaurus,limit=1,sort=nearest] at @s run tp @a ~-11 ~4 ~6 facing ~ ~1.5 ~
+wait 6
+shot hn1
+cmd execute as @e[type=dinosaurs:nanuqsaurus,limit=1,sort=nearest] at @s run tp @a ~3 ~6 ~-12 facing ~ ~1.5 ~
+wait 6
+shot hn2
+land CONIFER 2 18 10
+wait 220
+cmd execute as @e[type=dinosaurs:stegosaurus,limit=1,sort=nearest] at @s run tp @a ~ ~9 ~12 facing ~ ~2 ~
+wait 240
+cmd execute as @e[type=dinosaurs:stegosaurus,limit=1,sort=nearest] at @s run tp @a ~11 ~4 ~6 facing ~ ~1.5 ~
+wait 6
+shot hs0
+cmd execute as @e[type=dinosaurs:stegosaurus,limit=1,sort=nearest] at @s run tp @a ~-11 ~4 ~6 facing ~ ~1.5 ~
+wait 6
+shot hs1
+cmd execute as @e[type=dinosaurs:stegosaurus,limit=1,sort=nearest] at @s run tp @a ~3 ~6 ~-12 facing ~ ~1.5 ~
+wait 6
+shot hs2
+land CONIFER 3 18 10
+wait 220
+cmd execute as @e[type=dinosaurs:allosaurus,limit=1,sort=nearest] at @s run tp @a ~ ~9 ~12 facing ~ ~2 ~
+wait 240
+cmd execute as @e[type=dinosaurs:allosaurus,limit=1,sort=nearest] at @s run tp @a ~11 ~4 ~6 facing ~ ~1.5 ~
+wait 6
+shot ha0
+cmd execute as @e[type=dinosaurs:allosaurus,limit=1,sort=nearest] at @s run tp @a ~-11 ~4 ~6 facing ~ ~1.5 ~
+wait 6
+shot ha1
+cmd execute as @e[type=dinosaurs:allosaurus,limit=1,sort=nearest] at @s run tp @a ~3 ~6 ~-12 facing ~ ~1.5 ~
+wait 6
+shot ha2
+count
+cmd tp @a ~ ~ ~
+land SNOWFIELD 3 3 14
+wait 200
+subject pachyrhinosaurus

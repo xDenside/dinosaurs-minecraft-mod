@@ -252,8 +252,8 @@ def leg(M, root, name, at, up, low, foot, rest, knee, upper, lower, feet):
     for q in feet: f.box(*q)
     M.mirror(u, root)
 
-def skin(hide, along_pattern=None, mats=None, belly=(7.3, 6.8, 5.5, 4.4, 3.1, 2.6), limb=(3.0, 3.9, 4.6, 4.2), cell=(3, 2), special=None, fine_gain=0.9):
-    """The scaly painter all animals share: pale belly, dark back, scale rows, then the species' own pattern.
+def skin(hide, along_pattern=None, mats=None, belly=(7.3, 6.8, 5.5, 4.4, 3.1, 2.6), limb=(3.0, 3.9, 4.6, 4.2), cell=(3, 2), special=None, fine_gain=0.9, fur=0):
+    """The scaly (or, with fur > 0, shaggy) painter all animals share: pale belly, dark back, scale rows, then the species' own pattern.
     along_pattern(t, along, n1, n2, x) returns how many tones to add; t = 0 belly .. 1 spine."""
     mats = mats or {}; cw, ch = cell
     def painter(bone, box, face, local, world, i, j, cu, cv):
@@ -278,7 +278,11 @@ def skin(hide, along_pattern=None, mats=None, belly=(7.3, 6.8, 5.5, 4.4, 3.1, 2.
             if face == 'bottom': v = np.maximum(v, belly[2] + 0.5)
             if face == 'top': v = np.minimum(v, belly[4])
             if along_pattern is not None: v = v + along_pattern(tt, along, n1, n2, x)
-        v = v + scale * fine_gain - gap * 0.5 + (n2 - 0.5) * 0.6
+        if fur and not any(k in bone.name for k in ('_foot', 'meta')):      # hanging tufts instead of scales, 'fur' pixels long
+            column = np.floor(a + 500); tuft = np.floor((b + 300 + hash2(column, column * 0 + 3, salt) * fur) / fur)
+            inside = ((b + 300 + hash2(column, column * 0 + 3, salt) * fur) % fur) / fur
+            v = v + (hash2(column, tuft, salt + 11) - 0.5) * 1.5 + (inside - 0.5) * 1.1 + (n2 - 0.5) * 0.5
+        else: v = v + scale * fine_gain - gap * 0.5 + (n2 - 0.5) * 0.6
         if face in ('west', 'east', 'front', 'back') and cv > 5: v = v + 0.45 * (j == 0) - 0.5 * (j == cv - 1)
         out = ramp(hide, v)
         if special is not None:

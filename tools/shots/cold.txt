@@ -1,0 +1,79 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 3000
+hud off
+wait 20
+cmd gamemode spectator @a
+land CONIFER 1 22 10
+wait 160
+shot c_conifer1
+land CONIFER 3 4 0
+wait 160
+shot c_conifer2
+land PEAKS 1 14 18
+wait 160
+shot c_peaks
+land LAKE 1 8 6
+wait 160
+shot c_lake
+land SNOWFIELD 1 18 10
+wait 160
+shot c_snow1
+land SNOWFIELD 3 5 2
+wait 160
+shot c_snow2
+land SNOW_WOOD 1 14 8
+wait 160
+shot c_snowwood
+land GLACIER 1 14 14
+wait 160
+shot c_ice
+count
+subject pachyrhinosaurus
+land SNOWFIELD 1 18 10
+wait 200
+nest 7 3 7
+wait 60
+shot c_w_pachy
+climate
+land SNOWFIELD 2 18 10
+wait 200
+nest 7 3 7
+wait 60
+shot c_w_pachy2
+subject nanuqsaurus
+land SNOW_WOOD 1 14 8
+wait 200
+nest 6 3 7
+wait 60
+shot c_w_nanuq
+land SNOW_WOOD 2 14 8
+wait 200
+nest 6 3 7
+wait 60
+shot c_w_nanuq2
+climate
+subject stegosaurus
+land CONIFER 1 22 10
+wait 200
+nest 7 3 7
+wait 60
+shot c_w_stego
+land CONIFER 2 22 10
+wait 200
+nest 7 3 7
+wait 60
+shot c_w_stego2
+subject allosaurus
+nest 7 3 7
+wait 60
+shot c_w_allo
+nests
+count
+climate
+land SNOWFIELD 2 3 10
+wait 160
+cmd execute as @p at @s rotated as @s run place feature dinosaurs:hot_spring ~ ~-3 ~14
+wait 20
+shot c_spring

@@ -69,7 +69,7 @@ final class HerdLifeGoals {
                 Vec3 behind = Vec3.directionFromRotation(0, leader.yBodyRot).scale(dino.young() ? -3 : 0);
                 double x = leader.getX() + Math.cos(angle) * place + behind.x;
                 double z = leader.getZ() + Math.sin(angle) * place + behind.z;
-                double speed = dino.distanceTo(leader) > 22 ? 1.4 : 1.1;
+                double speed = dino.style().runner() && leader.getDeltaMovement().horizontalDistance() > 0.2 ? 1.75 : dino.distanceTo(leader) > 22 ? 1.4 : 1.1;
                 int y = dino.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
                 boolean wet = !dino.level().getFluidState(BlockPos.containing(x, y - 1, z)).isEmpty();
                 if (wet || Math.abs(y - leader.getY()) > 5) {
@@ -103,6 +103,13 @@ final class HerdLifeGoals {
             }
             setInterval(dino.isInWater() ? 50 : 260);
             return (dino.leader() == dino && (!dino.isTame() || dino.order() == Bond.Order.WANDER) || dino.isInWater()) && super.canUse();
+        }
+
+        /** Now and then a flock of runners runs for no reason at all. */
+        @Override
+        public void start() {
+            boolean dash = dino.style().runner() && !dino.isTame() && dino.getRandom().nextInt(3) == 0;
+            dino.getNavigation().moveTo(wantedX, wantedY, wantedZ, dash ? 1.6 : speedModifier);
         }
 
         @Override
@@ -325,20 +332,32 @@ final class HerdLifeGoals {
             if (from == null || --repath > 0 && !(dino.getNavigation().isDone() && repath < 0)) {
                 return;
             }
-            repath = 25;
+            boolean flock = dino.style().runner();
+            repath = flock ? 12 : 25;
             if (dino.action() != Action.WARN) {
                 dino.startAction(Action.NONE);
             }
             HerdGrazerEntity leader = dino.leader();
             Vec3 goal = null;
-            if (leader != dino && leader.alarm() != null && !leader.getNavigation().isDone() && dino.distanceTo(leader) > 5) {
+            if (flock && leader.alarm() != null) {
+                // One heading for all of them, swinging left and right, and everyone keeps its place.
+                Vec3 away = leader.position().subtract(from.position()).multiply(1, 0, 1).normalize();
+                float swing = dino.level().getGameTime() / 45 % 2 == 0 ? 0.65F : -0.65F;
+                Vec3 place = dino.position().subtract(leader.position()).multiply(0.75, 0, 0.75);
+                Vec3 at = leader.position().add(place).add(away.yRot(swing).scale(15));
+                int y = dino.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
+                if (Math.abs(y - dino.getY()) < 7 && dino.level().getFluidState(BlockPos.containing(at.x, y - 1, at.z)).isEmpty()) {
+                    goal = new Vec3(at.x, y, at.z);
+                }
+            }
+            if (goal == null && leader != dino && leader.alarm() != null && !leader.getNavigation().isDone() && dino.distanceTo(leader) > 5) {
                 goal = leader.position().add(leader.getDeltaMovement().scale(30));
             }
             if (goal == null) {
                 goal = DefaultRandomPos.getPosAway(dino, 26, 8, from.position());
             }
             if (goal != null) {
-                dino.getNavigation().moveTo(goal.x, goal.y, goal.z, dino.young() ? 2.0 : 1.75);
+                dino.getNavigation().moveTo(goal.x, goal.y, goal.z, dino.young() ? 2.0 : flock ? 1.9 : 1.75);
             }
         }
 

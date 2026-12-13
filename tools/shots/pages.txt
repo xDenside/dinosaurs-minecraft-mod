@@ -2,15 +2,15 @@ seed 1
 cmd gamerule advance_time false
 cmd time set 3000
 wait 60
-journal 10
+journal 12
 shot n_places_start
 page
 page
 page
 wait 10
-journal 11
+journal 13
 shot n_places_lead
-journal 12
+journal 14
 shot n_pages
 cmd gamemode creative @a
 site 9 4 12 CAMP
@@ -38,10 +38,10 @@ site 20 60 20 VALLEY
 wait 350
 site 6 4 6 VALLEY
 wait 40
-journal 10
+journal 12
 shot n_places_a
-journal 11
-shot n_places_b
 journal 13
+shot n_places_b
+journal 15
 shot n_pages_b
 journal off

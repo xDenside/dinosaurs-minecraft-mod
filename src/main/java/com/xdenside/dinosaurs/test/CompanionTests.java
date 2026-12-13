@@ -8,6 +8,7 @@ import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
 import com.xdenside.dinosaurs.entity.dinosaur.FlyerEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.MountEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.PackHunterEntity;
+import com.xdenside.dinosaurs.entity.dinosaur.HunterStyle;
 import com.xdenside.dinosaurs.entity.dinosaur.Species;
 import com.xdenside.dinosaurs.entity.dinosaur.TowerEntity;
 import com.xdenside.dinosaurs.journal.FieldJournal;
@@ -21,6 +22,11 @@ import com.xdenside.dinosaurs.home.NestBedBlock;
 import com.xdenside.dinosaurs.home.TroughBlock;
 import com.xdenside.dinosaurs.home.TroughBlockEntity;
 import com.xdenside.dinosaurs.registry.ModItems;
+import com.xdenside.dinosaurs.survival.Warmth;
+import com.xdenside.dinosaurs.tool.SlingItem;
+import com.xdenside.dinosaurs.tool.SlingShot;
+import com.xdenside.dinosaurs.tool.ToolKit;
+import com.xdenside.dinosaurs.tool.WhistleItem;
 import com.xdenside.dinosaurs.world.delta.DeltaTerrain;
 import com.xdenside.dinosaurs.world.site.Site;
 import com.xdenside.dinosaurs.world.site.Sites;
@@ -57,6 +63,11 @@ public final class CompanionTests {
         TESTS.register("nest_gives_eggs", () -> CompanionTests::nest);
         TESTS.register("egg_needs_warmth", () -> CompanionTests::egg);
         TESTS.register("feeding_wins_trust", () -> CompanionTests::trust);
+        TESTS.register("gallimimus_sprints_and_kicks", () -> CompanionTests::sprinter);
+        TESTS.register("whistle_gives_orders", () -> CompanionTests::whistle);
+        TESTS.register("claw_knife_gives_more_hide", () -> CompanionTests::knife);
+        TESTS.register("sling_throws_stones_and_food", () -> CompanionTests::sling);
+        TESTS.register("clothes_and_fire_against_cold", () -> CompanionTests::warmth);
         TESTS.register("saddle_and_two_riders", () -> CompanionTests::saddle);
         TESTS.register("charge_hits_enemies_not_friends", () -> CompanionTests::charge);
         TESTS.register("every_kind_hatches", () -> CompanionTests::kinds);
@@ -66,6 +77,10 @@ public final class CompanionTests {
         TESTS.register("brachiosaurus_looks_out_and_carries", () -> CompanionTests::tower);
         TESTS.register("pteranodon_flies", () -> CompanionTests::flyer);
         TESTS.register("tyrannosaurus_roars_and_spares_friends", () -> CompanionTests::king);
+        TESTS.register("allosaurus_roars_nanuqsaurus_leaps", () -> CompanionTests::hunters);
+        TESTS.register("stegosaurus_baskets_on_both_sides", () -> CompanionTests::baskets);
+        TESTS.register("cold_land_is_cold_and_there", () -> CompanionTests::coldLand);
+        TESTS.register("hot_springs_do_not_freeze", () -> CompanionTests::openWater);
         TESTS.register("wild_tyrannosaurus_stops_for_meat", () -> CompanionTests::meat);
         TESTS.register("journal_is_shared", () -> CompanionTests::journal);
         TESTS.register("journal_places_and_pages", () -> CompanionTests::places);
@@ -104,6 +119,119 @@ public final class CompanionTests {
         dino.setNoGravity(true);
         test.getLevel().addFreshEntity(dino);
         return dino;
+    }
+
+    /** One seat, the fastest legs, and a kick that only hurts strangers. */
+    private static void sprinter(GameTestHelper test) {
+        MountEntity dino = (MountEntity) animal(test, Species.GALLIMIMUS);
+        Player rider = test.makeMockPlayer(GameType.SURVIVAL);
+        Player friend = test.makeMockPlayer(GameType.SURVIVAL);
+        dino.bond().join(rider);
+        dino.setSaddled(true);
+        check(test, rider.startRiding(dino), "it carries one");
+        check(test, !friend.startRiding(dino), "and no second");
+        dino.handleStartJump(100);
+        check(test, dino.bursting() && dino.getJumpCooldown() > 60, "a full jump key is a burst with a rest after it");
+        int rest = dino.getJumpCooldown();
+        dino.handleStartJump(100);
+        check(test, dino.getJumpCooldown() == rest, "no second burst before it has rested");
+        net.minecraft.world.phys.Vec3 front = dino.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, dino.yBodyRot).scale(1.8));
+        var pig = net.minecraft.world.entity.EntityTypes.PIG.create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        pig.setNoAi(true);
+        pig.snapTo(front.x, dino.getY(), front.z, 0, 0);
+        test.getLevel().addFreshEntity(pig);
+        dino.rideAttack();
+        test.runAfterDelay(12, () -> {
+            check(test, pig.getHealth() < pig.getMaxHealth(), "the kick lands in front of it");
+// (the test room has a low ceiling, so the rider may have bumped a head)
+            check(test, rider.getLastDamageSource() == null || rider.getLastDamageSource().getEntity() != dino, "not on its rider");
+            pig.discard();
+            test.succeed();
+        });
+    }
+
+    private static void whistle(GameTestHelper test) {
+        CompanionEntity dino = animal(test, Species.GALLIMIMUS);
+        Player first = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        second.snapTo(dino.position());
+        dino.bond().join(first);
+        check(test, WhistleItem.order(second, Bond.Order.STAY) >= 1 && dino.order() == Bond.Order.STAY, "falling tune: stay");
+        check(test, WhistleItem.order(second, Bond.Order.FOLLOW) >= 1 && dino.order() == Bond.Order.FOLLOW, "rising tune: come");
+        MountEntity wild = triceratops(test);
+        Bond.Order before = wild.order();
+        WhistleItem.order(second, Bond.Order.STAY);
+        check(test, wild.order() == before, "wild ones do not listen");
+        test.succeed();
+    }
+
+    private static void knife(GameTestHelper test) {
+        int[] hides = new int[2];
+        for (int with = 0; with < 2; with++) {
+            CompanionEntity dino = animal(test, Species.GALLIMIMUS);
+            Player hunter = test.makeMockPlayer(GameType.SURVIVAL);
+            hunter.setItemInHand(InteractionHand.MAIN_HAND, with == 1 ? new ItemStack(ModItems.CLAW_KNIFE.get()) : new ItemStack(ModItems.BONE_SPEAR.get()));
+            var drops = new java.util.ArrayList<net.minecraft.world.entity.item.ItemEntity>();
+            var event = new net.neoforged.neoforge.event.entity.living.LivingDropsEvent(dino, test.getLevel().damageSources().playerAttack(hunter), drops, true);
+            ToolKit.onDrops(event);
+            hides[with] = drops.stream().filter(drop -> drop.getItem().is(ModItems.DINOSAUR_HIDE.get())).mapToInt(drop -> drop.getItem().getCount()).sum();
+            dino.discard();
+        }
+        check(test, hides[0] == 0 && hides[1] >= 1, "only the knife skins it, got " + hides[0] + " and " + hides[1]);
+        test.succeed();
+    }
+
+    /** Offhand first; a friend catches its dinner, a stone flies past it. */
+    private static void sling(GameTestHelper test) {
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        check(test, SlingItem.load(player, InteractionHand.MAIN_HAND).isEmpty(), "nothing to throw");
+        player.getInventory().setItem(5, new ItemStack(Items.FLINT, 3));
+        check(test, SlingItem.load(player, InteractionHand.MAIN_HAND).is(Items.FLINT), "a stone from the bag");
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.APPLE, 2));
+        check(test, SlingItem.load(player, InteractionHand.MAIN_HAND).is(Items.APPLE), "food in the other hand goes first");
+
+        CompanionEntity dino = animal(test, Species.GALLIMIMUS);
+        dino.setNoAi(true);
+        dino.bond().join(player);
+        dino.bond().starve();
+        dino.setHealth(10);
+        for (ItemStack load : List.of(new ItemStack(Items.FLINT), new ItemStack(Items.APPLE))) {
+            SlingShot shot = new SlingShot(test.getLevel(), player, load);
+            shot.snapTo(dino.getX() + 3, dino.getY() + 1.5, dino.getZ(), 0, 0);
+            shot.shoot(-1, 0, 0, 1, 0);
+            // Moved by hand: the chunk next door may not be ticking yet.
+            for (int tick = 0; tick < 6 && !shot.isRemoved(); tick++) {
+                shot.tick();
+            }
+            check(test, load.is(Items.APPLE) == shot.isRemoved(), "the stone flies on, the apple is caught");
+            if (load.is(Items.FLINT)) {
+                check(test, dino.getHealth() == 10, "the stone did not hurt it");
+            }
+        }
+        check(test, dino.getHealth() > 10, "the apple fed it, health " + dino.getHealth());
+        test.succeed();
+    }
+
+    private static void warmth(GameTestHelper test) {
+        float day = Warmth.climate(DeltaTerrain.Zone.FLATS, 70, false, true, false);
+        float night = Warmth.climate(DeltaTerrain.Zone.FLATS, 70, true, true, false);
+        check(test, Math.abs(day) < Warmth.NOTICE && Math.abs(night) < Warmth.NOTICE, "the first days are comfortable, " + day + " and " + night);
+        check(test, Warmth.climate(DeltaTerrain.Zone.VOLCANO, 120, false, true, false) > Warmth.HARD, "the volcano is hot");
+        check(test, Warmth.climate(DeltaTerrain.Zone.VOLCANO, 120, false, false, false) < Warmth.HARD, "less so in the shade");
+        check(test, Warmth.climate(DeltaTerrain.Zone.HIGHLANDS, 150, false, true, false) < -Warmth.NOTICE, "the highlands are cold");
+        check(test, Warmth.climate(DeltaTerrain.Zone.FLATS, 215, false, true, false) < -Warmth.NOTICE, "so is the sky");
+        float cold = 0;
+        int halfSeconds = 0;
+        while (cold > -Warmth.NOTICE && halfSeconds < 1000) {
+            cold = Warmth.step(cold, -1.2F);
+            halfSeconds++;
+        }
+        check(test, halfSeconds > 40 && halfSeconds < 200, "getting cold takes a while, " + halfSeconds / 2 + " seconds");
+        for (int i = 0; i < 30; i++) {
+            cold = Warmth.step(cold, 0.1F);
+        }
+        check(test, cold > -0.2F, "a fire helps within seconds");
+        test.succeed();
     }
 
     private static void nest(GameTestHelper test) {
@@ -376,6 +504,82 @@ public final class CompanionTests {
         check(test, !pet.hasEffect(MobEffects.WEAKNESS), "and not its friends");
         dino.ejectPassengers();
         List.of(dino, wild, pet).forEach(CompanionEntity::discard);
+        test.succeed();
+    }
+
+    /** Both carry two. The jump key is a roar on one and a long leap on the other. */
+    private static void hunters(GameTestHelper test) {
+        for (DinosaurSpecies species : List.of(Species.ALLOSAURUS, Species.NANUQSAURUS)) {
+            ApexPredatorEntity dino = (ApexPredatorEntity) animal(test, species);
+            Player rider = test.makeMockPlayer(GameType.SURVIVAL);
+            Player second = test.makeMockPlayer(GameType.SURVIVAL);
+            check(test, !dino.canBeWon(), species.id() + " comes only from the egg");
+            dino.bond().hatch(rider);
+            dino.bond().grow(1);
+            dino.setSaddled(true);
+            dino.interact(rider, InteractionHand.MAIN_HAND, dino.position());
+            dino.interact(second, InteractionHand.MAIN_HAND, dino.position());
+            check(test, dino.getControllingPassenger() == rider && dino.hasPassenger(second), species.id() + " carries two");
+            check(test, HunterStyle.of(species).pair() && HunterStyle.of(species).leaps() == (species == Species.NANUQSAURUS), "its own way to hunt");
+            dino.ejectPassengers();
+            dino.discard();
+        }
+        test.succeed();
+    }
+
+    private static void baskets(GameTestHelper test) {
+        MountEntity dino = (MountEntity) animal(test, Species.STEGOSAURUS);
+        Player rider = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        dino.bond().join(rider);
+        dino.setSaddled(true);
+        dino.interact(rider, InteractionHand.MAIN_HAND, dino.position());
+        dino.interact(second, InteractionHand.MAIN_HAND, dino.position());
+        check(test, dino.getControllingPassenger() == rider && dino.hasPassenger(second), "one in each basket");
+        dino.positionRider(rider);
+        dino.positionRider(second);
+        double apart = rider.position().subtract(second.position()).horizontalDistance();
+        double middle = rider.position().add(second.position()).scale(0.5).subtract(dino.position()).horizontalDistance();
+        check(test, apart > 2.4 && middle < 1, "left and right of the plates, " + apart + " apart");
+        dino.ejectPassengers();
+        dino.discard();
+        test.succeed();
+    }
+
+    private static void openWater(GameTestHelper test) {
+        var snow = test.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getValueOrThrow(net.minecraft.world.level.biome.Biomes.SNOWY_PLAINS);
+        BlockPos pos = new BlockPos(0, 2, 0);
+        test.setBlock(pos.below(), Blocks.STONE);
+        test.setBlock(pos, Blocks.WATER);
+        check(test, snow.shouldFreeze(test.getLevel(), test.absolutePos(pos), false), "a pond freezes");
+        test.setBlock(pos.below(), ModBlocks.SINTER.get());
+        check(test, !snow.shouldFreeze(test.getLevel(), test.absolutePos(pos), false), "a hot spring does not");
+        test.setBlock(pos, Blocks.AIR);
+        test.succeed();
+    }
+
+    private static void coldLand(GameTestHelper test) {
+        float clothes = 4 * 0.24F;
+        float day = Warmth.climate(DeltaTerrain.Zone.SNOWFIELD, 90, false, true, false);
+        float night = Warmth.climate(DeltaTerrain.Zone.SNOWFIELD, 90, true, true, false);
+        check(test, day < -Warmth.HARD, "the snow is too cold without clothes, " + day);
+        check(test, day + clothes > -Warmth.NOTICE, "hide clothes are enough by day");
+        check(test, night + clothes < -Warmth.NOTICE && night + clothes > -Warmth.HARD, "and not quite at night, " + (night + clothes));
+        check(test, (night) * 0.15F > -Warmth.NOTICE, "a friend with a thick coat is, even then");
+        check(test, Warmth.climate(DeltaTerrain.Zone.CONIFER, 90, false, true, false) > -Warmth.NOTICE, "the forest is only fresh");
+        for (long seed = 1; seed <= 12; seed++) {
+            java.util.Set<DeltaTerrain.Zone> missing = java.util.EnumSet.of(DeltaTerrain.Zone.CONIFER, DeltaTerrain.Zone.PEAKS, DeltaTerrain.Zone.SNOWFIELD, DeltaTerrain.Zone.SNOW_WOOD);
+            DeltaTerrain land = new DeltaTerrain(seed * 7919);
+            for (int x = -3200; x <= 3200 && !missing.isEmpty(); x += 64) {
+                for (int z = -3200; z <= 3200; z += 64) {
+                    missing.remove(land.sample(x, z).zone());
+                }
+            }
+            check(test, missing.isEmpty(), "world " + seed + " lacks " + missing);
+        }
+        check(test, JournalNotes.land(Species.ALLOSAURUS).equals(java.util.Optional.of(JournalNotes.FOREST))
+                && JournalNotes.land(Species.PACHYRHINOSAURUS).equals(java.util.Optional.of(JournalNotes.SNOW))
+                && JournalNotes.land(Species.TRICERATOPS).isEmpty(), "the book knows who lives where");
         test.succeed();
     }
 

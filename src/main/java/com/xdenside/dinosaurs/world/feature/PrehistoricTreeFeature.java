@@ -54,7 +54,11 @@ public record PrehistoricTreeFeature(Shape shape, int minHeight, int maxHeight, 
         /** Low, wide and rounded, many limbs from near the ground. */
         SPREADING,
         /** Thin leaning trunk with a ring of drooping fronds. */
-        TREE_FERN;
+        TREE_FERN,
+        /** A narrow spire in tight drooping tiers, green to the ground. */
+        FIR,
+        /** Ginkgo: a straight trunk with limbs that reach up steeply, small clouds of leaves along them. */
+        GINKGO;
 
         static final Codec<Shape> CODEC = StringRepresentable.fromEnum(Shape::values);
 
@@ -100,6 +104,8 @@ public record PrehistoricTreeFeature(Shape shape, int minHeight, int maxHeight, 
             case CANOPY -> canopy(tree, origin, height);
             case SPREADING -> spreading(tree, origin, height);
             case TREE_FERN -> treeFern(tree, origin, height);
+            case FIR -> fir(tree, origin, height);
+            case GINKGO -> ginkgo(tree, origin, height);
         }
         tree.finish();
         return true;
@@ -334,6 +340,82 @@ public record PrehistoricTreeFeature(Shape shape, int minHeight, int maxHeight, 
         }
         t.limb(o.above(fork), o.above(height - 1));
         t.blob(o.above(height), 2.9);
+    }
+
+    private void fir(Builder t, BlockPos o, int height) {
+        RandomSource r = t.random;
+        boolean thick = height > 25;
+        for (int y = -3; y < height; y++) {
+            t.log(o.above(y), Direction.Axis.Y);
+            if (thick && y < height * 0.62) {
+                t.log(o.offset(1, y, 0), Direction.Axis.Y);
+                t.log(o.offset(0, y, 1), Direction.Axis.Y);
+                t.log(o.offset(1, y, 1), Direction.Axis.Y);
+            }
+        }
+        double widest = 2.1 + height * 0.105 + r.nextDouble() * 0.8;
+        int low = 2 + r.nextInt(2) + height / 9;
+        double y = height - 1;
+        double tier = 0;
+        while (y > low) {
+            double f = 1 - (y - low) / (height - low);      // 0 at the top
+            double radius = Math.min(widest, 1.1 + widest * 1.12 * f) * (0.86 + r.nextDouble() * 0.24);
+            double cx = thick && f > 0.4 ? 0.5 : 0;
+            int b = Mth.ceil(radius) + 1;
+            for (int x = -b; x <= b; x++) {
+                for (int z = -b; z <= b; z++) {
+                    double d = Math.hypot(x - cx, z - cx) + r.nextDouble() * 0.75 - 0.2;
+                    if (d > radius) {
+                        continue;
+                    }
+                    // every tier hangs: the further out, the lower
+                    int drop = (int) Math.round(d * 0.42);
+                    BlockPos at = o.offset(x, (int) y - drop, z);
+                    t.leaf(at);
+                    if (d < radius * 0.62) {
+                        t.leaf(at.above());
+                    }
+                }
+            }
+            if (radius > 3.2) {      // wood under the needles, so that they live
+                for (int i = 0; i < 4; i++) {
+                    double a = tier + i * Math.PI / 2;
+                    t.limb(o.above((int) y - 1), o.offset((int) Math.round(Math.cos(a) * radius * 0.5), (int) y - 1, (int) Math.round(Math.sin(a) * radius * 0.5)));
+                }
+            }
+            tier += 0.8;
+            y -= f < 0.25 ? 2 : 2.6 + r.nextDouble() * 0.8;
+        }
+        t.leaf(o.above(height));
+        t.leaf(o.above(height + 1));
+        for (Direction d : Direction.Plane.HORIZONTAL) {
+            t.leaf(o.above(height - 1).relative(d));
+        }
+    }
+
+    private void ginkgo(Builder t, BlockPos o, int height) {
+        RandomSource r = t.random;
+        for (int y = -2; y < height - 1; y++) {
+            t.log(o.above(y), Direction.Axis.Y);
+            if (height > 15 && y < height / 2) {
+                t.log(o.offset(1, y, 0), Direction.Axis.Y);
+            }
+        }
+        double a = r.nextDouble() * Math.PI * 2;
+        int low = height / 4 + 1;
+        for (double y = low; y < height - 3; y += 1.15 + r.nextDouble() * 0.7) {
+            a += 2.4;
+            double f = (y - low) / (height - low);
+            double reach = (1.2 + height * 0.24 * Math.sin(Math.min(1, f + 0.38) * Math.PI * 0.94)) * (0.8 + r.nextDouble() * 0.35);
+            BlockPos start = o.above((int) y);
+            BlockPos end = start.offset((int) Math.round(Math.cos(a) * reach), (int) Math.round(reach * 0.75), (int) Math.round(Math.sin(a) * reach));
+            t.limb(start, end);
+            t.blob(end, 1.7 + r.nextDouble() * 0.7);
+            if (reach > 3.5) {
+                t.blob(start.offset((int) Math.round(Math.cos(a) * reach * 0.6), (int) Math.round(reach * 0.5), (int) Math.round(Math.sin(a) * reach * 0.6)), 1.5);
+            }
+        }
+        t.blob(o.above(height - 1), 2.2);
     }
 
     private void treeFern(Builder t, BlockPos o, int height) {

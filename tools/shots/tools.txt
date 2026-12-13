@@ -1,0 +1,87 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 20
+cmd tp @a 0 151 0 180 0
+wait 30
+cmd difficulty normal
+cmd gamemode creative @a
+cmd summon minecraft:mannequin -2 151 -5 {Rotation:[0f,0f],equipment:{head:{id:"dinosaurs:hide_hood"},chest:{id:"dinosaurs:hide_coat"},legs:{id:"dinosaurs:hide_trousers"},feet:{id:"dinosaurs:hide_boots"},mainhand:{id:"dinosaurs:bone_spear"}}}
+cmd summon minecraft:mannequin 0 151 -5 {Rotation:[0f,0f],equipment:{head:{id:"dinosaurs:leaf_hat"},mainhand:{id:"dinosaurs:claw_knife"},offhand:{id:"dinosaurs:bone_whistle"}}}
+cmd summon minecraft:mannequin 2 151 -5 {Rotation:[150f,0f],equipment:{head:{id:"dinosaurs:hide_hood"},chest:{id:"dinosaurs:hide_coat"},legs:{id:"dinosaurs:hide_trousers"},feet:{id:"dinosaurs:hide_boots"},mainhand:{id:"dinosaurs:sling"}}}
+cmd tp @a 0 151 -1 180 8
+wait 20
+shot t_worn
+hud on
+cmd item replace entity @a hotbar.0 with dinosaurs:bone_spear
+cmd item replace entity @a hotbar.1 with dinosaurs:claw_knife
+cmd item replace entity @a hotbar.2 with dinosaurs:sling
+cmd item replace entity @a hotbar.3 with dinosaurs:bone_whistle
+cmd item replace entity @a hotbar.4 with dinosaurs:dinosaur_claw
+cmd item replace entity @a hotbar.5 with dinosaurs:leaf_hat
+cmd item replace entity @a hotbar.6 with dinosaurs:hide_hood
+cmd item replace entity @a hotbar.7 with dinosaurs:hide_coat
+cmd item replace entity @a hotbar.8 with dinosaurs:hide_boots
+cmd tp @a 0 151 10 180 10
+wait 100
+shot t_spear
+cmd item replace entity @a hotbar.0 with dinosaurs:sling
+cmd item replace entity @a weapon.offhand with dinosaurs:dinosaur_meat 8
+wait 15
+shot t_sling
+sling on
+wait 25
+shot t_swing
+sling off
+wait 30
+shot t_lure
+items
+cmd item replace entity @a weapon.offhand with air
+cmd item replace entity @a hotbar.0 with dinosaurs:bone_whistle
+wait 10
+wait 10
+sling on
+wait 8
+shot t_whistle
+sling off
+wait 20
+cmd gamemode survival @a
+warmth -0.8
+wait 4
+shot t_cool
+warmth -1.5
+wait 30
+shot t_cold
+warmth 0.8
+wait 8
+shot t_warm
+warmth 1.5
+wait 30
+shot t_hot
+climate
+cmd gamemode creative @a
+warmth 0
+hud off
+cmd item replace entity @a hotbar.0 with dinosaurs:sling
+cmd item replace entity @a weapon.offhand with dinosaurs:dinosaur_meat 8
+cmd kill @e[type=!player]
+cmd summon dinosaurs:tyrannosaurus 0 151 -34
+cmd gamemode survival @a
+cmd effect give @a resistance infinite 5 true
+cmd tp @a 0 151 10 180 -20
+wait 5
+camera THIRD_PERSON_BACK
+sling on
+wait 22
+shot t_back_swing
+sling off
+wait 4
+shot t_back_throw
+wait 60
+shot t_rex_lure
+states

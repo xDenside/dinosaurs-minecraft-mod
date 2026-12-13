@@ -9,6 +9,11 @@
     "dinosaurs:velociraptor_nest",
     "dinosaurs:brachiosaurus_nest",
     "dinosaurs:pteranodon_nest",
-    "dinosaurs:tyrannosaurus_nest"
+    "dinosaurs:tyrannosaurus_nest",
+    "dinosaurs:gallimimus_nest",
+    "dinosaurs:stegosaurus_nest",
+    "dinosaurs:allosaurus_nest",
+    "dinosaurs:pachyrhinosaurus_nest",
+    "dinosaurs:nanuqsaurus_nest"
   ]
 }

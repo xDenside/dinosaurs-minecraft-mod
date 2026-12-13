@@ -3,15 +3,17 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import javax.imageio.ImageIO;
 
-/** Offline map of the delta. Args: output.png seed blocksAcross pixels [valley]. See docs/ARCHITECTURE.md. */
+/** Offline map of the delta. Args: output.png seed blocksAcross pixels [valley|forest|snow|x z]. See docs/ARCHITECTURE.md. */
 public class PreviewTerrain {
     public static void main(String[] a) throws Exception {
         DeltaTerrain t = new DeltaTerrain(Long.parseLong(a[1]));
         int size = Integer.parseInt(a[3]);
         double step = Double.parseDouble(a[2]) / size;
-        boolean valley = a.length > 4;        // a fifth word: the first hidden valley instead of the start
+        boolean valley = a.length > 4 && a[4].equals("valley");        // a fifth word: the first hidden valley instead of the start
         int cx = valley ? (int) t.nearestValley(0, 0).x() : 0, cz = valley ? (int) t.nearestValley(0, 0).z() : 0;
-        int[] palette = {0x2f7f86, 0x93b757, 0xd79ab0, 0x3c7a35, 0x5b5552, 0x2fa08a, 0x8fa85a, 0x62e08a};
+        if (a.length == 5 && !valley) { double[] at = a[4].equals("snow") ? t.firstSnow() : t.firstForest(); cx = (int) at[0]; cz = (int) at[1]; }
+        if (a.length == 6) { cx = Integer.parseInt(a[4]); cz = Integer.parseInt(a[5]); }
+        int[] palette = {0x2f7f86, 0x93b757, 0xd79ab0, 0x3c7a35, 0x5b5552, 0x2fa08a, 0x8fa85a, 0x62e08a, 0x2f6b4a, 0x8a9088, 0x35708f, 0xe6eef2, 0xa9c4b8, 0x9fd4ee};
         BufferedImage img = new BufferedImage(size, size, BufferedImage.TYPE_INT_RGB);
         long start = System.nanoTime();
         for (int py = 0; py < size; py++) for (int px = 0; px < size; px++) {

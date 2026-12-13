@@ -31,7 +31,7 @@ First run downloads Minecraft and NeoForge, so it takes a few minutes.
    the last moment. Sneaking lets you get nearer. Hurt one and the nearby adults join in.
 5. The T. rex is rare and never starts near spawn. Walk into the jungle to find one, or use the **Tyrannosaurus Spawn Egg**
    from the creative tab. Put one next to a herd to see them fight. Nothing attacks players in Creative.
-6. Every biome has its own mix of seven species. Parasaurolophus run from hunters, Ankylosaurus swings its tail club,
+6. Every biome has its own mix of twelve species. Parasaurolophus run from hunters, Gallimimus flocks flee as one, Ankylosaurus swings its tail club,
    Brachiosaurus stomps when hurt, and Velociraptors hunt in packs.
 
 Phase 1 gate: you stop and stare at spawn, and the T. rex is scary. Still to come in this phase: a test with two players.
@@ -43,28 +43,33 @@ Use a new world: nests are placed when the land is made.
 0. **Field journal** (key J, or the book you start with). Shared by everyone in the world: it fills in as either of you sees, hatches, raises
    and rides each species, and says what to try next.
 1. **Egg.** Every species nests. Click a nest with an empty hand to take an egg.
-   Triceratops, Ankylosaurus and raptor parents that see you attack; Parasaurolophus run away;
+   Triceratops, Ankylosaurus and raptor parents that see you attack; Parasaurolophus and Gallimimus run away;
    Pteranodons dive at you.
 2. **Hatch it.** Put the egg within three blocks of a lit campfire. It hatches after about 6 minutes. Click it to see how long is left.
 3. **Raise it.** The hatchling follows whoever is closest. Plant eaters like cycads, horsetails, ferns and giant leaves; raptors and T. rexes want meat, Pteranodons fish or meat, and every
    dinosaur drops some meat. It is grown in about 25 minutes, a T. rex in about 40, sooner if fed. More trust makes it stronger.
-   Or win over a wild plant eater: sneak up with food in your hand and feed it every 30 seconds, about nine times. Raptors, Pteranodons and T. rexes only from the egg.
+   Or win over a wild plant eater: sneak up with food in your hand and feed it every 30 seconds, about nine times. Raptors, Pteranodons, Allosaurus, Nanuqsaurus and T. rexes only from the egg.
 4. **Orders.** Sneak and click with an empty hand: follow, stay, wander. Both players can give orders and ride.
-5. **Saddle** a grown tame one, two seats each; shears take it off.
+5. **Saddle** a grown tame one, two seats each (Gallimimus has one); shears take it off.
 
 | Animal | Saddle | Jump (hold and release) | Attack |
 | --- | --- | --- | --- |
 | Triceratops | bone, planks, bone / hide, hide, hide / hide, gap, hide | charge | horns |
-| Parasaurolophus, the fastest | bone, string, bone / hide, hide, hide / string, gap, string | long leap | a call: hunters within 64 blocks glow |
+| Parasaurolophus, fast | bone, string, bone / hide, hide, hide / string, gap, string | long leap | a call: hunters within 64 blocks glow |
+| Gallimimus, the fastest on land, one seat | bone, string, bone / hide, hide, hide / gap, string, gap | a burst of speed, then a rest | kick |
 | Ankylosaurus, slow and tough | bone, planks, bone / planks, planks, planks / hide, hide, hide | drops flat, armour covers you both | tail club, sides and back |
 | Brachiosaurus, a walking lookout tower | bone, wool, bone / planks, chest, planks / hide, hide, hide | rears up and stomps | look-out: smoke rises over nests with eggs within 240 blocks |
+| Stegosaurus, slow, a basket on each side | bone, string, bone / planks, hide, planks / planks, hide, planks | drops flat, plates cover you both | tail spikes, sides and back |
+| Pachyrhinosaurus, its coat keeps you warm | bone, planks, bone / hide, hide, hide / hide, wool, hide | charge | horns |
+| Allosaurus, faster than the T. rex | bone, string, bone / hide, hide, hide / hide, string, hide | a roar: everything wild within 20 blocks runs | bite |
+| Nanuqsaurus, its feathers keep you warm | bone, wool, bone / hide, hide, hide / hide, string, hide | a long leap | bite |
 | Pteranodon, flies | bone, string, bone / string, hide, string / hide, gap, hide | takes off, climbs | claws |
 | Tyrannosaurus | iron, bone, iron / hide, hide, hide / hide, string, hide | a roar: everything wild within 30 blocks runs | bite |
 
 On the Brachiosaurus you sit side by side, and the inventory key opens its 54 cargo slots.
 
 **The T. rex nest.** Rare, in a clearing full of bones deep in the jungle, at least 330 blocks from the start, with a parent guarding two eggs.
-Once the journal has the other six species, the T. rex page gives the way to the nearest nest. A wild T. rex cannot pass by meat on the ground:
+Once the journal has eight of the other species, the T. rex page gives the way to the nearest nest. A wild T. rex cannot pass by meat on the ground:
 it stops to eat for about 5 seconds, then leaves you alone for a while. One of you feeds it, the other takes the egg.
 
 **Places.** Four kinds, rare and far apart. Both players share what is found, and the journal keeps the way back.
@@ -78,6 +83,16 @@ it stops to eat for about 5 seconds, then leaves you alone for a while. One of y
 
 There are eight loose pages. They always come in order, and pages 2, 3 and 5 say where the nearest tar pit, Titan and valley are.
 
+**The conifer valleys and the snow.** Two new lands, far from the start; the old map in the journal says which way. They need a new world.
+
+| Land | What is there |
+| --- | --- |
+| Conifer valleys | redwoods, firs and yellow ginkgos between snowy peaks, lakes and waterfalls. Stegosaurus, and Allosaurus that hunt in pairs |
+| The snow | snowfields, snowy woods and a glacier with blue ice. Pachyrhinosaurus herds and the white Nanuqsaurus; both kinds really lived in Alaska |
+
+The snow is too cold without help. A full set of hide clothes is enough by day. At night add a fire, sit in a hot spring (pale stone pools that never
+freeze), or stay close to a tame Pachyrhinosaurus or Nanuqsaurus.
+
 **Making it yours.** These also work in worlds you already have.
 
 | What | How |
@@ -86,6 +101,21 @@ There are eight loose pages. They always come in order, and pages 2, 3 and 5 say
 | Saddle colours | Click a saddled one with any dye, or dye the saddle on a crafting table. A cauldron washes it |
 | Feeding trough | Logs: log, gap, log / log, log, log. Fill it with plants or meat; tame ones within 18 blocks come when they get hungry. Troughs in a row join up |
 | Nest bed | hide, hide, hide / three leafy plants / three sticks. Two side by side make one nest for two. Tame ones within 20 blocks heal overnight |
+
+**Tools from bone, claw and hide.**
+
+| What | How | What it does |
+| --- | --- | --- |
+| Bone spear | bone, hide, stick and another stick, on a diagonal | reaches further than a sword |
+| Claw knife | claw / hide / bone | what you hunt with it gives more hide and meat |
+| Sling | string, gap, string / gap, hide, gap | hold and release. Throws stones and flint, or food held in the other hand: meat to lure a T. rex, dinner for a friend |
+| Bone whistle | bone with a string below it on a diagonal | calls every tame dinosaur within 96 blocks; sneak to make those within 32 stay |
+| Hide hood, coat, trousers, boots | like leather armour, from hide | warm |
+| Leaf hat | leaf / leaf, string, leaf (giant leaves) | shade |
+
+**Heat and cold.** The highlands, nights, rain and high air are cold; the volcano is hot. Frost or haze creeps in at the edges of the screen.
+It slows you and makes you hungry but never hurts. Against cold: a fire, hide clothes, or standing by a big tame dinosaur. Against heat: shade,
+water, a leaf hat. The `survival` section of the mod's config switches it off.
 
 **Flying.** Jump takes off, then it goes where you look. Forward beats the wings, sprint beats them harder, no key glides, looking down gathers
 speed, back slows down to land. Whoever lets go in the air floats down. A tame one flies after you when you are far away or in the air yourself.

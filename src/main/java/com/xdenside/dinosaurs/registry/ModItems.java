@@ -5,6 +5,9 @@ import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
 import com.xdenside.dinosaurs.entity.dinosaur.MountStyle;
 import com.xdenside.dinosaurs.entity.dinosaur.Species;
 import com.xdenside.dinosaurs.journal.JournalItem;
+import com.xdenside.dinosaurs.tool.SlingItem;
+import com.xdenside.dinosaurs.tool.ToolKit;
+import com.xdenside.dinosaurs.tool.WhistleItem;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -12,10 +15,14 @@ import java.util.stream.IntStream;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.item.equipment.Equippable;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -51,11 +58,31 @@ public final class ModItems {
 
     public static final DeferredItem<JournalItem> FIELD_JOURNAL = ITEMS.registerItem("field_journal", props -> new JournalItem(hint(props, "field_journal", 2).stacksTo(1)));
 
+    // First tools
+    public static final DeferredItem<Item> DINOSAUR_CLAW = ITEMS.registerSimpleItem("dinosaur_claw");
+    public static final DeferredItem<Item> BONE_SPEAR = ITEMS.registerSimpleItem("bone_spear",
+            props -> hint(props, "bone_spear", 2).spear(ToolKit.BONE, 0.8F, 0.95F, 0.65F, 4.5F, 13, 9, 5.1F, 13.75F, 4.6F));
+    public static final DeferredItem<Item> CLAW_KNIFE = ITEMS.registerSimpleItem("claw_knife", props -> hint(props, "claw_knife", 2).sword(ToolKit.BONE, 1.5F, -1.6F));
+    public static final DeferredItem<SlingItem> SLING = ITEMS.registerItem("sling", props -> new SlingItem(hint(props, "sling", 3).durability(160)));
+    public static final DeferredItem<WhistleItem> BONE_WHISTLE = ITEMS.registerItem("bone_whistle", props -> new WhistleItem(hint(props, "bone_whistle", 2).stacksTo(1)));
+
+    // Clothes
+    public static final DeferredItem<Item> HIDE_HOOD = clothing("hide_hood", ArmorType.HELMET);
+    public static final DeferredItem<Item> HIDE_COAT = clothing("hide_coat", ArmorType.CHESTPLATE);
+    public static final DeferredItem<Item> HIDE_TROUSERS = clothing("hide_trousers", ArmorType.LEGGINGS);
+    public static final DeferredItem<Item> HIDE_BOOTS = clothing("hide_boots", ArmorType.BOOTS);
+    public static final DeferredItem<Item> LEAF_HAT = ITEMS.registerSimpleItem("leaf_hat", props -> hint(props, "leaf_hat", 1).stacksTo(1)
+            .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setDamageOnHurt(false).build()));
+
+    private static DeferredItem<Item> clothing(String name, ArmorType type) {
+        return ITEMS.registerSimpleItem(name, props -> hint(props, "hide_clothing", 1).humanoidArmor(ToolKit.HIDE, type));
+    }
+
     private static final Map<DinosaurSpecies, DeferredItem<Item>> ALL_SADDLES = new LinkedHashMap<>();
     public static final Map<DinosaurSpecies, DeferredItem<Item>> SADDLES = Collections.unmodifiableMap(ALL_SADDLES);
 
     static {
-        ModEntities.DINOSAURS.keySet().stream().filter(species -> MountStyle.carries(species) || species == Species.PTERANODON || species == Species.TYRANNOSAURUS).forEach(species -> {
+        ModEntities.DINOSAURS.keySet().stream().filter(species -> MountStyle.carries(species) || species == Species.PTERANODON || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR).forEach(species -> {
             String name = species.id() + "_saddle";
             ALL_SADDLES.put(species, ITEMS.registerItem(name, props -> new Item(hint(props, name, 3).stacksTo(1))));
         });

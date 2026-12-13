@@ -33,6 +33,10 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BRACHIOSAURUS_HURT = sound("brachiosaurus.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> BRACHIOSAURUS_DEATH = sound("brachiosaurus.death");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> GALLIMIMUS_AMBIENT = sound("gallimimus.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GALLIMIMUS_WARN = sound("gallimimus.warn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GALLIMIMUS_HURT = sound("gallimimus.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GALLIMIMUS_DEATH = sound("gallimimus.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> PARASAUROLOPHUS_AMBIENT = sound("parasaurolophus.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> PARASAUROLOPHUS_WARN = sound("parasaurolophus.warn");
     public static final DeferredHolder<SoundEvent, SoundEvent> PARASAUROLOPHUS_HURT = sound("parasaurolophus.hurt");
@@ -42,6 +46,26 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ANKYLOSAURUS_WARN = sound("ankylosaurus.warn");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANKYLOSAURUS_HURT = sound("ankylosaurus.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANKYLOSAURUS_DEATH = sound("ankylosaurus.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGOSAURUS_AMBIENT = sound("stegosaurus.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGOSAURUS_WARN = sound("stegosaurus.warn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGOSAURUS_HURT = sound("stegosaurus.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> STEGOSAURUS_DEATH = sound("stegosaurus.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALLOSAURUS_AMBIENT = sound("allosaurus.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALLOSAURUS_ROAR = sound("allosaurus.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALLOSAURUS_HURT = sound("allosaurus.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ALLOSAURUS_DEATH = sound("allosaurus.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> PACHYRHINOSAURUS_AMBIENT = sound("pachyrhinosaurus.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PACHYRHINOSAURUS_WARN = sound("pachyrhinosaurus.warn");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PACHYRHINOSAURUS_HURT = sound("pachyrhinosaurus.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> PACHYRHINOSAURUS_DEATH = sound("pachyrhinosaurus.death");
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> NANUQSAURUS_AMBIENT = sound("nanuqsaurus.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NANUQSAURUS_ROAR = sound("nanuqsaurus.roar");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NANUQSAURUS_HURT = sound("nanuqsaurus.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> NANUQSAURUS_DEATH = sound("nanuqsaurus.death");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> VELOCIRAPTOR_AMBIENT = sound("velociraptor.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> VELOCIRAPTOR_CALL = sound("velociraptor.call");
@@ -59,6 +83,8 @@ public final class ModSounds {
     /** Played by the biome files. */
     public static final DeferredHolder<SoundEvent, SoundEvent> AIR_HIGHLANDS = sound("air.highlands");
     /** Played by the biome files. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIR_CONIFER = sound("air.conifer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AIR_SNOW = sound("air.snow");
     public static final DeferredHolder<SoundEvent, SoundEvent> AIR_VOLCANO = sound("air.volcano");
 
     private ModSounds() {}

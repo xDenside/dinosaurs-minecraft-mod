@@ -37,6 +37,9 @@ import net.minecraft.world.phys.Vec3;
 public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumping {
     private static final float CHARGE = 0.27F;
     private static final int CHARGE_REST = 70;
+    private static final float BURST = 0.47F;
+    private static final int BURST_REST = 60;
+    private static final int KICK_HIT_TICK = 7;
     private static final int BRACE_REST = 70;
     private static final double HEARS = 40;
     private static final double CALL_REACHES = 64;
@@ -44,6 +47,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
     protected final MountStyle style = MountStyle.of(species());
     private final Set<Entity> struck = new HashSet<>();
     private int chargeLeft;
+    private int burstLeft;
     protected int chargeRest;
     private float pace;
     private boolean gored;
@@ -72,6 +76,11 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
         return bracing();
     }
 
+    /** Running faster than it can for long. */
+    public boolean bursting() {
+        return burstLeft > 0;
+    }
+
     public boolean charging() {
         return chargeLeft > 0;
     }
@@ -85,10 +94,11 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
 
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
-        double seat = style.seats()[Mth.clamp(getPassengers().indexOf(passenger), 0, style.seats().length - 1)];
+        int place = Mth.clamp(getPassengers().indexOf(passenger), 0, style.seats().length - 1);
+        double seat = style.seats()[place];
         double high = style.high() + Math.sin(gait * Mth.TWO_PI * 2) * Mth.lerp(run, style.sway() / 3, style.sway()) * stride - sink;
         double tip = Math.sin(style.rise() * Mth.DEG_TO_RAD) * run * stride;
-        return new Vec3(0, high + seat * tip, seat - (high - 2.7) * tip).scale(getScale()).yRot(-yBodyRot * Mth.DEG_TO_RAD);
+        return new Vec3(place == 0 ? style.aside() : -style.aside(), high + seat * tip, seat - (high - 2.7) * tip).scale(getScale()).yRot(-yBodyRot * Mth.DEG_TO_RAD);
     }
 
     @Override
@@ -124,8 +134,8 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
     @Override
     protected float getRiddenSpeed(Player rider) {
         float care = 0.92F + 0.16F * trust() / Bond.FULL;
-        float wanted = charging() ? CHARGE : rider.zza <= 0 ? style.walk() * 0.7F : rider.isSprinting() ? style.gallop() : style.walk();
-        pace = Mth.approach(pace, wanted, charging() ? 0.03F : wanted > pace ? style.gather() : 0.02F);
+        float wanted = charging() ? CHARGE : bursting() && rider.zza > 0 ? BURST : rider.zza <= 0 ? style.walk() * 0.7F : rider.isSprinting() ? style.gallop() : style.walk();
+        pace = Mth.approach(pace, wanted, charging() || bursting() ? 0.03F : wanted > pace ? style.gather() : 0.02F);
         return pace * care;
     }
 
@@ -135,6 +145,13 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
         sink = Mth.approach(sink, bracing() && actionTicks() < Action.BRACE.ticks - 10 ? 0.5F : 0, 0.07F);
         if (chargeRest > 0) {
             chargeRest--;
+        }
+        if (burstLeft > 0) {
+            burstLeft--;
+            if (level().isClientSide() && onGround() && tickCount % 2 == 0) {       // dust behind its feet
+                Vec3 behind = Vec3.directionFromRotation(0, yBodyRot).scale(-0.8);
+                level().addParticle(net.minecraft.core.particles.ParticleTypes.POOF, getX() + behind.x, getY() + 0.15, getZ() + behind.z, behind.x * 0.06, 0.03, behind.z * 0.06);
+            }
         }
         if (chargeLeft > 0) {
             chargeLeft--;
@@ -178,6 +195,11 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
         chargeRest = chargeLeft + CHARGE_REST;
     }
 
+    private void startBurst(float power) {
+        burstLeft = (int) (24 + 40 * power);
+        chargeRest = burstLeft + BURST_REST;
+    }
+
     @Override
     public boolean canJump() {
         return isSaddled() && !isInWater();
@@ -205,6 +227,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
             }
             case ARMOUR -> chargeRest = Action.BRACE.ticks + BRACE_REST;
             case TOWER -> chargeRest = Action.STOMP.ticks + BRACE_REST;
+            case SPRINT -> startBurst(power);
         }
     }
 
@@ -223,7 +246,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                 startCharge(Mth.clamp(amount, 0, 100) / 100F);
                 startAction(Action.NONE);
                 setMood(Mood.CHARGE);
-                playSound(ModSounds.TRICERATOPS_WARN.get(), 1.4F, getVoicePitch());
+                playSound(style().warn().get(), 1.4F, getVoicePitch());
             }
             case VOICE -> {
                 chargeRest = 24;
@@ -237,6 +260,10 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
             case TOWER -> {
                 chargeRest = Action.STOMP.ticks + BRACE_REST;
                 startAction(Action.STOMP);
+            }
+            case SPRINT -> {
+                startBurst(Mth.clamp(amount, 0, 100) / 100F);
+                playSound(ModSounds.GALLIMIMUS_WARN.get(), 0.8F, getVoicePitch());
             }
         }
     }
@@ -267,6 +294,11 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                 }
             }
             case TOWER -> {}
+            case SPRINT -> {
+                if (action() != Action.KICK) {
+                    startAction(Action.KICK);
+                }
+            }
         }
     }
 
@@ -318,7 +350,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
         return super.hurtServer(level, source, damage * 0.2F);
     }
 
-    /** Whoever sits on a braced Ankylosaurus is behind its armour too. */
+    /** Whoever sits on a braced animal is behind its armour too. */
     public static void shelterRiders(LivingIncomingDamageEvent event) {
         if (event.getEntity().getVehicle() instanceof MountEntity mount && mount.bracing() && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             event.setAmount(event.getAmount() * 0.2F);
@@ -328,6 +360,16 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
     @Override
     protected void onActionTick(Action action, int tick) {
         super.onActionTick(action, tick);
+        if (action == Action.KICK && tick == KICK_HIT_TICK && level() instanceof ServerLevel level) {
+            Vec3 front = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(1.8)).add(0, 1, 0);
+            boolean hit = false;
+            for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, new AABB(front, front).inflate(1.3, 1.2, 1.3), this::mayHit)) {
+                doHurtTarget(level, other);
+                fling(other, 1.2, 0.35);
+                hit = true;
+            }
+            playSound(hit ? SoundEvents.PLAYER_ATTACK_KNOCKBACK : SoundEvents.PLAYER_ATTACK_SWEEP, hit ? 1 : 0.6F, 0.7F);
+        }
         if (action == Action.GORE && tick == GORE_HIT_TICK && isVehicle() && !gored && level() instanceof ServerLevel level) {
             gored = true;
             Vec3 front = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(3.1)).add(0, 1.5, 0);

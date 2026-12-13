@@ -213,6 +213,19 @@ save(mossy(rock(STONE, 81, (3, 9, 13)), 95, 0.47), 'mossy_limestone')
 save(fibrous(), 'redwood_log'); save(rings(RED, REDWOOD_IN), 'redwood_log_top'); save(ringed(), 'araucaria_log'); save(rings(GREY, PALE_IN), 'araucaria_log_top')
 save(sprays(101, [(28, 52, 30), (38, 68, 36), (52, 88, 42), (72, 112, 52), (100, 138, 66)], 4, 0.2), 'redwood_leaves')
 save(sprays(111, [(20, 42, 34), (27, 55, 42), (37, 72, 50), (52, 92, 60), (80, 118, 74)], 3, 0.16), 'araucaria_leaves')
+save(sprays(121, [(17, 34, 33), (24, 46, 41), (34, 62, 52), (50, 84, 66), (84, 120, 92)], 4, 0.14), 'fir_leaves')
+def ginkgo():
+    """Small fans, each with a notch, in every yellow of October."""
+    i = new(); r = random.Random(131); gold = [(150, 104, 24), (184, 132, 30), (214, 162, 40), (236, 190, 62), (250, 218, 104)]
+    for y in range(16):
+        for x in range(16):
+            if r.random() > 0.16: put(i, x, y, gold[0] if r.random() < 0.55 else gold[1])
+    for x, y in ((2, 2), (9, 1), (13, 6), (5, 7), (0, 11), (10, 11), (14, 14), (6, 14)):
+        for dx, dy, c in ((0, 2, 1), (0, 1, 2), (-1, 0, 2), (0, 0, 3), (1, 0, 3), (-2, -1, 3), (-1, -1, 4), (1, -1, 4), (2, -1, 3), (0, -1, 2)):
+            put(i, (x + dx) % 16, (y + dy) % 16, gold[c])
+    return i
+save(ginkgo(), 'ginkgo_leaves')
+save(rock([(146, 132, 116), (172, 158, 140), (196, 184, 166), (214, 205, 190), (228, 222, 210), (240, 236, 228)], 141, (2, 6, 11), 1), 'sinter')
 def darker(i, f): return Image.merge('RGBA', [c.point(lambda v: int(v * f)) for c in i.split()[:3]] + [i.split()[3]])
 save(darker(mossy(rock(STONE, 81, (3, 9, 13)), 97, 0.6), 0.72), 'wet_limestone')
 def puff(seed):
@@ -243,9 +256,10 @@ for n in ('volcanic_ash', 'magnolia_leaves'): js(A / f'items/{n}.json', {'model'
 for n, t in (('horsetail', 'horsetail_top'), ('cycad', 'cycad')):
     js(A / f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': B + t}})
     js(A / f'items/{n}.json', {'model': {'type': 'minecraft:model', 'model': f'dinosaurs:item/{n}'}})
-for n in ('delta_limestone', 'banded_limestone', 'mossy_limestone', 'wet_limestone'): model(n, 'cube_all', all=n)
+for n in ('delta_limestone', 'banded_limestone', 'mossy_limestone', 'wet_limestone', 'sinter'): model(n, 'cube_all', all=n)
 model('forest_floor', 'cube_bottom_top', top='forest_floor_top', side='forest_floor_side', bottom='forest_floor_side')
 js(A / 'models/block/forest_floor.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {'top': B + 'forest_floor_top', 'side': B + 'forest_floor_side', 'bottom': 'minecraft:block/dirt'}})
+for n in ('fir', 'ginkgo'): model(f'{n}_leaves', 'leaves', all=f'{n}_leaves')
 for n in ('redwood', 'araucaria'):
     model(f'{n}_log', 'cube_column', side=f'{n}_log', end=f'{n}_log_top'); model(f'{n}_wood', 'cube_column', side=f'{n}_log', end=f'{n}_log'); model(f'{n}_leaves', 'leaves', all=f'{n}_leaves')
     for k in ('log', 'wood'):
@@ -371,7 +385,7 @@ js(D / 'dinosaurs/loot_table/chests/research_camp.json', {'type': 'minecraft:che
    {'rolls': rolls(1, 2), 'entries': [loot('brush', 6), loot('spyglass', 4), loot('lead', 4, 1, 2), loot('shears', 3), loot('compass', 2), loot('name_tag', 3), loot('saddle', 1), loot('clock', 1)]},
    {'rolls': rolls(2, 4), 'entries': [loot('dinosaurs:dinosaur_hide', 5, 2, 5), loot('iron_ingot', 5, 1, 4), loot('string', 4, 2, 5), loot('lantern', 2), loot('campfire', 2), loot('orange_wool', 2, 1, 3), loot('paper', 3, 1, 4), loot('bone', 3, 2, 4)]},
    {'rolls': rolls(1, 3), 'entries': [loot('bread', 5, 1, 4), loot('dinosaurs:cooked_dinosaur_meat', 4, 1, 3), loot('apple', 4, 1, 4), loot('cooked_cod', 3, 1, 3), loot('glow_berries', 2, 2, 5)]}]})
-FULL = ('delta_limestone', 'banded_limestone', 'mossy_limestone', 'forest_floor', 'wet_limestone', 'redwood_leaves', 'araucaria_leaves')
+FULL = ('delta_limestone', 'banded_limestone', 'mossy_limestone', 'forest_floor', 'wet_limestone', 'redwood_leaves', 'araucaria_leaves', 'fir_leaves', 'ginkgo_leaves', 'sinter')
 for n in FULL: js(A / f'blockstates/{n}.json', {'variants': {'': {'model': B + n}}})
 WOODS = ('redwood_log', 'redwood_wood', 'araucaria_log', 'araucaria_wood')
 for n in FULL + WOODS: js(A / f'items/{n}.json', {'model': {'type': 'minecraft:model', 'model': B + n}})
@@ -379,14 +393,14 @@ def drop(name, cond='minecraft:survives_explosion'):
     entry = {'type': 'minecraft:item', 'name': f'dinosaurs:{name}'}
     js(D / f'dinosaurs/loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [entry],
         **({'condition': {'type': cond}} if cond == 'minecraft:survives_explosion' else {'condition': cond})}], 'random_sequence': f'dinosaurs:blocks/{name}'})
-for n in ('volcanic_ash', 'cycad', 'horsetail', 'giant_fern', 'giant_leaf', *FULL[:5], *WOODS, 'tar', 'ancient_bone', 'loose_page', 'trough'): drop(n)
-for n in ('magnolia_leaves', 'redwood_leaves', 'araucaria_leaves'): drop(n, 'minecraft:tool/can_silk_touch')
+for n in ('volcanic_ash', 'cycad', 'horsetail', 'giant_fern', 'giant_leaf', *FULL[:5], *WOODS, 'sinter', 'tar', 'ancient_bone', 'loose_page', 'trough'): drop(n)
+for n in ('magnolia_leaves', 'redwood_leaves', 'araucaria_leaves', 'fir_leaves', 'ginkgo_leaves'): drop(n, 'minecraft:tool/can_silk_touch')
 for n, planks in (('redwood', 'mangrove_planks'), ('araucaria', 'spruce_planks')):      # until the mod has its own planks
     js(D / f'dinosaurs/recipe/{n}_to_planks.json', {'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'planks',
         'ingredients': ['#dinosaurs:' + n + '_logs'], 'result': {'id': 'minecraft:' + planks, 'count': 4}})
     for kind in ('item', 'block'): js(D / f'dinosaurs/tags/{kind}/{n}_logs.json', {'values': [f'dinosaurs:{n}_log', f'dinosaurs:{n}_wood']})
 for kind in ('item', 'block'): js(D / f'minecraft/tags/{kind}/logs_that_burn.json', {'values': [f'#dinosaurs:{n}_logs' for n in ('redwood', 'araucaria')]})
 def tag(path, *v): js(D / f'minecraft/tags/block/{path}.json', {'values': [f'dinosaurs:{x}' for x in v]})
-LEAVES = ('magnolia_leaves', 'redwood_leaves', 'araucaria_leaves')
-tag('leaves', *LEAVES); tag('mineable/hoe', *LEAVES, 'nest_bed'); tag('mineable/shovel', 'tar', 'volcanic_ash', 'forest_floor', *(k + '_nest' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'brachiosaurus', 'pteranodon', 'tyrannosaurus'))); tag('supports_vegetation', 'volcanic_ash', 'forest_floor', 'mossy_limestone')
-tag('mineable/axe', *WOODS, 'trough'); tag('mineable/pickaxe', *FULL[:3], 'wet_limestone', 'ancient_bone'); tag('dirt', 'forest_floor')
+LEAVES = ('magnolia_leaves', 'redwood_leaves', 'araucaria_leaves', 'fir_leaves', 'ginkgo_leaves')
+tag('leaves', *LEAVES); tag('mineable/hoe', *LEAVES, 'nest_bed'); tag('mineable/shovel', 'tar', 'volcanic_ash', 'forest_floor', *(k + '_nest' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'brachiosaurus', 'pteranodon', 'tyrannosaurus', 'gallimimus', 'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus'))); tag('supports_vegetation', 'volcanic_ash', 'forest_floor', 'mossy_limestone')
+tag('mineable/axe', *WOODS, 'trough'); tag('mineable/pickaxe', *FULL[:3], 'sinter', 'wet_limestone', 'ancient_bone'); tag('dirt', 'forest_floor')

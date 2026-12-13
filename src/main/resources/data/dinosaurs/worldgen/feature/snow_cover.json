@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:fern",
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "minecraft:sweet_berry_bush",
+          "properties": {
+            "age": "2"
+          }
+        },
+        "weight": 2
+      },
+      {
+        "data": "minecraft:short_grass",
+        "weight": 2
+      }
+    ]
+  }
+}

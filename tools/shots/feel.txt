@@ -1,0 +1,44 @@
+seed 7
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd gamerule spawn_mobs false
+cmd difficulty peaceful
+cmd time set 4000
+hud off
+wait 20
+cmd gamemode spectator @a
+land SNOWFIELD 2 30 10
+wait 160
+cmd execute as @p at @s run fill ~-12 110 ~-12 ~12 110 ~12 snow_block
+cmd execute as @p at @s run fill ~-2 109 ~-2 ~2 109 ~2 dinosaurs:sinter
+cmd execute as @p at @s run fill ~-1 110 ~-1 ~1 110 ~1 water
+cmd execute as @p at @s run tp @s ~6 111.2 ~
+cmd gamemode survival @a
+wait 300
+climate
+cmd execute as @p at @s run tp @s ~-6 110.2 ~
+wait 60
+climate
+wait 100
+climate
+camera THIRD_PERSON_BACK
+turn 0 25
+wait 5
+shot fe_spring
+camera FIRST_PERSON
+cmd execute as @p at @s run tp @s ~6 111.2 ~
+cmd item replace entity @p armor.head with dinosaurs:hide_hood
+cmd item replace entity @p armor.chest with dinosaurs:hide_coat
+cmd item replace entity @p armor.legs with dinosaurs:hide_trousers
+cmd item replace entity @p armor.feet with dinosaurs:hide_boots
+wait 60
+climate
+cmd time set 18000
+wait 300
+climate
+subject pachyrhinosaurus
+cmd execute as @p at @s run summon dinosaurs:pachyrhinosaurus ~ 111 ~2
+wait 20
+ride
+wait 200
+climate

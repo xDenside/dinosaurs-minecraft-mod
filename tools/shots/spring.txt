@@ -1,0 +1,34 @@
+seed 7
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd gamerule spawn_mobs false
+cmd time set 4000
+hud off
+wait 20
+cmd gamemode spectator @a
+land SNOW_WOOD 1 14 10
+wait 260
+find dinosaurs:sinter 11 8 11
+wait 60
+shot sp_0
+land SNOWFIELD 2 14 10
+wait 260
+find dinosaurs:sinter 11 8 11
+wait 60
+shot sp_2
+land SNOW_WOOD 2 14 10
+wait 260
+find dinosaurs:sinter 11 8 11
+wait 60
+shot sp_3
+cmd execute as @p at @s positioned ~-11 ~-8 ~-11 positioned over ocean_floor run tp @s ~ ~ ~
+cmd gamemode survival @a
+wait 40
+warmth -0.9
+wait 5
+climate
+wait 200
+climate
+camera THIRD_PERSON_BACK
+wait 5
+shot sp_in

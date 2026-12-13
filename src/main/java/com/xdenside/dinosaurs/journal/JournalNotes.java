@@ -79,6 +79,17 @@ public record JournalNotes(Map<String, Entry> entries, Optional<BlockPos> lair, 
         return most;
     }
 
+    /** Whoever has seen this many of the others can work out where the king nests. */
+    public static final int KING_NEEDS = 8;
+    /** Leads to kinds of land rather than places. */
+    public static final String FOREST = "land.forest";
+    public static final String SNOW = "land.snow";
+
+    /** Which far land an animal lives in, if it lives in one. */
+    public static Optional<String> land(DinosaurSpecies species) {
+        return Optional.ofNullable(species == Species.STEGOSAURUS || species == Species.ALLOSAURUS ? FOREST : Species.shaggy(species) ? SNOW : null);
+    }
+
     /** How many of the species other than the T. rex have been seen. */
     public int othersSeen() {
         return (int) Species.ALL.stream().filter(species -> species != Species.TYRANNOSAURUS && has(species, Note.SEEN)).count();

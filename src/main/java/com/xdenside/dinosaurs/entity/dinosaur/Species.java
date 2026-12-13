@@ -32,8 +32,35 @@ public final class Species {
             "pteranodon", Era.CRETACEOUS, BehaviorClass.FLYER,
             1.6F, 0.9F, 18.0, 0.24, 4.0, 24.0);
 
+    public static final DinosaurSpecies GALLIMIMUS = new DinosaurSpecies(
+            "gallimimus", Era.CRETACEOUS, BehaviorClass.HERD_GRAZER,
+            1.3F, 2.9F, 30.0, 0.25, 5.0, 32.0);
+
+    // the Conifer Valleys
+    public static final DinosaurSpecies STEGOSAURUS = new DinosaurSpecies(
+            "stegosaurus", Era.JURASSIC, BehaviorClass.ARMORED_TANK,
+            2.5F, 3.5F, 120.0, 0.17, 12.0, 24.0);
+
+    public static final DinosaurSpecies ALLOSAURUS = new DinosaurSpecies(
+            "allosaurus", Era.JURASSIC, BehaviorClass.APEX_PREDATOR,
+            2.3F, 3.8F, 85.0, 0.27, 9.0, 40.0);
+
+    // the Snowlands; both were dug up in Alaska
+    public static final DinosaurSpecies PACHYRHINOSAURUS = new DinosaurSpecies(
+            "pachyrhinosaurus", Era.CRETACEOUS, BehaviorClass.HERD_GRAZER,
+            2.5F, 2.9F, 110.0, 0.21, 10.0, 32.0);
+
+    public static final DinosaurSpecies NANUQSAURUS = new DinosaurSpecies(
+            "nanuqsaurus", Era.CRETACEOUS, BehaviorClass.APEX_PREDATOR,
+            2.1F, 3.4F, 70.0, 0.28, 8.0, 40.0);
+
     public static final List<DinosaurSpecies> ALL = List.of(TYRANNOSAURUS, TRICERATOPS, BRACHIOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS,
-            VELOCIRAPTOR, PTERANODON);
+            VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS);
+
+    /** Thick fur or feathers: nothing keeps a friend warmer. */
+    public static boolean shaggy(DinosaurSpecies species) {
+        return species == PACHYRHINOSAURUS || species == NANUQSAURUS;
+    }
 
     private Species() {}
 }

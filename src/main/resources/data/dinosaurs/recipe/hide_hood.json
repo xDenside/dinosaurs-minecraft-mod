@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "dinosaurs:dinosaur_hide"
+  },
+  "pattern": [
+    "HHH",
+    "H H"
+  ],
+  "result": {
+    "id": "dinosaurs:hide_hood"
+  }
+}

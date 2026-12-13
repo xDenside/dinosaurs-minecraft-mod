@@ -13,7 +13,8 @@ W, H = 256, 160                                             # drawn at half this
 
 # yaw, pitch of the pose
 POSES = {'tyrannosaurus': (62, 6), 'triceratops': (58, 9), 'brachiosaurus': (64, 5), 'parasaurolophus': (66, 6), 'ankylosaurus': (56, 14),
-         'velociraptor': (62, 6), 'pteranodon': (32, 38)}
+         'velociraptor': (62, 6), 'pteranodon': (32, 38), 'gallimimus': (64, 6),
+         'stegosaurus': (64, 9), 'allosaurus': (62, 6), 'pachyrhinosaurus': (56, 9), 'nanuqsaurus': (60, 6)}
 
 def model(name):
     old = sys.argv; sys.argv = [name]
@@ -138,7 +139,7 @@ js(RES / 'assets/dinosaurs/models/item/field_journal.json', {'parent': 'minecraf
 js(RES / 'assets/dinosaurs/items/field_journal.json', {'model': {'type': 'minecraft:model', 'model': 'dinosaurs:item/field_journal'}})
 js(RES / 'data/dinosaurs/recipe/field_journal.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc', 'ingredients': ['minecraft:book', 'dinosaurs:cycad'], 'result': {'id': 'dinosaurs:field_journal'}})
 B = book(); B.save(GUI / 'book.png', optimize=True); icon().save(ITEM / 'field_journal.png')
-sheet = Image.new('RGB', (4 * W, 4 * H), (231, 210, 170))
+sheet = Image.new('RGB', (4 * W, 7 * H), (231, 210, 170))
 for k, name in enumerate(POSES):
     ink, wash, cover, body = drawing(name)
     sketch = picture(INK, ink)
@@ -147,7 +148,7 @@ for k, name in enumerate(POSES):
     shade = picture(np.array((150, 122, 86)) / 255, np.round(body * 4) / 4 * 0.38)
     for n, i in (('sketch', sketch), ('painted', painted), ('shape', shade)): i.save(GUI / f'{name}_{n}.png', optimize=True)
     y, x = k // 2 * H, k % 2 * 2 * W; sheet.paste(sketch, (x, y), sketch); sheet.paste(painted, (x + W, y), painted)
-sheet.paste(shade, (2 * W, 3 * H), shade); t = icon().resize((128, 128), Image.NEAREST); sheet.paste(t, (3 * W + 20, 3 * H + 10), t)
+sheet.paste(shade, (0, 6 * H), shade); t = icon().resize((128, 128), Image.NEAREST); sheet.paste(t, (W + 20, 6 * H + 10), t)
 places = Image.new('RGB', (2 * W, 4 * H), (231, 210, 170))
 for k, name in enumerate(('camp', 'tar_pit', 'titan', 'valley')):
     ink, wash, cover, body = scenery(name); a = ink + cover * (1 - ink)
@@ -157,4 +158,4 @@ for k, name in enumerate(('camp', 'tar_pit', 'titan', 'valley')):
     places.paste(painted, (0, k * H), painted); places.paste(shape, (W, k * H), shape)
 if len(sys.argv) > 2: places.save(sys.argv[2])
 if len(sys.argv) > 1:
-    o = Image.new('RGB', (1024, 640 + 430), (90, 110, 90)); o.paste(sheet, (0, 0)); b = B.crop((0, 0, 320, 230)).resize((640, 460), Image.NEAREST); o.paste(b, (10, 645), b); o.save(sys.argv[1])
+    o = Image.new('RGB', (1024, 800 + 430), (90, 110, 90)); o.paste(sheet, (0, 0)); b = B.crop((0, 0, 320, 230)).resize((640, 460), Image.NEAREST); o.paste(b, (10, 805), b); o.save(sys.argv[1])

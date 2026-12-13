@@ -25,7 +25,7 @@
               "parameters": {
                 "temperature": 0.0,
                 "humidity": 0.0,
-                "continentalness": -0.75,
+                "continentalness": -0.875,
                 "erosion": 0.0,
                 "weirdness": 0.0,
                 "depth": 0.0,
@@ -37,7 +37,7 @@
               "parameters": {
                 "temperature": 0.0,
                 "humidity": 0.0,
-                "continentalness": -0.5,
+                "continentalness": -0.75,
                 "erosion": 0.0,
                 "weirdness": 0.0,
                 "depth": 0.0,
@@ -49,7 +49,7 @@
               "parameters": {
                 "temperature": 0.0,
                 "humidity": 0.0,
-                "continentalness": -0.25,
+                "continentalness": -0.625,
                 "erosion": 0.0,
                 "weirdness": 0.0,
                 "depth": 0.0,
@@ -61,7 +61,7 @@
               "parameters": {
                 "temperature": 0.0,
                 "humidity": 0.0,
-                "continentalness": 0.0,
+                "continentalness": -0.5,
                 "erosion": 0.0,
                 "weirdness": 0.0,
                 "depth": 0.0,
@@ -73,7 +73,7 @@
               "parameters": {
                 "temperature": 0.0,
                 "humidity": 0.0,
-                "continentalness": 0.25,
+                "continentalness": -0.375,
                 "erosion": 0.0,
                 "weirdness": 0.0,
                 "depth": 0.0,
@@ -85,7 +85,7 @@
               "parameters": {
                 "temperature": 0.0,
                 "humidity": 0.0,
-                "continentalness": 0.5,
+                "continentalness": -0.25,
                 "erosion": 0.0,
                 "weirdness": 0.0,
                 "depth": 0.0,
@@ -97,7 +97,79 @@
               "parameters": {
                 "temperature": 0.0,
                 "humidity": 0.0,
-                "continentalness": 0.75,
+                "continentalness": -0.125,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:conifer_valleys",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 0.0,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:misty_peaks",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 0.125,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:mountain_lake",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 0.25,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:snowfields",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 0.375,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:snow_forest",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 0.5,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:ice_sheet",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 0.625,
                 "erosion": 0.0,
                 "weirdness": 0.0,
                 "depth": 0.0,

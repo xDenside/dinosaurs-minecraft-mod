@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "dinosaurs:dinosaur_hide",
+    "B": "minecraft:bone",
+    "S": "minecraft:string"
+  },
+  "pattern": [
+    "BSB",
+    "HHH",
+    "HSH"
+  ],
+  "result": {
+    "id": "dinosaurs:allosaurus_saddle"
+  }
+}

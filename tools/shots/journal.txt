@@ -8,9 +8,9 @@ journal off
 learn triceratops SEEN
 wait 25
 shot j_toast
-journal 3
+journal 4
 shot j_seen
-journal 9
+journal 11
 shot j_rex_unknown
 journal 1
 shot j_care
@@ -23,16 +23,16 @@ learn pteranodon FRIEND
 wait 10
 journal 0
 shot j_contents
-journal 4
+journal 5
 shot j_para
-journal 6
+journal 7
 shot j_brachio
-journal 8
+journal 10
 shot j_ptera
-journal 9
+journal 11
 shot j_rex
 learn tyrannosaurus FRIEND
 wait 5
-journal 9
+journal 11
 shot j_rex_tame
 journal off

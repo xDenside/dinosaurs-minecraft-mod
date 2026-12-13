@@ -32,7 +32,8 @@ public final class DinosaursMod {
         modBus.addListener(DinosaurEvents::registerAttributes);
         modBus.addListener(DinosaurEvents::registerSpawnPlacements);
 
-        container.registerConfig(ModConfig.Type.COMMON, DinoConfig.SPEC);
+        // Synced: the world host's toggles apply to both players.
+        container.registerConfig(ModConfig.Type.SYNCED, DinoConfig.SPEC);
     }
 
     public static Identifier id(String path) {

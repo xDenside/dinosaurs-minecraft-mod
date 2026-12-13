@@ -1,0 +1,13 @@
+{
+  "itemGroup.dinosaurs": "Dinosaurs and More Dinosaurs",
+  "entity.dinosaurs.test_theropod": "Test Theropod",
+  "item.dinosaurs.test_theropod_spawn_egg": "Test Theropod Spawn Egg",
+  "generator.dinosaurs.prehistoric": "Prehistoric",
+  "biome.dinosaurs.cretaceous_delta": "Cretaceous Delta",
+  "dinosaurs.configuration.title": "Dinosaurs and More Dinosaurs",
+  "dinosaurs.configuration.survival": "Survival",
+  "dinosaurs.configuration.temperature": "Temperature",
+  "dinosaurs.configuration.thirst": "Thirst",
+  "dinosaurs.configuration.stamina": "Stamina",
+  "dinosaurs.configuration.injuries": "Injuries"
+}

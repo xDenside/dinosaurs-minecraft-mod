@@ -1,8 +1,14 @@
 package com.xdenside.dinosaurs.registry;
 
 import com.xdenside.dinosaurs.DinosaursMod;
+import com.xdenside.dinosaurs.entity.dinosaur.ApexPredatorEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
+import com.xdenside.dinosaurs.entity.dinosaur.FlyerEntity;
+import com.xdenside.dinosaurs.entity.dinosaur.HerdGrazerEntity;
+import com.xdenside.dinosaurs.entity.dinosaur.MountEntity;
+import com.xdenside.dinosaurs.entity.dinosaur.MountStyle;
+import com.xdenside.dinosaurs.entity.dinosaur.PackHunterEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.Species;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -11,6 +17,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -30,18 +37,37 @@ public final class ModEntities {
         Species.ALL.forEach(ModEntities::registerDinosaur);
     }
 
-    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> TEST_THEROPOD =
-            BY_SPECIES.get(Species.TEST_THEROPOD);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> TYRANNOSAURUS =
+            BY_SPECIES.get(Species.TYRANNOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> TRICERATOPS =
+            BY_SPECIES.get(Species.TRICERATOPS);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> BRACHIOSAURUS = BY_SPECIES.get(Species.BRACHIOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> PARASAUROLOPHUS = BY_SPECIES.get(Species.PARASAUROLOPHUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> ANKYLOSAURUS = BY_SPECIES.get(Species.ANKYLOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> VELOCIRAPTOR = BY_SPECIES.get(Species.VELOCIRAPTOR);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> PTERANODON = BY_SPECIES.get(Species.PTERANODON);
 
     private ModEntities() {}
 
     private static void registerDinosaur(DinosaurSpecies species) {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, DinosaursMod.id(species.id()));
         BY_SPECIES.put(species, ENTITY_TYPES.register(species.id(), () ->
-                EntityType.Builder.<DinosaurEntity>of(DinosaurEntity::new, MobCategory.CREATURE)
+                EntityType.Builder.<DinosaurEntity>of(ModEntities::create, MobCategory.CREATURE)
+                        .eyeHeight(species.height() * 0.92F)
                         .sized(species.width(), species.height())
-                        .clientTrackingRange(10)
+                        .clientTrackingRange(species.height() > 2.5F || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.FLYER ? 16 : 10)
                         .build(key)));
+    }
+
+    private static DinosaurEntity create(EntityType<DinosaurEntity> type, Level level) {
+        return switch (speciesOf(type).behaviorClass()) {
+            case APEX_PREDATOR -> new ApexPredatorEntity(type, level);
+            case PACK_HUNTER -> new PackHunterEntity(type, level);
+            case FLYER -> new FlyerEntity(type, level);
+            case HERD_GRAZER, ARMORED_TANK, GIANT -> MountStyle.carries(speciesOf(type)) ? new MountEntity(type, level) : new HerdGrazerEntity(type, level);
+            default -> new DinosaurEntity(type, level);
+        };
     }
 
     public static DinosaurSpecies speciesOf(EntityType<?> type) {

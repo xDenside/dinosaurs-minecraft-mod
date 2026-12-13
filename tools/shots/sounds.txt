@@ -1,0 +1,130 @@
+# Every dinosaur sound: first each one by command, then in play. Sounds only start (and get logged) if the master
+# volume in run-shots/options.txt is above 0; 0.001 cannot be heard.
+seed 1
+subject triceratops
+cmd gamerule spawn_mobs false
+cmd time set 4000
+wait 100
+cmd kill @e[type=!player]
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.roar neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.roar neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.roar neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.ambient neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.ambient neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.ambient neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.sniff neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.sniff neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.sniff neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.bite neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.bite neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.bite neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.hurt neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.hurt neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.hurt neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.death neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.death neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:tyrannosaurus.death neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.ambient neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.ambient neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.ambient neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.warn neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.warn neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.warn neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.gore neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.gore neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.gore neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.hurt neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.hurt neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.hurt neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.death neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.death neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.death neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.eat neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.eat neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.eat neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.drink neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.drink neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:triceratops.drink neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:giant.step neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:giant.step neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:giant.step neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:giant.crash neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:giant.crash neutral @a ~ ~ ~
+wait 8
+cmd execute at @a run playsound dinosaurs:giant.crash neutral @a ~ ~ ~
+wait 8
+wait 60
+cmd fill @-30:-20:150 @30:20:150 grass_block
+wait 20
+cmd tp @a @0:0:152
+wait 40
+cmd summon dinosaurs:triceratops @8:0:151
+wait 30
+act GRAZE
+wait 115
+act DRINK
+wait 125
+cmd gamemode survival @a
+face on
+burst warned 14 10
+cmd gamemode creative @a
+cmd damage @e[type=dinosaurs:triceratops,limit=1] 5 generic
+wait 30
+cmd kill @e[type=dinosaurs:triceratops]
+wait 60
+subject tyrannosaurus
+cmd summon dinosaurs:tyrannosaurus @20:0:151
+wait 20
+act SNIFF
+wait 80
+cmd gamemode survival @a
+hunt minecraft:player
+burst rex 24 10
+cmd gamemode creative @a
+cmd damage @e[type=dinosaurs:tyrannosaurus,limit=1] 5 generic
+wait 30
+cmd kill @e[type=dinosaurs:tyrannosaurus]
+wait 60

@@ -4,8 +4,17 @@ import com.xdenside.dinosaurs.DinosaursMod;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 
 public final class ModModelLayers {
-    public static final ModelLayerLocation TEST_THEROPOD =
-            new ModelLayerLocation(DinosaursMod.id("test_theropod"), "main");
+    public static final ModelLayerLocation ANKYLOSAURUS = layer("ankylosaurus");
+    public static final ModelLayerLocation BRACHIOSAURUS = layer("brachiosaurus");
+    public static final ModelLayerLocation PARASAUROLOPHUS = layer("parasaurolophus");
+    public static final ModelLayerLocation PTERANODON = layer("pteranodon");
+    public static final ModelLayerLocation TRICERATOPS = layer("triceratops");
+    public static final ModelLayerLocation TYRANNOSAURUS = layer("tyrannosaurus");
+    public static final ModelLayerLocation VELOCIRAPTOR = layer("velociraptor");
 
     private ModModelLayers() {}
+
+    private static ModelLayerLocation layer(String name) {
+        return new ModelLayerLocation(DinosaursMod.id(name), "main");
+    }
 }

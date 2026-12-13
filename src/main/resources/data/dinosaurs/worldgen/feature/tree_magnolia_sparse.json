@@ -1,0 +1,21 @@
+{
+  "type": "dinosaurs:prehistoric_tree",
+  "shape": "spreading",
+  "min_height": 5,
+  "max_height": 8,
+  "log": "minecraft:pale_oak_log",
+  "wood": "minecraft:pale_oak_wood",
+  "leaves": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "dinosaurs:magnolia_leaves",
+        "weight": 5
+      },
+      {
+        "data": "minecraft:azalea_leaves",
+        "weight": 2
+      }
+    ]
+  }
+}

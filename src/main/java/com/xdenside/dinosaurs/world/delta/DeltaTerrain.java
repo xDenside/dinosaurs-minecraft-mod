@@ -1,0 +1,438 @@
+package com.xdenside.dinosaurs.world.delta;
+
+/**
+ * The shape of the Cretaceous Delta: a pure function of (seed, x, z), with no Minecraft classes, so it can be
+ * previewed offline. Everything else (density, biomes, surface blocks, plants, spawn point) reads from here.
+ *
+ * <p>Every world opens on the same composition, turned to a random direction: a bluff at the origin, a braided
+ * river below it, a table mountain on one side, rock towers on the other and a volcano on the far side.
+ *
+ * <p>Past that the land is free-form and built from big contrasts: wide flat lowlands, then walls. Table mountains rise
+ * 70 to 150 blocks in two cliffs, rivers cut gorges through them, and rock towers stand in groups in front.
+ */
+public final class DeltaTerrain {
+    public static final int SEA_LEVEL = 63;
+    /** Distance from the spawn bluff to the first volcano: close enough to see at 16 chunks. */
+    private static final double FIRST_VOLCANO_DISTANCE = 236;
+    private static final double VOLCANO_CELL = 1150;
+
+    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS }
+
+    /** @param lava    above 0 where lava lies on the surface
+     *  @param shore   0 in the water, 1 well away from it
+     *  @param volcano 0 outside, rising to 1 at the crater
+     *  @param cliff   blocks from the nearest table mountain's edge: negative below it, positive on top
+     *  @param view    1 inside the spawn view, where tall trees would block it */
+    public record Sample(double height, Zone zone, double lava, double shore, double volcano, double view, double cliff) {}
+
+    private record Volcano(double x, double z, double radius, double peak, double flowAngle, int salt) {}
+
+    private final long seed;
+    private final double facingX;
+    private final double facingZ;
+    private final Volcano first;
+    private final ThreadLocal<Memo> memo = ThreadLocal.withInitial(Memo::new);
+
+    private static final class Memo {
+        final long[] keys = new long[1024];
+        final Sample[] values = new Sample[1024];
+    }
+
+    public DeltaTerrain(long seed) {
+        this.seed = seed;
+        double angle = unit(hash(1, 2, 99)) * Math.PI * 2;
+        this.facingX = Math.cos(angle);
+        this.facingZ = Math.sin(angle);
+        this.first = new Volcano(facingX * FIRST_VOLCANO_DISTANCE, facingZ * FIRST_VOLCANO_DISTANCE, 146, 142, angle + Math.PI, 7);
+    }
+
+    /** Direction from the spawn bluff towards the volcano. */
+    public double facingX() { return facingX; }
+    public double facingZ() { return facingZ; }
+
+    public Sample sample(int x, int z) {
+        Memo m = memo.get();
+        long key = ((long) x << 32) ^ (z & 0xFFFFFFFFL);
+        int slot = (x & 31) << 5 | (z & 31);
+        Sample cached = m.values[slot];
+        if (cached != null && m.keys[slot] == key) {
+            return cached;
+        }
+        Sample s = compute(x, z);
+        m.keys[slot] = key;
+        m.values[slot] = s;
+        return s;
+    }
+
+    public double slope(int x, int z) {
+        double dx = sample(x + 1, z).height() - sample(x - 1, z).height();
+        double dz = sample(x, z + 1).height() - sample(x, z - 1).height();
+        return Math.sqrt(dx * dx + dz * dz) / 2;
+    }
+
+    private Sample compute(double x, double z) {
+        // Spawn-view coordinates: u runs from the bluff to the volcano, v across it.
+        double u = x * facingX + z * facingZ;
+        double v = -x * facingZ + z * facingX;
+        double fromOrigin = Math.sqrt(x * x + z * z);
+        double valley = (1 - smooth(120, 230, Math.abs(v))) * smooth(-10, 30, u) * (1 - smooth(260, 380, u));
+
+        // Gentle floodplain with low terraces.
+        double h = 67.5 + 3.2 * fbm(x, z, 150, 3, 11) + 1.1 * noise(x / 23, z / 23, 12) + 1.0 * noise(x / 8, z / 8, 13) + 0.65 * noise(x / 3.7, z / 3.7, 14);
+
+        // Table mountains. 'cliff' is the distance to their edge, so the walls stay steep however the noise bends.
+        double staged = 1 - smooth(210, 360, fromOrigin);
+        double cliff = tableEdge(x, z);
+        if (staged > 0) {
+            // Left of the first view: a wall that runs towards the volcano. Right of it: open ground for the towers.
+            double wall = v > 0 ? Math.min(v - 88 - 0.10 * Math.max(0, u), (u + 20) * 0.75) + 26 * noise(x / 64, z / 64, 76) : -150;
+            cliff = lerp(staged, cliff, wall);
+        }
+        double flute = 11 * noise(x / 41, z / 41, 24) + 5 * noise(x / 15, z / 15, 25);
+        double in = cliff + flute * smooth(-60, 0, cliff);
+        double rough = fbm(x, z, 95, 4, 22);
+        double table = 0;
+        if (in > -34) {
+            double first = 36 + 20 * noise(x / 270, z / 270, 26);
+            double ledge = 30 + 26 * noise(x / 120, z / 120, 27);
+            double second = 40 + 34 * noise(x / 310, z / 310, 28);
+            table = 8 * smooth(-34, 0, in) + first * smooth(0, 11, in)
+                    + Math.max(12, second) * smooth(ledge, ledge + 13, in) + 11 * rough * smooth(8, 50, in);
+            // Deep inside, a few tables carry one more step.
+            table += 34 * smooth(150, 168, in + 24 * noise(x / 90, z / 90, 29)) * smooth(0.05, 0.15, noise(x / 500, z / 500, 30));
+            h += table;
+        }
+        double highland = smooth(4, 20, in);
+        double lagoon = smooth(0.12, 0.34, fbm(x, z, 420, 3, 21)) * (1 - valley) * (1 - smooth(-60, -20, cliff));
+        h -= lagoon * (9.5 + 4 * rough);
+
+        // Rock towers: groups of tall, sheer pillars standing in the lowland.
+        double towers = smooth(0.10, 0.24, noise(x / 330, z / 330, 81)) * (1 - smooth(-40, -15, cliff));
+        if (staged > 0) {
+            towers = lerp(staged, towers, v < 0 ? smooth(78, 96, -v - 0.10 * u) * smooth(-70, -20, u) : 0);
+        }
+        double tower = towers > 0.02 ? towerHeight(x, z, towers) : 0;
+        h += tower;
+
+        // Volcano: the strongest one wins.
+        Volcano volcano = nearestVolcano(x, z);
+        double t = 9;
+        double lava = 0;
+        double volcanoness = 0;
+        double coneHeight = 0;
+        if (volcano != null) {
+            double dx = x - volcano.x;
+            double dz = z - volcano.z;
+            double d = Math.sqrt(dx * dx + dz * dz);
+            double a = Math.atan2(dz, dx);
+            double wobble = noise(Math.cos(a) * 1.4 + 40, Math.sin(a) * 1.4, volcano.salt) * 0.16
+                    + noise(Math.cos(a) * 4 + 80, Math.sin(a) * 4, volcano.salt) * 0.06;
+            t = d / (volcano.radius * (1 + wobble));
+            if (t < 1.35) {
+                double crater = 0.135;
+                double slope = Math.max(0, 1 - (t - crater) / (1 - crater));
+                coneHeight = volcano.peak * Math.pow(Math.min(1, slope), 1.75);
+                // Erosion gullies that fan out down the cone.
+                double ribs = 1 - Math.abs(noise(Math.cos(a) * 6.5 + 9, Math.sin(a) * 6.5 + d / 90, volcano.salt + 3)) * 2.2;
+                double ribStrength = smooth(0.14, 0.35, t) * (1 - smooth(0.75, 1.05, t));
+                coneHeight += ribs * 8 * ribStrength;
+                coneHeight += fbm(x, z, 26, 3, 31) * 6.5 * (1 - smooth(0.95, 1.33, t)) * smooth(0.12, 0.2, t);
+
+                double angleToFlow = wrap(a - volcano.flowAngle);
+                if (t < crater) {
+                    // Crater bowl with a lava lake; the rim is broken on the side the lava leaves from.
+                    double bowl = smooth(crater * 0.55, crater, t);
+                    double floor = volcano.peak - 17;
+                    coneHeight = floor + (volcano.peak - floor) * bowl + fbm(x, z, 9, 2, 32) * 2.5 * bowl;
+                    double notch = 1 - smooth(0.28, 0.55, Math.abs(angleToFlow));
+                    coneHeight = Math.min(coneHeight, lerp(notch, 999, floor + 0.5));
+                    if (coneHeight <= floor + 1.2) {
+                        coneHeight = floor;
+                        lava = 1;
+                    }
+                }
+                double best = 99;
+                for (int i = 0; i < 3; i++) {
+                    double base = volcano.flowAngle + (i == 0 ? 0 : (i == 1 ? 0.95 : -1.15));
+                    double start = i == 0 ? crater * 0.7 : 0.26 + 0.08 * i;
+                    double end = i == 0 ? 0.80 : 0.62 - 0.07 * i;
+                    if (t < start || t > end) {
+                        continue;
+                    }
+                    double bend = (0.10 * Math.sin(d / 17.0 + i * 2.1) + 0.05 * Math.sin(d / 8.5 + i)) * smooth(0.12, 0.4, t);
+                    double width = (i == 0 ? 3.3 : 2.2) * (1 + 0.25 * smooth(end - 0.12, end - 0.02, t));
+                    best = Math.min(best, Math.abs(wrap(a - base - bend)) * d / width);
+                }
+                if (best < 2.2 && t > crater * 0.6) {
+                    if (t >= crater) {
+                        coneHeight -= 3.2 * (1 - smooth(0.9, 2.2, best));
+                    } else {
+                        coneHeight = Math.min(coneHeight, volcano.peak - 17 + 2 * smooth(0.8, 2.2, best));
+                    }
+                }
+                if (t > crater * 0.6) {
+                    lava = Math.max(lava, best < 1 ? 1 : 0.8 * (1 - smooth(1, 4.5, best)));
+                }
+                volcanoness = 1 - smooth(0.55, 1.12, t);
+                h = lerp(volcanoness, h, 67) + coneHeight;
+            }
+        }
+
+        // Rivers are the zero line of smooth noise fields, so channels never end and islands appear between them.
+        double wx = x + 34 * noise(x / 85, z / 85, 41);
+        double wz = z + 34 * noise(x / 85, z / 85, 42);
+        double scenic = 1 - smooth(150, 330, fromOrigin);
+        double main = channelDistance(wx, wz, u, v, 260, 51, scenic);
+        double side = channelDistance(wx, wz, u + 34, v, 118, 52, scenic * 0.75);
+        double mainWidth = 12 + 5 * noise(x / 190, z / 190, 53);
+        double sideWidth = 5.5 + 2.5 * noise(x / 120, z / 120, 54);
+        double braid = 1 - smooth(60, 120, main);           // side channels live near the main river
+        double upHere = Math.max(0, h - 70);
+        double bankMain = 13 + upHere * 0.30;               // gorges, not ramps
+        double bankSide = 8 + upHere * 0.9;
+        double cutMain = 1 - smooth(mainWidth, mainWidth + bankMain, main);
+        double cutSide = (1 - smooth(sideWidth, sideWidth + bankSide, side)) * braid * (1 - smooth(8, 20, upHere));
+        double bed = 57.5 + 1.5 * noise(x / 19, z / 19, 55);
+        double channel = lerp(smooth(mainWidth * 0.35, mainWidth + 2, main), bed, 62.2);
+        double sideBed = lerp(smooth(sideWidth * 0.3, sideWidth + 1.5, side), 60, 62.4);
+        double riverFade = smooth(1.0, 1.15, t) * (1 - 0.9 * smooth(6, 30, tower));
+        h = lerp(cutMain * riverFade, h, Math.min(h, channel));
+        h = lerp(cutSide * riverFade, h, Math.min(h, sideBed));
+
+        // The spawn bluff: a cliff towards the volcano, an easy slope behind.
+        double cliffEdge = cliffEdge(v);
+        double along = u > 0 ? Math.max(0, (u - cliffEdge) / 11) : Math.max(0, (-u - 14) / 105);
+        double across = Math.max(0, (Math.abs(v) + 9 * noise(u / 19, v / 19, 63) - 15) / 56);
+        double bluff = 1 - smooth(0, 1, Math.hypot(along, across));
+        double bluffTop = 97 + 1.2 * noise(x / 13, z / 13, 64);
+        double bluffHeight = terrace(lerp(bluff, 64, bluffTop), 6, u > 4 ? 0.55 : 0.15);
+        if (bluff > 0) {
+            h = Math.max(h, lerp(smooth(0, 0.25, bluff), h, bluffHeight));
+        }
+
+        double shore = smooth(62.6, 67, h);
+        Zone zone;
+        boolean offBluff = bluff < 0.3;
+        if (volcanoness > 0.28) {
+            zone = Zone.VOLCANO;
+        } else if (h < 62.9) {
+            zone = Zone.RIVER;
+        } else if (highland > 0.5 && offBluff) {
+            zone = Zone.HIGHLANDS;
+        } else if (towers > 0.35 && offBluff) {
+            zone = Zone.TOWERS;
+        } else if (offBluff && (cliff > -95 + 45 * noise(x / 60, z / 60, 72) || noise(x / 380, z / 380, 73) > 0.22)) {
+            zone = Zone.JUNGLE;
+        } else if (fbm(x, z, 210, 2, 71) > 0.13 && shore > 0.2 && offBluff) {
+            zone = Zone.GROVE;
+        } else {
+            zone = Zone.FLATS;
+        }
+
+        double sight = smooth(-14, 2, u) * (1 - smooth(22 + 0.30 * Math.max(0, u), 40 + 0.42 * Math.max(0, u), Math.abs(v)))
+                * (1 - smooth(120, 170, u));
+        return new Sample(h, zone, lava, shore, volcanoness, Math.max(sight, bluff > 0.6 ? 1 : 0), cliff);
+    }
+
+    /** Signed distance in blocks to the edge of the nearest table mountain, positive on top of it. */
+    private double tableEdge(double x, double z) {
+        double wx = x + 46 * noise(x / 130, z / 130, 74);
+        double wz = z + 46 * noise(x / 130, z / 130, 75);
+        double e = 6;
+        double f = fbm(wx, wz, 560, 2, 23) - 0.10;
+        double fx = (fbm(wx + e, wz, 560, 2, 23) - 0.10 - f) / e;
+        double fz = (fbm(wx, wz + e, 560, 2, 23) - 0.10 - f) / e;
+        return f / Math.max(Math.sqrt(fx * fx + fz * fz), 0.0007);
+    }
+
+    private static final double TOWER_CELL = 46;
+
+    private double towerHeight(double x, double z, double field) {
+        double best = 0;
+        double wx = x + 5 * noise(x / 17, z / 17, 83) + 2 * noise(x / 6, z / 6, 84);
+        double wz = z + 5 * noise(x / 17, z / 17, 85) + 2 * noise(x / 6, z / 6, 86);
+        int cx = (int) Math.floor(x / TOWER_CELL);
+        int cz = (int) Math.floor(z / TOWER_CELL);
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                long k = hash(cx + i, cz + j, 82);
+                if (unit(k) > 0.72) {
+                    continue;
+                }
+                double tx = (cx + i + 0.15 + 0.7 * unit(mix(k + 1))) * TOWER_CELL;
+                double tz = (cz + j + 0.15 + 0.7 * unit(mix(k + 2))) * TOWER_CELL;
+                double size = unit(mix(k + 3));
+                double radius = 8 + 13 * size;
+                double tall = (26 + 78 * size * (0.55 + 0.45 * unit(mix(k + 4)))) * smooth(0, 0.8, field);
+                double d = Math.hypot(wx - tx, wz - tz) / radius;
+                if (d < 1.9) {
+                    // sheer sides, a domed top, and a skirt of fallen rock
+                    double body = smooth(1, 0.74, d) * tall * (1 - 0.16 * d * d);
+                    best = Math.max(best, body + 7 * smooth(1.9, 0.8, d) * smooth(0, 0.8, field));
+                }
+            }
+        }
+        return best;
+    }
+
+    private double cliffEdge(double v) {
+        double wander = smooth(3, 12, Math.abs(v));      // keep the lookout itself predictable
+        return 17 + wander * (5 * noise(v / 17, 3.3, 61) + 2.5 * noise(v / 6.0, 8.1, 62));
+    }
+
+    /** How far from the origin, towards the volcano, the spawn lookout is. */
+    public double lookout() {
+        return 17;      // one step from the edge, so the meadow below is in view
+    }
+
+    /** Approximate distance in blocks to the nearest channel centre line of one noise field. */
+    private double channelDistance(double x, double z, double u, double v, double scale, int salt, double scenic) {
+        double e = 2;
+        double f = channelField(x, z, u, v, scale, salt, scenic);
+        double fx = channelField(x + e, z, u + e * facingX, v - e * facingZ, scale, salt, scenic);
+        double fz = channelField(x, z + e, u + e * facingZ, v + e * facingX, scale, salt, scenic);
+        double gradient = Math.sqrt((fx - f) * (fx - f) + (fz - f) * (fz - f)) / e;
+        return Math.abs(f) / Math.max(gradient, 0.22 / scale);
+    }
+
+    private double channelField(double x, double z, double u, double v, double scale, int salt, double scenic) {
+        double free = noise(x / scale, z / scale, salt) + 0.25 * noise(x / scale * 2.3, z / scale * 2.3, salt + 100);
+        // In the spawn valley the line is steered to cross the view about 75 blocks out.
+        double staged = (u - 76 - 17 * Math.sin(v / 47 + salt) - 8 * Math.sin(v / 19.0)) / (scale * 0.55);
+        return lerp(scenic, free, staged);
+    }
+
+    /** A crater's middle, at the height of its lava lake. */
+    public record Crater(double x, double y, double z) {}
+
+    public java.util.List<Crater> cratersNear(double x, double z, double range) {
+        java.util.List<Crater> found = new java.util.ArrayList<>();
+        if (Math.hypot(x - first.x, z - first.z) < range) {
+            found.add(crater(first));
+        }
+        int cx = (int) Math.floor(x / VOLCANO_CELL);
+        int cz = (int) Math.floor(z / VOLCANO_CELL);
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                Volcano v = volcanoIn(cx + i, cz + j);
+                if (v != null && Math.hypot(x - v.x, z - v.z) < range) {
+                    found.add(crater(v));
+                }
+            }
+        }
+        return found;
+    }
+
+    private static Crater crater(Volcano v) {
+        return new Crater(v.x, 67 + v.peak - 17, v.z);
+    }
+
+    private Volcano nearestVolcano(double x, double z) {
+        Volcano best = null;
+        double bestRatio = 1.5;
+        double fd = Math.hypot(x - first.x, z - first.z) / first.radius;
+        if (fd < bestRatio) {
+            best = first;
+            bestRatio = fd;
+        }
+        int cx = (int) Math.floor(x / VOLCANO_CELL);
+        int cz = (int) Math.floor(z / VOLCANO_CELL);
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                Volcano v = volcanoIn(cx + i, cz + j);
+                if (v != null && Math.hypot(x - v.x, z - v.z) / v.radius < bestRatio) {
+                    bestRatio = Math.hypot(x - v.x, z - v.z) / v.radius;
+                    best = v;
+                }
+            }
+        }
+        return best;
+    }
+
+    private Volcano volcanoIn(int cellX, int cellZ) {
+        long h = hash(cellX, cellZ, 301);
+        double x = (cellX + 0.2 + 0.6 * unit(mix(h + 1))) * VOLCANO_CELL;
+        double z = (cellZ + 0.2 + 0.6 * unit(mix(h + 2))) * VOLCANO_CELL;
+        if (unit(h) > 0.42 || Math.hypot(x, z) < 700) {
+            return null;
+        }
+        double radius = 140 + 80 * unit(mix(h + 3));
+        return new Volcano(x, z, radius, Math.min(168, radius * (0.86 + 0.16 * unit(mix(h + 4)))),
+                unit(mix(h + 5)) * Math.PI * 2, 400 + (int) (h & 63));
+    }
+
+    // ---- maths -------------------------------------------------------------------------------------------------
+
+    private double fbm(double x, double z, double scale, int octaves, int salt) {
+        double sum = 0;
+        double amplitude = 1;
+        double total = 0;
+        for (int i = 0; i < octaves; i++) {
+            sum += noise(x / scale, z / scale, salt * 31 + i) * amplitude;
+            total += amplitude;
+            amplitude *= 0.5;
+            scale *= 0.5;
+        }
+        return sum / total;
+    }
+
+    /** Gradient noise, roughly -1..1. */
+    private double noise(double x, double z, int salt) {
+        long x0 = (long) Math.floor(x);
+        long z0 = (long) Math.floor(z);
+        double fx = x - x0;
+        double fz = z - z0;
+        double sx = fx * fx * fx * (fx * (fx * 6 - 15) + 10);
+        double sz = fz * fz * fz * (fz * (fz * 6 - 15) + 10);
+        double a = lerp(sx, grad(x0, z0, salt, fx, fz), grad(x0 + 1, z0, salt, fx - 1, fz));
+        double b = lerp(sx, grad(x0, z0 + 1, salt, fx, fz - 1), grad(x0 + 1, z0 + 1, salt, fx - 1, fz - 1));
+        return lerp(sz, a, b) * 1.5;
+    }
+
+    private static final double[] COS = new double[64];
+    private static final double[] SIN = new double[64];
+    static {
+        for (int i = 0; i < 64; i++) {
+            COS[i] = Math.cos(i * Math.PI / 32);
+            SIN[i] = Math.sin(i * Math.PI / 32);
+        }
+    }
+
+    private double grad(long x, long z, int salt, double dx, double dz) {
+        int i = (int) (hash(x, z, salt) >>> 58);
+        return COS[i] * dx + SIN[i] * dz;
+    }
+
+    private long hash(long x, long z, int salt) {
+        return mix(seed ^ mix(x * 0x9E3779B97F4A7C15L + z * 0xC2B2AE3D27D4EB4FL + salt * 0x165667B19E3779F9L));
+    }
+
+    private static long mix(long h) {
+        h = (h ^ (h >>> 30)) * 0xBF58476D1CE4E5B9L;
+        h = (h ^ (h >>> 27)) * 0x94D049BB133111EBL;
+        return h ^ (h >>> 31);
+    }
+
+    private static double unit(long h) {
+        return (h >>> 11) * 0x1.0p-53;
+    }
+
+    private static double lerp(double t, double a, double b) {
+        return a + (b - a) * t;
+    }
+
+    private static double smooth(double from, double to, double value) {
+        double t = Math.clamp((value - from) / (to - from), 0.0, 1.0);
+        return t * t * (3 - 2 * t);
+    }
+
+    private static double terrace(double value, double step, double strength) {
+        double base = Math.floor(value / step);
+        double f = value / step - base;
+        return lerp(strength, value, (base + smooth(0.55, 0.95, f)) * step);
+    }
+
+    private static double wrap(double angle) {
+        return Math.atan2(Math.sin(angle), Math.cos(angle));
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:range_choice",
+  "input": "dinosaurs:delta/height",
+  "min_inclusive": -1000000.0,
+  "max_exclusive": 66.0,
+  "when_in_range": {
+    "type": "minecraft:add",
+    "left": "dinosaurs:delta/height",
+    "right": -12.0
+  },
+  "when_out_of_range": "dinosaurs:delta/height"
+}

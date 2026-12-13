@@ -1,0 +1,197 @@
+{
+  "attributes": {
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "minecraft:music.overworld.jungle",
+        "min_delay": 12000,
+        "max_delay": 24000
+      }
+    },
+    "minecraft:audio/ambient_sounds": {
+      "loop": "dinosaurs:air.jungle"
+    },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.03,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "modifier": "overlay",
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "creature": [
+            {
+              "type": "minecraft:chicken",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "minecraft:rabbit",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "dinosaurs:velociraptor",
+              "weight": 5,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 5
+              }
+            },
+            {
+              "type": "dinosaurs:tyrannosaurus",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              }
+            },
+            {
+              "type": "dinosaurs:ankylosaurus",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "dinosaurs:parasaurolophus",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 5
+              }
+            }
+          ],
+          "monster": [],
+          "water_creature": [],
+          "water_ambient": [
+            {
+              "type": "minecraft:tropical_fish",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 4,
+                "max_inclusive": 8
+              }
+            },
+            {
+              "type": "minecraft:salmon",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    "minecraft:visual/sky_color": "#7fb3d6",
+    "minecraft:visual/fog_color": "#b9c9a8",
+    "minecraft:visual/water_fog_color": "#2c5f50",
+    "minecraft:visual/fog_start_distance": 12.0,
+    "minecraft:visual/fog_end_distance": 300.0,
+    "minecraft:visual/sky_fog_end_distance": 420.0,
+    "minecraft:visual/ambient_particles": {
+      "modifier": "append",
+      "argument": [
+        {
+          "particle": {
+            "type": "dinosaurs:pollen"
+          },
+          "probability": 0.004
+        },
+        {
+          "particle": {
+            "type": "dinosaurs:mist"
+          },
+          "probability": 0.0003
+        }
+      ]
+    }
+  },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground"
+  ],
+  "downfall": 0.9,
+  "temperature": 0.95,
+  "has_precipitation": true,
+  "effects": {
+    "water_color": "#37806c",
+    "grass_color": "#5f9a35",
+    "foliage_color": "#3f8427"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water"
+    ],
+    [
+      "dinosaurs:waterfall",
+      "dinosaurs:boulders",
+      "dinosaurs:fallen_giant",
+      "dinosaurs:tree_redwood",
+      "dinosaurs:tree_redwood_young",
+      "dinosaurs:tree_giant",
+      "dinosaurs:tree_canopy",
+      "dinosaurs:tree_fern",
+      "dinosaurs:fallen_log",
+      "dinosaurs:cycads",
+      "dinosaurs:big_ferns",
+      "dinosaurs:big_leaves",
+      "dinosaurs:ground_ferns",
+      "minecraft:vines"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

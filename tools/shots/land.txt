@@ -1,0 +1,26 @@
+seed 1
+cmd time set 3000
+cmd weather clear
+cmd gamerule advance_time false
+hud off
+wait 900
+shot a_spawn
+view 110 0 2 0 -20
+wait 80
+shot b_volcano
+view 100 60 6 60 -8
+wait 80
+shot c_cliff
+view -330 -60 10 160 -5
+wait 300
+shot d_far
+view 560 60 3 60 -8
+wait 300
+shot e_far
+view 900 500 30 160 5
+wait 300
+shot f_far
+cmd time set 12700
+view 17 0 3 0 1
+wait 400
+shot g_dusk

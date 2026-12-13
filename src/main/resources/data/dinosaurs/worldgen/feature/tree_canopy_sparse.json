@@ -1,0 +1,21 @@
+{
+  "type": "dinosaurs:prehistoric_tree",
+  "shape": "canopy",
+  "min_height": 9,
+  "max_height": 19,
+  "log": "minecraft:jungle_log",
+  "wood": "minecraft:jungle_wood",
+  "leaves": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:jungle_leaves",
+        "weight": 7
+      },
+      {
+        "data": "minecraft:azalea_leaves",
+        "weight": 2
+      }
+    ]
+  }
+}

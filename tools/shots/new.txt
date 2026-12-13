@@ -1,0 +1,81 @@
+seed 1
+subject brachiosaurus
+cmd gamerule spawn_mobs false
+cmd time set 4000
+cmd weather clear
+hud off
+wait 300
+cmd kill @e[type=!player]
+cmd fill @-30:-20:150 @30:20:150 grass_block
+wait 20
+cmd tp @a @0:0:153
+wait 40
+cmd summon dinosaurs:brachiosaurus @0:0:151
+wait 30
+orbit 90 22 4
+wait 20
+shot a_brachio
+act DRINK
+orbit 75 20 3
+wait 60
+shot a_brachio_drink
+wait 70
+act STOMP
+orbit 90 20 4
+wait 28
+shot a_brachio_stomp
+wait 40
+cmd kill @e[type=!player]
+subject parasaurolophus
+cmd summon dinosaurs:parasaurolophus @0:0:151
+wait 30
+orbit 60 9 1
+wait 20
+shot b_para
+act GRAZE
+orbit 90 9 1
+wait 40
+shot b_para_graze
+wait 80
+act WARN
+wait 20
+shot b_para_call
+wait 30
+cmd kill @e[type=!player]
+subject ankylosaurus
+cmd summon dinosaurs:ankylosaurus @0:0:151
+wait 30
+orbit 50 8 2
+wait 20
+shot c_anky
+act SWING
+orbit 150 9 3
+burst c_swing 4 4
+wait 30
+cmd kill @e[type=!player]
+subject velociraptor
+cmd summon dinosaurs:velociraptor @0:0:151
+wait 30
+orbit 60 5 0.6
+wait 20
+shot d_raptor
+act POUNCE
+orbit 80 5 0.6
+wait 7
+shot d_raptor_pounce
+wait 20
+act CALL
+wait 7
+shot d_raptor_call
+wait 30
+cmd kill @e[type=!player]
+subject pteranodon
+cmd summon dinosaurs:pteranodon @0:20:151
+wait 160
+orbit 60 10 2
+wait 10
+shot e_ptera
+wait 30
+orbit 150 9 4
+wait 5
+shot e_ptera2

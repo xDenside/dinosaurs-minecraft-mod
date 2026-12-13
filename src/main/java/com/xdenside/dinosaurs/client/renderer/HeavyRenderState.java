@@ -1,0 +1,26 @@
+package com.xdenside.dinosaurs.client.renderer;
+
+import com.xdenside.dinosaurs.entity.dinosaur.HeavyDinosaurEntity.Action;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+
+public class HeavyRenderState extends LivingEntityRenderState {
+    /** Full strides walked so far. */
+    public float gait;
+    /** 0 standing, 1 walking. */
+    public float stride;
+    /** 0 walking, 1 running. */
+    public float run;
+    /** Degrees per tick the body is turning. */
+    public float turn;
+    public float stalk;
+    public float charge;
+    /** 1 for a hatchling, 0 for an adult: how childlike the proportions are. */
+    public float baby;
+    public boolean saddled;
+    /** Carried in its mouth. */
+    public final ItemStackRenderState carried = new ItemStackRenderState();
+    public Action action = Action.NONE;
+    /** Ticks since the action started. */
+    public float actionTime;
+}

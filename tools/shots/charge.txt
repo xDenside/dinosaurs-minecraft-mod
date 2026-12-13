@@ -1,0 +1,31 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject triceratops
+wait 60
+cmd kill @e[type=dinosaurs:triceratops]
+cmd fill -70 150 -70 70 150 70 grass_block
+cmd tp @a 0 156 0
+wait 30
+cmd summon dinosaurs:triceratops 0 151 -20 {Rotation:[0f,0f]}
+cmd gamemode creative @a
+cmd tp @a 2 151 -20
+wait 4
+ride
+camera THIRD_PERSON_BACK
+wait 12
+turn 0 14
+cmd execute as @e[type=dinosaurs:triceratops] at @s rotated ~ 0 run summon pig ^0.8 ^ ^13
+cmd execute as @e[type=dinosaurs:triceratops] at @s rotated ~ 0 run summon villager ^-1 ^ ^16
+cmd execute as @e[type=dinosaurs:triceratops] at @s rotated ~ 0 run summon sheep ^0 ^ ^19
+wait 5
+keys forward sprint jump
+wait 12
+keys forward sprint
+burst charge 18 2
+wait 10
+where
+count
+keys none

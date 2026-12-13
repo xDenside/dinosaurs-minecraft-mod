@@ -1,0 +1,17 @@
+{
+  "type": "dinosaurs:prehistoric_tree",
+  "shape": "snag",
+  "min_height": 5,
+  "max_height": 12,
+  "log": "dinosaurs:araucaria_log",
+  "wood": "dinosaurs:araucaria_wood",
+  "leaves": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "dinosaurs:araucaria_leaves",
+        "weight": 1
+      }
+    ]
+  }
+}

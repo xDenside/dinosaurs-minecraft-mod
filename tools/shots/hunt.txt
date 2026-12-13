@@ -1,0 +1,15 @@
+seed 1
+cmd time set 3000
+cmd weather clear
+wait 500
+count
+hud off
+cmd tp @a $-75:0:1
+wait 200
+cmd gamemode survival @a
+cmd summon dinosaurs:tyrannosaurus $-75:34:2
+face on
+wait 30
+burst hunt 34 10
+wait 5
+count

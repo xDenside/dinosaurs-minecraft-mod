@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "minecraft:pink_petals",
+          "properties": {
+            "flower_amount": "4",
+            "facing": "north"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "minecraft:pink_petals",
+          "properties": {
+            "flower_amount": "3",
+            "facing": "east"
+          }
+        },
+        "weight": 3
+      },
+      {
+        "data": "minecraft:azure_bluet",
+        "weight": 1
+      },
+      {
+        "data": "minecraft:oxeye_daisy",
+        "weight": 1
+      }
+    ]
+  }
+}

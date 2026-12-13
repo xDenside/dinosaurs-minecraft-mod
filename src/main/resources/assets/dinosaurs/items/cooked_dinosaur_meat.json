@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dinosaurs:item/cooked_dinosaur_meat"
+  }
+}

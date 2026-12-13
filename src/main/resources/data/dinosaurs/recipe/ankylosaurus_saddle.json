@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "dinosaurs:dinosaur_hide",
+    "P": "#minecraft:planks",
+    "B": "minecraft:bone"
+  },
+  "pattern": [
+    "BPB",
+    "PPP",
+    "HHH"
+  ],
+  "result": {
+    "id": "dinosaurs:ankylosaurus_saddle"
+  }
+}

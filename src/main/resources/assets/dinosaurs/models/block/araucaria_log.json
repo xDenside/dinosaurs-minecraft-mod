@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "dinosaurs:block/araucaria_log",
+    "end": "dinosaurs:block/araucaria_log_top"
+  }
+}

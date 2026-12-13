@@ -1,13 +1,33 @@
 package com.xdenside.dinosaurs;
 
+import com.xdenside.dinosaurs.client.AirParticle;
 import com.xdenside.dinosaurs.client.ModModelLayers;
-import com.xdenside.dinosaurs.client.model.TestTheropodModel;
-import com.xdenside.dinosaurs.client.renderer.DinosaurRenderer;
+import com.xdenside.dinosaurs.client.CameraShake;
+import com.xdenside.dinosaurs.client.Footsteps;
+import com.xdenside.dinosaurs.client.RideControls;
+import com.xdenside.dinosaurs.client.model.AnkylosaurusModel;
+import com.xdenside.dinosaurs.client.model.BrachiosaurusModel;
+import com.xdenside.dinosaurs.client.model.ParasaurolophusModel;
+import com.xdenside.dinosaurs.client.model.PteranodonModel;
+import com.xdenside.dinosaurs.client.model.TriceratopsModel;
+import com.xdenside.dinosaurs.client.model.TyrannosaurusModel;
+import com.xdenside.dinosaurs.client.model.VelociraptorModel;
+import com.xdenside.dinosaurs.client.dev.ShotRunner;
+import com.xdenside.dinosaurs.client.renderer.HeavyDinosaurRenderer;
+import com.xdenside.dinosaurs.client.renderer.HeavyRenderState;
+import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEntity;
 import com.xdenside.dinosaurs.registry.ModEntities;
+import com.xdenside.dinosaurs.registry.ModParticles;
+import java.util.function.Function;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.world.entity.EntityType;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -19,15 +39,43 @@ public final class DinosaursModClient {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(DinosaursModClient::registerLayers);
         modBus.addListener(DinosaursModClient::registerRenderers);
+        modBus.addListener(net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent.class, event -> {
+            event.registerSpriteSet(ModParticles.MIST.get(), AirParticle::mist);
+            event.registerSpriteSet(ModParticles.VOLCANO_SMOKE.get(), AirParticle::volcanoSmoke);
+            event.registerSpriteSet(ModParticles.POLLEN.get(), AirParticle::pollen);
+        });
+        CameraShake.register();
+        Footsteps.register();
+        RideControls.register();
+        if (!FMLEnvironment.isProduction() && System.getProperty("dinosaurs.shots") != null) {
+            ShotRunner.start(System.getProperty("dinosaurs.shots"));
+        }
     }
 
     private static void registerLayers(EntityRenderersEvent.RegisterLayerDefinitions event) {
-        event.registerLayerDefinition(ModModelLayers.TEST_THEROPOD, TestTheropodModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.ANKYLOSAURUS, AnkylosaurusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.BRACHIOSAURUS, BrachiosaurusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.PARASAUROLOPHUS, ParasaurolophusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.PTERANODON, PteranodonModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.TRICERATOPS, TriceratopsModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.TYRANNOSAURUS, TyrannosaurusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.VELOCIRAPTOR, VelociraptorModel::createBodyLayer);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.TEST_THEROPOD.get(),
-                ctx -> new DinosaurRenderer<>(ctx, new TestTheropodModel(ctx.bakeLayer(ModModelLayers.TEST_THEROPOD)),
-                        DinosaursMod.id("textures/entity/test_theropod.png"), 0.6F));
+        dinosaur(event, ModEntities.ANKYLOSAURUS.get(), ModModelLayers.ANKYLOSAURUS, AnkylosaurusModel::new, 1.6F);
+        dinosaur(event, ModEntities.BRACHIOSAURUS.get(), ModModelLayers.BRACHIOSAURUS, BrachiosaurusModel::new, 3.2F);
+        dinosaur(event, ModEntities.PARASAUROLOPHUS.get(), ModModelLayers.PARASAUROLOPHUS, ParasaurolophusModel::new, 1.2F);
+        dinosaur(event, ModEntities.PTERANODON.get(), ModModelLayers.PTERANODON, PteranodonModel::new, 1.2F);
+        dinosaur(event, ModEntities.TRICERATOPS.get(), ModModelLayers.TRICERATOPS, TriceratopsModel::new, 1.9F);
+        dinosaur(event, ModEntities.TYRANNOSAURUS.get(), ModModelLayers.TYRANNOSAURUS, TyrannosaurusModel::new, 2.4F);
+        dinosaur(event, ModEntities.VELOCIRAPTOR.get(), ModModelLayers.VELOCIRAPTOR, VelociraptorModel::new, 0.6F);
+    }
+
+    /** The texture is named like the layer. */
+    private static void dinosaur(EntityRenderersEvent.RegisterRenderers event, EntityType<DinosaurEntity> type, ModelLayerLocation layer,
+                                 Function<ModelPart, EntityModel<HeavyRenderState>> model, float shadow) {
+        event.registerEntityRenderer(type, ctx -> new HeavyDinosaurRenderer<>(ctx, model.apply(ctx.bakeLayer(layer)),
+                DinosaursMod.id("textures/entity/" + layer.model().getPath() + ".png"), shadow));
     }
 }

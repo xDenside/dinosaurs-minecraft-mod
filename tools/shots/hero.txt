@@ -1,0 +1,23 @@
+seed 1
+cmd gamerule spawn_mobs false
+cmd time set 2500
+cmd weather clear
+hud off
+wait 500
+cmd summon dinosaurs:tyrannosaurus $58:-62:1 {NoAI:1b,Rotation:[130f,0f]}
+view 40 -66 2 20 -6
+wait 120
+shot hero_river
+orbit 35 9 1
+wait 80
+act ROAR
+wait 30
+shot hero_roar
+orbit off
+view -110 95 6 60 2
+wait 160
+shot jungle
+cmd time set 12300
+view 30 -40 12 20 2
+wait 100
+shot dusk

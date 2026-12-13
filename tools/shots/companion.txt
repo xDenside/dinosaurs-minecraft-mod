@@ -1,0 +1,50 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+hud off
+subject triceratops
+count
+hatch 0 52:3
+hatch 0.45 55:-3
+wait 60
+cmd gamemode creative @a
+keys none
+ride
+camera THIRD_PERSON_BACK
+wait 30
+shot ride_back
+camera FIRST_PERSON
+wait 5
+shot ride_first
+camera THIRD_PERSON_BACK
+keys forward
+wait 50
+where
+shot ride_walk
+keys forward sprint
+wait 60
+where
+burst gallop 3 4
+keys forward sprint jump
+wait 14
+keys forward
+wait 12
+where
+burst charge 4 5
+wait 40
+keys none
+camera THIRD_PERSON_FRONT
+wait 20
+shot ride_front
+gore
+burst gore 4 3
+wait 20
+cmd execute as @a at @s run ride @s dismount
+wait 20
+states
+orbit 60 9 2
+wait 10
+shot saddle_side
+orbit 150 9 5
+wait 10
+shot saddle_back

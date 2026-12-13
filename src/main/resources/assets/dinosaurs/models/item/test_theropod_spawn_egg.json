@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "dinosaurs:item/test_theropod_spawn_egg"
-  }
-}

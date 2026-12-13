@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:fallen_tree",
+  "trunk_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:jungle_log",
+        "weight": 1
+      }
+    ]
+  },
+  "log_length": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 5,
+    "max_inclusive": 10
+  },
+  "stump_decorators": [],
+  "log_decorators": []
+}

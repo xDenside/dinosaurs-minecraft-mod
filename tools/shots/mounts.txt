@@ -1,0 +1,128 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject parasaurolophus
+wait 60
+cmd kill @e[type=!player]
+cmd fill -70 150 -70 70 150 70 grass_block
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd summon dinosaurs:parasaurolophus -30 151 -40 {Rotation:[0f,0f]}
+cmd gamemode creative @a
+cmd tp @a -28 151 -40
+wait 10
+ride
+wait 5
+cmd summon villager -30 155 -40 {NoAI:1b,Tags:["mate"]}
+wait 3
+cmd execute as @e[tag=mate] run ride @s mount @e[type=dinosaurs:parasaurolophus,limit=1]
+camera THIRD_PERSON_BACK
+wait 20
+turn 30 10
+shot para_back
+keys forward
+wait 30
+where
+keys forward sprint
+wait 40
+where
+burst para_run 3 4
+keys forward sprint jump
+wait 11
+keys forward sprint
+wait 3
+where
+wait 5
+where
+shot para_leap
+wait 3
+where
+wait 20
+where
+cmd summon dinosaurs:velociraptor -10 151 40 {NoAI:1b}
+cmd summon dinosaurs:velociraptor -14 151 42 {NoAI:1b}
+keys none
+hud on
+wait 20
+gore
+wait 14
+shot para_call
+hud off
+camera THIRD_PERSON_FRONT
+turn 35 12
+wait 50
+shot para_front
+turn 50 -5
+wait 8
+shot para_front2
+camera FIRST_PERSON
+wait 30
+shot para_first
+cmd execute as @a at @s run ride @s dismount
+wait 10
+orbit 70 8 1.5
+wait 10
+shot para_side
+orbit 150 8 4
+wait 10
+shot para_rear
+orbit off
+camera THIRD_PERSON_BACK
+cmd kill @e[type=!player]
+subject ankylosaurus
+cmd summon dinosaurs:ankylosaurus -30 151 -40 {Rotation:[0f,0f]}
+cmd gamemode creative @a
+cmd tp @a -28 151 -40
+wait 10
+ride
+wait 5
+cmd summon villager -30 155 -40 {NoAI:1b,Tags:["mate"]}
+wait 3
+cmd execute as @e[tag=mate] run ride @s mount @e[type=dinosaurs:ankylosaurus,limit=1]
+wait 20
+shot anky_back
+keys forward
+wait 30
+where
+keys forward sprint
+wait 40
+where
+keys none
+wait 15
+cmd execute as @e[type=dinosaurs:ankylosaurus] at @s rotated ~ 0 run summon pig ^3 ^ ^-2
+cmd execute as @e[type=dinosaurs:ankylosaurus] at @s rotated ~ 0 run summon sheep ^-3 ^ ^-1
+cmd execute as @e[type=dinosaurs:ankylosaurus] at @s rotated ~ 0 run summon villager ^ ^ ^-6
+wait 4
+gore
+burst anky_swing 8 3
+wait 30
+camera THIRD_PERSON_FRONT
+turn 35 12
+wait 50
+shot anky_front
+camera FIRST_PERSON
+wait 5
+shot anky_first
+camera THIRD_PERSON_BACK
+turn 70 5
+keys jump
+wait 5
+keys none
+wait 14
+shot anky_brace
+wait 100
+cmd execute as @a at @s run ride @s dismount
+wait 10
+orbit 60 8 1.5
+wait 10
+shot anky_side
+act BRACE
+wait 20
+shot anky_flat
+wait 80
+orbit 150 8 4
+wait 10
+shot anky_rear

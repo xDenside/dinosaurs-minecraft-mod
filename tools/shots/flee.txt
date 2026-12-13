@@ -1,0 +1,30 @@
+seed 1
+hud off
+cmd gamerule spawn_mobs false
+cmd time set 4000
+wait 300
+cmd kill @e[type=!player]
+cmd execute positioned @0:0:150 run fill ~-45 ~ ~-45 ~45 ~ ~45 grass_block
+wait 20
+cmd tp @a @0:-10:153
+subject parasaurolophus
+cmd summon dinosaurs:parasaurolophus @8:10:151
+cmd summon dinosaurs:parasaurolophus @10:5:151
+cmd summon dinosaurs:parasaurolophus @12:8:151
+wait 40
+cmd summon dinosaurs:tyrannosaurus @-8:8:151
+orbit 90 16 5
+burst flee 8 12
+states
+cmd kill @e[type=!player]
+wait 10
+cmd summon dinosaurs:parasaurolophus @0:8:151
+cmd summon dinosaurs:velociraptor @-12:6:151
+cmd summon dinosaurs:velociraptor @-12:9:151
+cmd summon dinosaurs:velociraptor @-12:3:151
+wait 40
+subject velociraptor
+hunt
+wait 150
+burst pack 16 12
+states

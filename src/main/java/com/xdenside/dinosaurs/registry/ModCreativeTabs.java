@@ -16,8 +16,8 @@ public final class ModCreativeTabs {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DINOSAURS = TABS.register("dinosaurs",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup." + DinosaursMod.MOD_ID))
-                    .icon(() -> ModItems.SPAWN_EGGS.get(Species.TEST_THEROPOD).get().getDefaultInstance())
-                    .displayItems((params, output) -> ModItems.SPAWN_EGGS.values().forEach(egg -> output.accept(egg.get())))
+                    .icon(() -> ModItems.SPAWN_EGGS.get(Species.TYRANNOSAURUS).get().getDefaultInstance())
+                    .displayItems((params, output) -> ModItems.all().forEach(item -> output.accept(item.get())))
                     .build());
 
     private ModCreativeTabs() {}

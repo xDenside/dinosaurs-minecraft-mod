@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dinosaurs:block/giant_leaf_a"
+      },
+      {
+        "model": "dinosaurs:block/giant_leaf_a",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/giant_leaf_a",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/giant_leaf_a",
+        "y": 270
+      },
+      {
+        "model": "dinosaurs:block/giant_leaf_b"
+      },
+      {
+        "model": "dinosaurs:block/giant_leaf_b",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/giant_leaf_b",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/giant_leaf_b",
+        "y": 270
+      }
+    ]
+  }
+}

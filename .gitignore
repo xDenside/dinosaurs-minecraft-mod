@@ -41,3 +41,7 @@ repo/
 
 ### Project ###
 .DS_Store
+run-shots/
+
+# downloaded source recordings, fetched again by tools/sounds/build_sounds.py
+tools/sounds/cache/

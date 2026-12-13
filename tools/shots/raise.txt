@@ -1,0 +1,66 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject triceratops
+wait 60
+nest 3 0 2
+wait 5
+cmd gamemode survival @a
+cmd effect give @a resistance infinite 4 true
+cmd give @a dinosaurs:cycad 20
+keys sneak
+wait 100
+states
+shot calm
+keys none
+wait 100
+states
+shot warned
+cmd gamemode spectator @a
+cmd kill @e[type=dinosaurs:triceratops]
+cmd kill @e[type=item]
+nest 4 1 3
+cmd execute at @e[type=dinosaurs:parasaurolophus,limit=1] run say x
+wait 10
+hatch 0 45:1
+wait 20
+orbit 35 2.6 -0.6
+wait 20
+shot baby_a
+orbit 80 2.6 -0.6
+wait 10
+shot baby_b
+orbit off
+cmd kill @e[type=dinosaurs:triceratops]
+wait 25
+cmd fill -70 150 -70 70 150 70 grass_block
+cmd tp @a 0 156 0
+wait 20
+cmd summon dinosaurs:triceratops 0 151 -20 {Rotation:[0f,0f]}
+cmd gamemode creative @a
+cmd tp @a 2 151 -20
+wait 10
+ride
+camera THIRD_PERSON_BACK
+wait 10
+cmd summon pig 0.8 151 -2
+cmd summon villager -1 151 1
+cmd summon sheep 0 151 5
+keys forward sprint jump
+wait 12
+keys forward sprint
+wait 14
+burst charge 14 3
+wait 20
+keys none
+wait 20
+cmd execute as @a at @s run ride @s dismount
+wait 10
+cmd tp @a 30 151 -30
+wait 120
+states
+cmd tp @a -60 151 60
+wait 100
+states

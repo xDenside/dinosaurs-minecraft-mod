@@ -1,0 +1,51 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dinosaurs:block/giant_fern_a"
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_a",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_a",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_a",
+        "y": 270
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_b"
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_b",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_b",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_b",
+        "y": 270
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_c"
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_c",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_c",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/giant_fern_c",
+        "y": 270
+      }
+    ]
+  }
+}

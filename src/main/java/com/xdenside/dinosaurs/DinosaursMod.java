@@ -1,17 +1,27 @@
 package com.xdenside.dinosaurs;
 
-import com.mojang.logging.LogUtils;
 import com.xdenside.dinosaurs.config.DinoConfig;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEvents;
+import com.xdenside.dinosaurs.entity.dinosaur.MountEntity;
+import com.xdenside.dinosaurs.network.RideAttack;
 import com.xdenside.dinosaurs.registry.ModBlocks;
 import com.xdenside.dinosaurs.registry.ModCreativeTabs;
 import com.xdenside.dinosaurs.registry.ModEntities;
 import com.xdenside.dinosaurs.registry.ModItems;
+import com.xdenside.dinosaurs.registry.ModParticles;
+import com.xdenside.dinosaurs.registry.ModSounds;
+import com.xdenside.dinosaurs.test.CompanionTests;
+import com.xdenside.dinosaurs.world.ModWorldgen;
+import com.xdenside.dinosaurs.world.SpawnVista;
+import com.xdenside.dinosaurs.world.VolcanoPlume;
+import com.xdenside.dinosaurs.world.Wildlife;
+import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 
 /**
@@ -25,12 +35,26 @@ public final class DinosaursMod {
 
     public DinosaursMod(IEventBus modBus, ModContainer container) {
         ModBlocks.register(modBus);
+        ModParticles.register(modBus);
         ModEntities.register(modBus);
         ModItems.register(modBus);
+        ModSounds.register(modBus);
         ModCreativeTabs.register(modBus);
+        ModWorldgen.register(modBus);
 
         modBus.addListener(DinosaurEvents::registerAttributes);
         modBus.addListener(DinosaurEvents::registerSpawnPlacements);
+
+        CompanionTests.register(modBus);
+        modBus.addListener(RideAttack::register);
+
+        NeoForge.EVENT_BUS.addListener(SpawnVista::onCreateSpawn);
+        NeoForge.EVENT_BUS.addListener(SpawnVista::onServerStarted);
+        NeoForge.EVENT_BUS.addListener(Wildlife::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(Wildlife::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(Wildlife::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(VolcanoPlume::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(MountEntity::shelterRiders);
 
         // Synced: the world host's toggles apply to both players.
         container.registerConfig(ModConfig.Type.SYNCED, DinoConfig.SPEC);

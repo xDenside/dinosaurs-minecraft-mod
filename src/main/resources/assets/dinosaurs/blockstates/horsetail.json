@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "dinosaurs:block/horsetail_bottom"
+    },
+    "half=upper": {
+      "model": "dinosaurs:block/horsetail_top"
+    }
+  }
+}

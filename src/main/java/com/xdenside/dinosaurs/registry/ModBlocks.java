@@ -1,19 +1,109 @@
 package com.xdenside.dinosaurs.registry;
 
 import com.xdenside.dinosaurs.DinosaursMod;
+import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
+import com.xdenside.dinosaurs.entity.dinosaur.Species;
+import com.xdenside.dinosaurs.nest.EggBlock;
+import com.xdenside.dinosaurs.nest.EggBlockEntity;
+import com.xdenside.dinosaurs.nest.NestBlock;
+import com.xdenside.dinosaurs.world.SprayBlock;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.util.ColorRGBA;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.ColoredFallingBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.UntintedParticleLeavesBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/**
- * Prehistoric blocks (woods, leaves, volcanic rock, mud, amber, fossil ores) are registered here from Phase 1.
- * Group them by region in nested classes or separate files once the list grows.
- */
+/** Prehistoric blocks. Group them by region in separate files once the list grows. */
 public final class ModBlocks {
     static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(DinosaursMod.MOD_ID);
+
+    // Cretaceous Delta
+    public static final DeferredBlock<ColoredFallingBlock> VOLCANIC_ASH = BLOCKS.registerBlock("volcanic_ash",
+            p -> new ColoredFallingBlock(new ColorRGBA(0xFF4A4546), p),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<UntintedParticleLeavesBlock> MAGNOLIA_LEAVES = BLOCKS.registerBlock("magnolia_leaves",
+            p -> new UntintedParticleLeavesBlock(0.02F, ParticleTypes.CHERRY_LEAVES,
+                    net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer.noAmbientSound(), p),
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CHERRY_LEAVES).sound(SoundType.GRASS));
+    public static final DeferredBlock<DoublePlantBlock> HORSETAIL = BLOCKS.registerBlock("horsetail",
+            DoublePlantBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.LARGE_FERN));
+    public static final DeferredBlock<BushBlock> CYCAD = BLOCKS.registerBlock("cycad",
+            BushBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FERN));
+
+    private static final java.util.function.Supplier<BlockBehaviour.Properties> ROCK =
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.TERRACOTTA_WHITE);
+    public static final DeferredBlock<Block> DELTA_LIMESTONE = BLOCKS.registerSimpleBlock("delta_limestone", ROCK);
+    public static final DeferredBlock<Block> BANDED_LIMESTONE = BLOCKS.registerSimpleBlock("banded_limestone", ROCK);
+    public static final DeferredBlock<Block> MOSSY_LIMESTONE = BLOCKS.registerSimpleBlock("mossy_limestone", ROCK);
+    /** Lies under waterfalls and throws up their mist. */
+    public static final DeferredBlock<SprayBlock> WET_LIMESTONE = BLOCKS.registerBlock("wet_limestone", SprayBlock::new, ROCK);
+    public static final DeferredBlock<Block> FOREST_FLOOR = BLOCKS.registerSimpleBlock("forest_floor",
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.PODZOL).sound(SoundType.ROOTED_DIRT));
+    public static final DeferredBlock<RotatedPillarBlock> REDWOOD_LOG = log("redwood_log", MapColor.COLOR_BROWN);
+    public static final DeferredBlock<RotatedPillarBlock> REDWOOD_WOOD = log("redwood_wood", MapColor.COLOR_BROWN);
+    public static final DeferredBlock<RotatedPillarBlock> ARAUCARIA_LOG = log("araucaria_log", MapColor.COLOR_GRAY);
+    public static final DeferredBlock<RotatedPillarBlock> ARAUCARIA_WOOD = log("araucaria_wood", MapColor.COLOR_GRAY);
+    public static final DeferredBlock<UntintedParticleLeavesBlock> REDWOOD_LEAVES = needles("redwood_leaves");
+    public static final DeferredBlock<UntintedParticleLeavesBlock> ARAUCARIA_LEAVES = needles("araucaria_leaves");
+    public static final DeferredBlock<BushBlock> GIANT_FERN = BLOCKS.registerBlock("giant_fern",
+            BushBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FERN));
+    public static final DeferredBlock<BushBlock> GIANT_LEAF = BLOCKS.registerBlock("giant_leaf",
+            BushBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FERN));
+
+    private static final Map<DinosaurSpecies, DeferredBlock<NestBlock>> ALL_NESTS = new LinkedHashMap<>();
+    private static final Map<DinosaurSpecies, DeferredBlock<EggBlock>> ALL_EGGS = new LinkedHashMap<>();
+    /** The kinds that nest, and so can be raised. */
+    public static final Map<DinosaurSpecies, DeferredBlock<NestBlock>> NESTS = Collections.unmodifiableMap(ALL_NESTS);
+    public static final Map<DinosaurSpecies, DeferredBlock<EggBlock>> EGGS = Collections.unmodifiableMap(ALL_EGGS);
+
+    static {
+        for (DinosaurSpecies species : List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.VELOCIRAPTOR)) {
+            ALL_NESTS.put(species, BLOCKS.registerBlock(species.id() + "_nest", props -> new NestBlock(species, props),
+                    () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.ROOTED_DIRT).noOcclusion()));
+            ALL_EGGS.put(species, BLOCKS.registerBlock(species.id() + "_egg", props -> new EggBlock(species, props),
+                    () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5F).sound(SoundType.METAL).noOcclusion()
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED)));
+        }
+    }
+
+    public static final DeferredBlock<NestBlock> TRICERATOPS_NEST = NESTS.get(Species.TRICERATOPS);
+    public static final DeferredBlock<EggBlock> TRICERATOPS_EGG = EGGS.get(Species.TRICERATOPS);
+
+    private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, DinosaursMod.MOD_ID);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EggBlockEntity>> EGG_ENTITY = BLOCK_ENTITIES.register("egg",
+            () -> new BlockEntityType<>(EggBlockEntity::new, EGGS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)));
+
+    private static DeferredBlock<RotatedPillarBlock> log(String name, MapColor color) {
+        return BLOCKS.registerBlock(name, RotatedPillarBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(color));
+    }
+
+    private static DeferredBlock<UntintedParticleLeavesBlock> needles(String name) {
+        return BLOCKS.registerBlock(name, p -> new UntintedParticleLeavesBlock(0.004F, ParticleTypes.PALE_OAK_LEAVES,
+                        net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer.noAmbientSound(), p),
+                () -> BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_LEAVES));
+    }
 
     private ModBlocks() {}
 
     public static void register(IEventBus modBus) {
         BLOCKS.register(modBus);
+        BLOCK_ENTITIES.register(modBus);
     }
 }

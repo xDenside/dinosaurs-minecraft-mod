@@ -1,0 +1,54 @@
+seed 1
+hud off
+cmd time set 2500
+cmd weather clear
+wait 500
+shot a_spawn
+count
+cmd tick query
+subject brachiosaurus
+orbit 70 34 12
+wait 60
+shot w_brachio
+subject parasaurolophus
+orbit 120 14 5
+wait 60
+shot w_para
+subject ankylosaurus
+orbit 60 11 4
+wait 60
+shot w_anky
+subject pteranodon
+orbit 130 13 4
+wait 60
+shot w_ptera
+subject velociraptor
+orbit 60 9 3
+wait 60
+shot w_raptor
+orbit off
+cmd tp @a 500 200 100
+wait 700
+count
+cmd tick query
+subject brachiosaurus
+orbit 200 34 10
+wait 60
+shot x_brachio
+subject velociraptor
+orbit 240 10 3
+wait 60
+shot x_raptor
+orbit off
+cmd tp @a -600 200 500
+wait 700
+count
+cmd tick query
+subject pteranodon
+orbit 300 14 5
+wait 60
+shot y_ptera
+subject ankylosaurus
+orbit 200 12 4
+wait 60
+shot y_anky

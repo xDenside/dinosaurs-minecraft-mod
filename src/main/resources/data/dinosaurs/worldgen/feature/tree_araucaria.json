@@ -1,0 +1,17 @@
+{
+  "type": "dinosaurs:prehistoric_tree",
+  "shape": "araucaria",
+  "min_height": 17,
+  "max_height": 31,
+  "log": "dinosaurs:araucaria_log",
+  "wood": "dinosaurs:araucaria_wood",
+  "leaves": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "dinosaurs:araucaria_leaves",
+        "weight": 1
+      }
+    ]
+  }
+}

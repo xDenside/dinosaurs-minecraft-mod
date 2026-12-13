@@ -52,6 +52,17 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        // Opens a test world by itself, takes the screenshots listed in tools/shots/<name>.txt and quits.
+        // ./gradlew runShots -Pshots=vista      The window stays in the background and the game is muted.
+        shots {
+            client()
+            gameDirectory = project.file('run-shots')
+            systemProperty 'dinosaurs.shots', project.file("tools/shots/${project.findProperty('shots') ?: 'vista'}.txt").absolutePath
+            environment 'SDL_MAC_BACKGROUND_APP', '1'
+            environment 'SDL_WINDOW_ACTIVATE_WHEN_SHOWN', '0'
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+
         server {
             server()
             programArgument '--nogui'

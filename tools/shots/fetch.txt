@@ -1,0 +1,39 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject velociraptor
+wait 60
+cmd kill @e[type=!player]
+cmd fill -70 150 -70 70 150 70 grass_block
+cmd tp @a 0 156 0
+wait 30
+cmd kill @e[type=!player]
+cmd kill @e[type=item]
+subject velociraptor
+cmd tp @a 0 151 -8
+cmd gamemode survival @a
+wait 10
+hatch 1 0:0
+wait 20
+cmd tp @e[type=dinosaurs:velociraptor] 2 151 -4
+cmd summon pig 3 151 6
+wait 20
+face on
+hit pig
+wait 56
+states
+items
+cmd gamemode spectator @a
+cmd data merge entity @e[type=dinosaurs:velociraptor,limit=1] {NoAI:1b,equipment:{mainhand:{id:"minecraft:porkchop",count:1}}}
+wait 10
+face off
+orbit 90 3.5 0.4
+wait 10
+shot mouth_side
+orbit 35 3.5 0.4
+wait 10
+shot mouth_front
+items
+states

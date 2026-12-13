@@ -2,34 +2,74 @@
   "attributes": {
     "minecraft:audio/background_music": {
       "default": {
-        "max_delay": 24000,
+        "sound": "minecraft:music.overworld.jungle",
         "min_delay": 12000,
-        "sound": "minecraft:music.overworld.jungle"
+        "max_delay": 24000
       }
     },
+    "minecraft:audio/ambient_sounds": {
+      "loop": "dinosaurs:air.delta"
+    },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.03,
     "minecraft:gameplay/natural_mob_spawns": {
+      "modifier": "overlay",
       "argument": {
         "spawn_costs": {},
         "spawns_by_category": {
           "creature": [
             {
-              "type": "dinosaurs:test_theropod",
+              "type": "minecraft:chicken",
+              "weight": 2,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 2,
-                "max_inclusive": 4
-              },
-              "weight": 20
-            },
-            {
-              "type": "minecraft:chicken",
-              "count": 4,
-              "weight": 6
+                "max_inclusive": 3
+              }
             },
             {
               "type": "minecraft:rabbit",
-              "count": 3,
-              "weight": 4
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "dinosaurs:triceratops",
+              "weight": 5,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 4,
+                "max_inclusive": 6
+              }
+            },
+            {
+              "type": "dinosaurs:parasaurolophus",
+              "weight": 5,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 4,
+                "max_inclusive": 6
+              }
+            },
+            {
+              "type": "dinosaurs:brachiosaurus",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "dinosaurs:tyrannosaurus",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 1
+              }
             }
           ],
           "monster": [],
@@ -37,28 +77,55 @@
           "water_ambient": [
             {
               "type": "minecraft:tropical_fish",
-              "count": 8,
-              "weight": 25
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 4,
+                "max_inclusive": 8
+              }
+            },
+            {
+              "type": "minecraft:salmon",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
             }
           ]
         }
-      },
-      "modifier": "overlay"
+      }
     },
-    "minecraft:visual/sky_color": "#8fb8e8",
-    "minecraft:visual/fog_color": "#d8e4c4",
-    "minecraft:visual/water_fog_color": "#2f6a52"
+    "minecraft:visual/sky_color": "#86bfe6",
+    "minecraft:visual/fog_color": "#dfdcc4",
+    "minecraft:visual/water_fog_color": "#2c5f50",
+    "minecraft:visual/fog_start_distance": 40.0,
+    "minecraft:visual/fog_end_distance": 560.0,
+    "minecraft:visual/sky_fog_end_distance": 420.0,
+    "minecraft:visual/ambient_particles": {
+      "modifier": "append",
+      "argument": [
+        {
+          "particle": {
+            "type": "dinosaurs:pollen"
+          },
+          "probability": 0.004
+        }
+      ]
+    }
   },
   "carvers": [
     "minecraft:cave",
-    "minecraft:cave_extra_underground",
-    "minecraft:canyon"
+    "minecraft:cave_extra_underground"
   ],
   "downfall": 0.9,
+  "temperature": 0.95,
+  "has_precipitation": true,
   "effects": {
-    "water_color": "#3d8a6e",
-    "grass_color": "#6fa83a",
-    "foliage_color": "#4f9a2a"
+    "water_color": "#3f8f86",
+    "grass_color": "#86b049",
+    "foliage_color": "#5f9a34"
   },
   "features": [
     [],
@@ -102,19 +169,24 @@
       "minecraft:spring_water"
     ],
     [
-      "minecraft:glow_lichen",
-      "minecraft:trees_sparse_jungle",
-      "minecraft:patch_large_fern",
-      "minecraft:patch_grass_jungle",
-      "minecraft:flower_warm",
+      "dinosaurs:bones",
+      "dinosaurs:boulders",
+      "dinosaurs:tree_redwood_sparse",
+      "dinosaurs:tree_araucaria_sparse",
+      "dinosaurs:tree_canopy_sparse",
+      "dinosaurs:tree_magnolia_sparse",
+      "dinosaurs:tree_fern_sparse",
+      "dinosaurs:fallen_log",
+      "dinosaurs:horsetails",
+      "dinosaurs:cycads",
+      "dinosaurs:meadow_flowers",
+      "dinosaurs:big_ferns_few",
+      "dinosaurs:meadow_cover",
       "minecraft:patch_sugar_cane",
-      "minecraft:patch_firefly_bush_near_water",
-      "minecraft:vines"
+      "minecraft:patch_firefly_bush_near_water"
     ],
     [
       "minecraft:freeze_top_layer"
     ]
-  ],
-  "has_precipitation": true,
-  "temperature": 0.95
+  ]
 }

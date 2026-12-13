@@ -1,0 +1,27 @@
+seed 4
+subject triceratops
+cmd time set 3000
+cmd weather clear
+hud off
+cmd gamerule advance_time false
+wait 300
+shot herd_vista
+orbit 35 11 1.5
+wait 60
+shot herd_close
+orbit 60 15 4
+wait 100
+shot herd_close2
+cmd execute at @e[type=dinosaurs:triceratops,limit=1,sort=nearest] run summon dinosaurs:tyrannosaurus ~-6 ~3 ~-26
+wait 10
+subject tyrannosaurus
+hunt dinosaurs:triceratops
+orbit 100 15 4
+wait 40
+states
+burst fight 44 14
+states
+wait 150
+states
+wait 200
+states

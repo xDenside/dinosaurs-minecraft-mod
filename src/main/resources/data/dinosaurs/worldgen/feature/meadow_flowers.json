@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "minecraft:wildflowers",
+          "properties": {
+            "flower_amount": "4",
+            "facing": "north"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": "minecraft:azure_bluet",
+        "weight": 1
+      },
+      {
+        "data": "minecraft:dandelion",
+        "weight": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+seed 4
+cmd gamerule advance_time false
+cmd time set 3000
+hud off
+cmd gamemode spectator @a
+wait 100
+subject parasaurolophus
+nest 4 2 4
+wait 40
+shot wild_para
+nests
+cmd tp @a 250 140 0
+wait 160
+nests
+cmd tp @a 0 140 250
+wait 160
+nests
+cmd tp @a -250 140 0
+wait 160
+nests
+cmd tp @a 0 140 -250
+wait 160
+nests
+cmd tp @a 350 140 350
+wait 160
+nests
+subject velociraptor
+nest 4 2 4
+wait 60
+nest 4 2 4
+wait 30
+shot wild_raptor
+subject ankylosaurus
+nest 4 2 4
+wait 60
+nest 4 2 4
+wait 30
+shot wild_anky
+count

@@ -1,0 +1,50 @@
+package com.xdenside.dinosaurs.entity.dinosaur;
+
+import com.xdenside.dinosaurs.registry.ModSounds;
+import java.util.function.Supplier;
+import net.minecraft.sounds.SoundEvent;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * How one kind of plant eater differs from the others: what it does about danger, how it walks and what it sounds like.
+ *
+ * @param reachWalk  pixels a planted foot sweeps ahead of and behind its joint, walking
+ * @param reachRun   the same, running
+ * @param stepWalk   strength of a footfall, 0 to 1
+ * @param mouth      blocks from its middle to its lowered mouth
+ * @param volume     above 1 it carries further: 16 blocks for each 1
+ * @param interval   ticks between the calls of a whole herd, roughly
+ */
+public record HerdStyle(Temper temper, float reachWalk, float reachRun, float stepWalk, float stepRun, double mouth,
+                        Supplier<SoundEvent> ambient, @Nullable Supplier<SoundEvent> warn, Supplier<SoundEvent> hurt, Supplier<SoundEvent> death,
+                        float volume, int interval) {
+    public enum Temper {
+        /** Warns, charges and gores, shoulder to shoulder. */
+        FIGHTS,
+        /** One look-out honks and the whole herd runs. */
+        FLEES,
+        /** Stands its ground, turns its tail and swings the club. */
+        SWINGS,
+        /** Too big to care, until something hurts it. */
+        IGNORES
+    }
+
+    private static final HerdStyle TRICERATOPS = new HerdStyle(Temper.FIGHTS, 11, 16, 0.07F, 0.4F, 3.1,
+            ModSounds.TRICERATOPS_AMBIENT, ModSounds.TRICERATOPS_WARN, ModSounds.TRICERATOPS_HURT, ModSounds.TRICERATOPS_DEATH, 1.4F, 360);
+    private static final HerdStyle PARASAUROLOPHUS = new HerdStyle(Temper.FLEES, 12, 21, 0.03F, 0.16F, 3.0,
+            ModSounds.PARASAUROLOPHUS_AMBIENT, ModSounds.PARASAUROLOPHUS_WARN, ModSounds.PARASAUROLOPHUS_HURT, ModSounds.PARASAUROLOPHUS_DEATH, 2.4F, 440);
+    private static final HerdStyle ANKYLOSAURUS = new HerdStyle(Temper.SWINGS, 7, 10, 0.05F, 0.2F, 2.6,
+            ModSounds.ANKYLOSAURUS_AMBIENT, ModSounds.ANKYLOSAURUS_WARN, ModSounds.ANKYLOSAURUS_HURT, ModSounds.ANKYLOSAURUS_DEATH, 1.2F, 420);
+    private static final HerdStyle BRACHIOSAURUS = new HerdStyle(Temper.IGNORES, 21, 26, 0.34F, 0.6F, 10,
+            ModSounds.BRACHIOSAURUS_AMBIENT, null, ModSounds.BRACHIOSAURUS_HURT, ModSounds.BRACHIOSAURUS_DEATH, 5.5F, 700);
+
+    public static HerdStyle of(DinosaurSpecies species) {
+        if (species == Species.BRACHIOSAURUS) {
+            return BRACHIOSAURUS;
+        }
+        if (species == Species.PARASAUROLOPHUS) {
+            return PARASAUROLOPHUS;
+        }
+        return species == Species.ANKYLOSAURUS ? ANKYLOSAURUS : TRICERATOPS;
+    }
+}

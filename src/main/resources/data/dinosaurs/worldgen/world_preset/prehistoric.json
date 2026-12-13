@@ -4,11 +4,106 @@
       "type": "minecraft:overworld",
       "generator": {
         "type": "minecraft:noise",
+        "settings": "dinosaurs:prehistoric",
         "biome_source": {
-          "type": "minecraft:fixed",
-          "biome": "dinosaurs:cretaceous_delta"
+          "type": "minecraft:multi_noise",
+          "biomes": [
+            {
+              "biome": "dinosaurs:delta_river",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": -1.0,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:cretaceous_delta",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": -0.5,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:magnolia_grove",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 0.0,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:jungle_edge",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 0.5,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:volcano_slopes",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 1.0,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:stone_towers",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 1.5,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:cloud_highlands",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 2.0,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "minecraft:the_end": {
+      "type": "minecraft:the_end",
+      "generator": {
+        "type": "minecraft:noise",
+        "biome_source": {
+          "type": "minecraft:the_end"
         },
-        "settings": "minecraft:overworld"
+        "settings": "minecraft:end"
       }
     },
     "minecraft:the_nether": {
@@ -20,16 +115,6 @@
           "preset": "minecraft:nether"
         },
         "settings": "minecraft:nether"
-      }
-    },
-    "minecraft:the_end": {
-      "type": "minecraft:the_end",
-      "generator": {
-        "type": "minecraft:noise",
-        "biome_source": {
-          "type": "minecraft:the_end"
-        },
-        "settings": "minecraft:end"
       }
     }
   }

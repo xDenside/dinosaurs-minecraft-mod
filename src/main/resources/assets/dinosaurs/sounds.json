@@ -1,0 +1,279 @@
+{
+  "tyrannosaurus.roar": {
+    "subtitle": "subtitles.dinosaurs.tyrannosaurus.roar",
+    "sounds": [
+      "dinosaurs:tyrannosaurus/roar1",
+      "dinosaurs:tyrannosaurus/roar2"
+    ]
+  },
+  "tyrannosaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.tyrannosaurus.ambient",
+    "sounds": [
+      "dinosaurs:tyrannosaurus/ambient1",
+      "dinosaurs:tyrannosaurus/ambient2",
+      "dinosaurs:tyrannosaurus/ambient3"
+    ]
+  },
+  "tyrannosaurus.sniff": {
+    "subtitle": "subtitles.dinosaurs.tyrannosaurus.sniff",
+    "sounds": [
+      "dinosaurs:tyrannosaurus/sniff1",
+      "dinosaurs:tyrannosaurus/sniff2"
+    ]
+  },
+  "tyrannosaurus.bite": {
+    "subtitle": "subtitles.dinosaurs.tyrannosaurus.bite",
+    "sounds": [
+      "dinosaurs:tyrannosaurus/bite1",
+      "dinosaurs:tyrannosaurus/bite2",
+      "dinosaurs:tyrannosaurus/bite3"
+    ]
+  },
+  "tyrannosaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.tyrannosaurus.hurt",
+    "sounds": [
+      "dinosaurs:tyrannosaurus/hurt1",
+      "dinosaurs:tyrannosaurus/hurt2",
+      "dinosaurs:tyrannosaurus/hurt3"
+    ]
+  },
+  "tyrannosaurus.death": {
+    "subtitle": "subtitles.dinosaurs.tyrannosaurus.death",
+    "sounds": [
+      "dinosaurs:tyrannosaurus/death1"
+    ]
+  },
+  "triceratops.ambient": {
+    "subtitle": "subtitles.dinosaurs.triceratops.ambient",
+    "sounds": [
+      "dinosaurs:triceratops/ambient1",
+      "dinosaurs:triceratops/ambient2",
+      "dinosaurs:triceratops/ambient3"
+    ]
+  },
+  "triceratops.warn": {
+    "subtitle": "subtitles.dinosaurs.triceratops.warn",
+    "sounds": [
+      "dinosaurs:triceratops/warn1",
+      "dinosaurs:triceratops/warn2"
+    ]
+  },
+  "triceratops.gore": {
+    "subtitle": "subtitles.dinosaurs.triceratops.gore",
+    "sounds": [
+      "dinosaurs:triceratops/gore1",
+      "dinosaurs:triceratops/gore2"
+    ]
+  },
+  "triceratops.hurt": {
+    "subtitle": "subtitles.dinosaurs.triceratops.hurt",
+    "sounds": [
+      "dinosaurs:triceratops/hurt1",
+      "dinosaurs:triceratops/hurt2",
+      "dinosaurs:triceratops/hurt3"
+    ]
+  },
+  "triceratops.death": {
+    "subtitle": "subtitles.dinosaurs.triceratops.death",
+    "sounds": [
+      "dinosaurs:triceratops/death1"
+    ]
+  },
+  "triceratops.eat": {
+    "subtitle": "subtitles.dinosaurs.triceratops.eat",
+    "sounds": [
+      "dinosaurs:triceratops/eat1",
+      "dinosaurs:triceratops/eat2",
+      "dinosaurs:triceratops/eat3",
+      "dinosaurs:triceratops/eat4"
+    ]
+  },
+  "triceratops.drink": {
+    "subtitle": "subtitles.dinosaurs.triceratops.drink",
+    "sounds": [
+      "dinosaurs:triceratops/drink1",
+      "dinosaurs:triceratops/drink2",
+      "dinosaurs:triceratops/drink3"
+    ]
+  },
+  "brachiosaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.brachiosaurus.ambient",
+    "sounds": [
+      "dinosaurs:brachiosaurus/ambient1",
+      "dinosaurs:brachiosaurus/ambient2",
+      "dinosaurs:brachiosaurus/ambient3"
+    ]
+  },
+  "brachiosaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.brachiosaurus.hurt",
+    "sounds": [
+      "dinosaurs:brachiosaurus/hurt1",
+      "dinosaurs:brachiosaurus/hurt2"
+    ]
+  },
+  "brachiosaurus.death": {
+    "subtitle": "subtitles.dinosaurs.brachiosaurus.death",
+    "sounds": [
+      "dinosaurs:brachiosaurus/death1"
+    ]
+  },
+  "parasaurolophus.ambient": {
+    "subtitle": "subtitles.dinosaurs.parasaurolophus.ambient",
+    "sounds": [
+      "dinosaurs:parasaurolophus/ambient1",
+      "dinosaurs:parasaurolophus/ambient2",
+      "dinosaurs:parasaurolophus/ambient3"
+    ]
+  },
+  "parasaurolophus.warn": {
+    "subtitle": "subtitles.dinosaurs.parasaurolophus.warn",
+    "sounds": [
+      "dinosaurs:parasaurolophus/warn1",
+      "dinosaurs:parasaurolophus/warn2"
+    ]
+  },
+  "parasaurolophus.hurt": {
+    "subtitle": "subtitles.dinosaurs.parasaurolophus.hurt",
+    "sounds": [
+      "dinosaurs:parasaurolophus/hurt1",
+      "dinosaurs:parasaurolophus/hurt2",
+      "dinosaurs:parasaurolophus/hurt3"
+    ]
+  },
+  "parasaurolophus.death": {
+    "subtitle": "subtitles.dinosaurs.parasaurolophus.death",
+    "sounds": [
+      "dinosaurs:parasaurolophus/death1"
+    ]
+  },
+  "ankylosaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.ankylosaurus.ambient",
+    "sounds": [
+      "dinosaurs:ankylosaurus/ambient1",
+      "dinosaurs:ankylosaurus/ambient2",
+      "dinosaurs:ankylosaurus/ambient3"
+    ]
+  },
+  "ankylosaurus.warn": {
+    "subtitle": "subtitles.dinosaurs.ankylosaurus.warn",
+    "sounds": [
+      "dinosaurs:ankylosaurus/warn1",
+      "dinosaurs:ankylosaurus/warn2"
+    ]
+  },
+  "ankylosaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.ankylosaurus.hurt",
+    "sounds": [
+      "dinosaurs:ankylosaurus/hurt1",
+      "dinosaurs:ankylosaurus/hurt2",
+      "dinosaurs:ankylosaurus/hurt3"
+    ]
+  },
+  "ankylosaurus.death": {
+    "subtitle": "subtitles.dinosaurs.ankylosaurus.death",
+    "sounds": [
+      "dinosaurs:ankylosaurus/death1"
+    ]
+  },
+  "velociraptor.ambient": {
+    "subtitle": "subtitles.dinosaurs.velociraptor.ambient",
+    "sounds": [
+      "dinosaurs:velociraptor/ambient1",
+      "dinosaurs:velociraptor/ambient2",
+      "dinosaurs:velociraptor/ambient3"
+    ]
+  },
+  "velociraptor.call": {
+    "subtitle": "subtitles.dinosaurs.velociraptor.call",
+    "sounds": [
+      "dinosaurs:velociraptor/call1",
+      "dinosaurs:velociraptor/call2",
+      "dinosaurs:velociraptor/call3"
+    ]
+  },
+  "velociraptor.bite": {
+    "subtitle": "subtitles.dinosaurs.velociraptor.bite",
+    "sounds": [
+      "dinosaurs:velociraptor/bite1",
+      "dinosaurs:velociraptor/bite2",
+      "dinosaurs:velociraptor/bite3"
+    ]
+  },
+  "velociraptor.hurt": {
+    "subtitle": "subtitles.dinosaurs.velociraptor.hurt",
+    "sounds": [
+      "dinosaurs:velociraptor/hurt1",
+      "dinosaurs:velociraptor/hurt2",
+      "dinosaurs:velociraptor/hurt3"
+    ]
+  },
+  "velociraptor.death": {
+    "subtitle": "subtitles.dinosaurs.velociraptor.death",
+    "sounds": [
+      "dinosaurs:velociraptor/death1"
+    ]
+  },
+  "pteranodon.ambient": {
+    "subtitle": "subtitles.dinosaurs.pteranodon.ambient",
+    "sounds": [
+      "dinosaurs:pteranodon/ambient1",
+      "dinosaurs:pteranodon/ambient2",
+      "dinosaurs:pteranodon/ambient3"
+    ]
+  },
+  "pteranodon.hurt": {
+    "subtitle": "subtitles.dinosaurs.pteranodon.hurt",
+    "sounds": [
+      "dinosaurs:pteranodon/hurt1",
+      "dinosaurs:pteranodon/hurt2"
+    ]
+  },
+  "giant.step": {
+    "subtitle": "subtitles.dinosaurs.giant.step",
+    "sounds": [
+      "dinosaurs:giant/step1",
+      "dinosaurs:giant/step2",
+      "dinosaurs:giant/step3",
+      "dinosaurs:giant/step4"
+    ]
+  },
+  "giant.crash": {
+    "subtitle": "subtitles.dinosaurs.giant.crash",
+    "sounds": [
+      "dinosaurs:giant/crash1",
+      "dinosaurs:giant/crash2"
+    ]
+  },
+  "air.delta": {
+    "sounds": [
+      {
+        "name": "dinosaurs:air/delta",
+        "stream": true
+      }
+    ]
+  },
+  "air.jungle": {
+    "sounds": [
+      {
+        "name": "dinosaurs:air/jungle",
+        "stream": true
+      }
+    ]
+  },
+  "air.highlands": {
+    "sounds": [
+      {
+        "name": "dinosaurs:air/highlands",
+        "stream": true
+      }
+    ]
+  },
+  "air.volcano": {
+    "sounds": [
+      {
+        "name": "dinosaurs:air/volcano",
+        "stream": true
+      }
+    ]
+  }
+}

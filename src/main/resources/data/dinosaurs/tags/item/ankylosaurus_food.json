@@ -1,0 +1,15 @@
+{
+  "values": [
+    "dinosaurs:cycad",
+    "dinosaurs:horsetail",
+    "dinosaurs:giant_fern",
+    "dinosaurs:giant_leaf",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:carrot",
+    "minecraft:potato",
+    "minecraft:beetroot",
+    "minecraft:brown_mushroom",
+    "minecraft:red_mushroom"
+  ]
+}

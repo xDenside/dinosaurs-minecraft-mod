@@ -1,0 +1,17 @@
+{
+  "type": "dinosaurs:prehistoric_tree",
+  "shape": "tree_fern",
+  "min_height": 5,
+  "max_height": 11,
+  "log": "minecraft:mangrove_log",
+  "wood": "minecraft:mangrove_wood",
+  "leaves": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "minecraft:jungle_leaves",
+        "weight": 1
+      }
+    ]
+  }
+}

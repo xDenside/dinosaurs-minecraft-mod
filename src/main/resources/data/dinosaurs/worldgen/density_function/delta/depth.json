@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:mul",
+  "left": "dinosaurs:delta/above_ground",
+  "right": 0.0078125
+}

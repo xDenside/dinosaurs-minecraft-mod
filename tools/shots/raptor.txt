@@ -1,0 +1,89 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject velociraptor
+wait 60
+cmd kill @e[type=!player]
+cmd fill -70 150 -70 70 150 70 grass_block
+cmd tp @a 0 156 0
+wait 30
+cmd setblock 0 151 6 dinosaurs:triceratops_nest[eggs=3]
+cmd setblock 4 151 6 dinosaurs:parasaurolophus_nest[eggs=3]
+cmd setblock 8 151 6 dinosaurs:ankylosaurus_nest[eggs=3]
+cmd setblock 12 151 6 dinosaurs:velociraptor_nest[eggs=3]
+cmd setblock 2 151 3 dinosaurs:triceratops_egg
+cmd setblock 4 151 3 dinosaurs:parasaurolophus_egg
+cmd setblock 6 151 3 dinosaurs:ankylosaurus_egg
+cmd setblock 8 151 3 dinosaurs:velociraptor_egg[hatch=1]
+cmd gamemode spectator @a
+cmd tp @a 6 153.2 -1.5 facing 6 151 5
+wait 20
+shot nests
+cmd tp @a 12 152.5 3 facing 12 151 6
+wait 10
+shot nest_raptor
+cmd tp @a 8 152.5 3 facing 8 151 6
+wait 10
+shot nest_anky
+cmd tp @a 4 152.5 4 facing 4 151 6
+wait 10
+shot nest_para
+cmd fill -2 151 0 16 153 9 air
+cmd kill @e[type=item]
+cmd tp @a 0 151 -20
+cmd gamemode survival @a
+cmd effect give @a resistance infinite 4 true
+hatch 0 0:0
+wait 60
+orbit 40 2.5 -1.2
+wait 10
+shot chick
+orbit off
+cmd kill @e[type=!player]
+cmd tp @a 0 151 -20
+subject parasaurolophus
+hatch 0 0:6
+wait 30
+orbit 40 2.5 -1.2
+wait 10
+shot baby_para
+orbit off
+cmd kill @e[type=!player]
+cmd tp @a 0 151 -20
+subject ankylosaurus
+hatch 0 0:-6
+wait 30
+orbit 40 2.5 -1.2
+wait 10
+shot baby_anky
+orbit off
+cmd kill @e[type=!player]
+cmd kill @e[type=item]
+subject velociraptor
+cmd tp @a 0 151 -8
+cmd gamemode survival @a
+wait 10
+hatch 1 0:0
+wait 20
+cmd tp @e[type=dinosaurs:velociraptor] 2 151 -4
+cmd summon pig 3 151 6
+wait 20
+face on
+hit pig
+burst hunt 10 7
+states
+items
+burst fetch 16 7
+items
+states
+cmd summon dinosaurs:parasaurolophus -8 151 10
+wait 20
+hit dinosaurs:parasaurolophus
+wait 60
+states
+burst hunt2 5 15
+wait 100
+states
+items

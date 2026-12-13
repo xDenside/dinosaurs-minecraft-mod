@@ -1,0 +1,28 @@
+seed 1
+cmd time set 3000
+cmd weather clear
+hud off
+wait 500
+shot vista_spawn
+view 45 -70 9 20 8
+wait 160
+shot river_low
+view 60 0 70 180 35
+wait 160
+shot river_top
+view 190 0 50 0 -5
+wait 100
+shot lava
+view 236 0 45 180 50
+wait 60
+shot crater
+view -170 10 4 160 -4
+wait 200
+shot jungle_inside
+cmd time set 12600
+view 15 -3 2 0 4
+wait 120
+shot vista_dusk
+view -60 110 3 60 0
+wait 100
+shot grove

@@ -1,0 +1,38 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+wait 60
+journal 0
+shot j_empty
+journal off
+learn triceratops SEEN
+wait 25
+shot j_toast
+journal 3
+shot j_seen
+journal 9
+shot j_rex_unknown
+journal 1
+shot j_care
+learn all SEEN
+learn triceratops FRIEND
+learn triceratops RIDDEN
+learn brachiosaurus FRIEND
+learn parasaurolophus FRIEND
+learn pteranodon FRIEND
+wait 10
+journal 0
+shot j_contents
+journal 4
+shot j_para
+journal 6
+shot j_brachio
+journal 8
+shot j_ptera
+journal 9
+shot j_rex
+learn tyrannosaurus FRIEND
+wait 5
+journal 9
+shot j_rex_tame
+journal off

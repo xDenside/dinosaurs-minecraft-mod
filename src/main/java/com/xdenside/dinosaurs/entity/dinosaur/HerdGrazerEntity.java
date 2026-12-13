@@ -266,6 +266,12 @@ public class HerdGrazerEntity extends CompanionEntity {
         return super.smashes() || style().temper() == HerdStyle.Temper.IGNORES;
     }
 
+    /** A tame one only pushes through leaves; it must not walk through its family's house. */
+    @Override
+    protected boolean breaks(net.minecraft.world.level.block.state.BlockState state) {
+        return isTame() && mood() != Mood.CHARGE ? state.is(net.minecraft.tags.BlockTags.LEAVES) : super.breaks(state);
+    }
+
     @Override
     protected float turnLimit() {
         return style().temper() == HerdStyle.Temper.IGNORES ? 1.6F : super.turnLimit();

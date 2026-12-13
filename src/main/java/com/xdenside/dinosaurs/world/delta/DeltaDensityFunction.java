@@ -21,8 +21,8 @@ public record DeltaDensityFunction(Channel channel) implements DensityFunction {
 
     public enum Channel implements StringRepresentable {
         HEIGHT("height", 0, 320, DeltaTerrain.Sample::height),
-        /** -1, -0.5, 0 ... 2 in the order of {@link DeltaTerrain.Zone}. */
-        ZONE("zone", -1, 2, s -> s.zone().ordinal() * 0.5 - 1),
+        /** -1, -0.75, -0.5 ... 0.75 in the order of {@link DeltaTerrain.Zone}. */
+        ZONE("zone", -1, 1, s -> s.zone().ordinal() * 0.25 - 1),
         LAVA("lava", 0, 1, DeltaTerrain.Sample::lava),
         SHORE("shore", 0, 1, DeltaTerrain.Sample::shore),
         VOLCANO("volcano", 0, 1, DeltaTerrain.Sample::volcano),

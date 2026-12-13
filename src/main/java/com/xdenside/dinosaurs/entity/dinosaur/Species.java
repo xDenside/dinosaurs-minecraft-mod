@@ -30,7 +30,7 @@ public final class Species {
 
     public static final DinosaurSpecies PTERANODON = new DinosaurSpecies(
             "pteranodon", Era.CRETACEOUS, BehaviorClass.FLYER,
-            1.6F, 0.9F, 18.0, 0.30, 2.0, 24.0);
+            1.6F, 0.9F, 18.0, 0.24, 4.0, 24.0);
 
     public static final List<DinosaurSpecies> ALL = List.of(TYRANNOSAURUS, TRICERATOPS, BRACHIOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS,
             VELOCIRAPTOR, PTERANODON);

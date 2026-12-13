@@ -16,7 +16,7 @@ public final class DeltaTerrain {
     private static final double FIRST_VOLCANO_DISTANCE = 236;
     private static final double VOLCANO_CELL = 1150;
 
-    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS }
+    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS, VALLEY }
 
     /** @param lava    above 0 where lava lies on the surface
      *  @param shore   0 in the water, 1 well away from it
@@ -27,10 +27,21 @@ public final class DeltaTerrain {
 
     private record Volcano(double x, double z, double radius, double peak, double flowAngle, int salt) {}
 
+    /**
+     * A green bowl shut in by a ring of cliffs.
+     *
+     * @param radius from the middle to the crest of the ring
+     * @param cleft  direction of the one narrow way through it
+     */
+    public record Valley(double x, double z, double radius, double rise, double cleft, int salt) {}
+
+    private static final double VALLEY_CELL = 1700;
+
     private final long seed;
     private final double facingX;
     private final double facingZ;
     private final Volcano first;
+    private final Valley firstValley;
     private final ThreadLocal<Memo> memo = ThreadLocal.withInitial(Memo::new);
 
     private static final class Memo {
@@ -44,6 +55,104 @@ public final class DeltaTerrain {
         this.facingX = Math.cos(angle);
         this.facingZ = Math.sin(angle);
         this.first = new Volcano(facingX * FIRST_VOLCANO_DISTANCE, facingZ * FIRST_VOLCANO_DISTANCE, 146, 142, angle + Math.PI, 7);
+        this.firstValley = firstValley(angle + Math.PI);
+    }
+
+    /** Behind the first camp, away from the volcano; far enough that nobody sees it from the start. */
+    private Valley firstValley(double behind) {
+        Valley valley = null;
+        for (int i = 0; i < 12; i++) {
+            long h = hash(i, 5, 601);
+            double angle = behind + (unit(h) - 0.5) * 2.4;
+            double far = 560 + 110 * unit(mix(h + 1));
+            valley = new Valley(Math.cos(angle) * far, Math.sin(angle) * far, 100, 70, wayIn(Math.cos(angle) * far, Math.sin(angle) * far, 100), 611);
+            if (clearOfVolcanoes(valley)) {
+                break;
+            }
+        }
+        return valley;
+    }
+
+    /** The direction in which the land outside the ring is lowest and most level. */
+    private double wayIn(double x, double z, double radius) {
+        double best = 0;
+        double least = Double.MAX_VALUE;
+        for (int i = 0; i < 40; i++) {
+            double angle = i * Math.PI / 20;
+            double rough = 0;
+            double before = 69;
+            for (double d = radius * 1.2; d < radius * 2.2; d += 5) {
+                double h = compute(x + Math.cos(angle) * d, z + Math.sin(angle) * d, false).height();
+                rough += Math.max(0, h - 71) * (d > radius * 1.45 ? 1 : 0.15) + Math.max(0, 63 - h) * 0.6 + Math.max(0, Math.abs(h - before) - 3) * 4;
+                before = h;
+            }
+            if (rough < least) {
+                least = rough;
+                best = angle;
+            }
+        }
+        return best;
+    }
+
+    private boolean clearOfVolcanoes(Valley valley) {
+        return cratersNear(valley.x, valley.z, valley.radius * 1.9 + 320).isEmpty();
+    }
+
+    /** The valley whose ring covers this column, or null. */
+    public Valley valleyAt(double x, double z) {
+        if (Math.hypot(x - firstValley.x, z - firstValley.z) < firstValley.radius * 2.6) {
+            return firstValley;
+        }
+        Valley valley = valleyIn((int) Math.floor(x / VALLEY_CELL), (int) Math.floor(z / VALLEY_CELL));
+        return valley != null && Math.hypot(x - valley.x, z - valley.z) < valley.radius * 2.6 ? valley : null;
+    }
+
+    /** The closest valley; there is always the first one. */
+    public Valley nearestValley(double x, double z) {
+        Valley best = firstValley;
+        int cx = (int) Math.floor(x / VALLEY_CELL);
+        int cz = (int) Math.floor(z / VALLEY_CELL);
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                Valley valley = valleyIn(cx + i, cz + j);
+                if (valley != null && Math.hypot(x - valley.x, z - valley.z) < Math.hypot(x - best.x, z - best.z)) {
+                    best = valley;
+                }
+            }
+        }
+        return best;
+    }
+
+    /** The whole ring lies inside its cell, so a column only has to ask about its own. */
+    private final java.util.Map<Long, java.util.Optional<Valley>> valleys = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private Valley valleyIn(int cellX, int cellZ) {
+        return valleys.computeIfAbsent(((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL), key -> {
+            long h = hash(cellX, cellZ, 602);
+            double x = (cellX + 0.2 + 0.6 * unit(mix(h + 1))) * VALLEY_CELL;
+            double z = (cellZ + 0.2 + 0.6 * unit(mix(h + 2))) * VALLEY_CELL;
+            if (unit(h) >= 0.6 || Math.hypot(x, z) <= 1100) {
+                return java.util.Optional.empty();
+            }
+            double radius = 92 + 26 * unit(mix(h + 3));
+            Valley valley = new Valley(x, z, radius, 62 + 18 * unit(mix(h + 4)), wayIn(x, z, radius), 620 + (int) (h & 63));
+            return clearOfVolcanoes(valley) ? java.util.Optional.of(valley) : java.util.Optional.empty();
+        }).orElse(null);
+    }
+
+    /** The direction of the crack at this distance from the middle. */
+    public static double crack(Valley valley, double d) {
+        return valley.cleft + (7 * Math.sin(d / 11.0) + 3 * Math.sin(d / 4.7 + 1)) / d;
+    }
+
+    /** 0 in the middle of a valley, 1 on the crest of its ring; the ring is not quite round. */
+    public double ring(Valley valley, double x, double z) {
+        double dx = x - valley.x + 34 * noise(x / 74, z / 74, valley.salt) + 11 * noise(x / 27, z / 27, valley.salt + 5);
+        double dz = z - valley.z + 34 * noise(x / 74, z / 74, valley.salt + 6) + 11 * noise(x / 27, z / 27, valley.salt + 7);
+        // longer than it is wide, at a slant to the way in
+        double c = Math.cos(valley.cleft + 0.9);
+        double s = Math.sin(valley.cleft + 0.9);
+        return Math.hypot((dx * c + dz * s) * 0.84, (dz * c - dx * s) * 1.2) / valley.radius + noise(x / 12, z / 12, valley.salt + 1) * 0.02;
     }
 
     /** Direction from the spawn bluff towards the volcano. */
@@ -58,7 +167,7 @@ public final class DeltaTerrain {
         if (cached != null && m.keys[slot] == key) {
             return cached;
         }
-        Sample s = compute(x, z);
+        Sample s = compute(x, z, true);
         m.keys[slot] = key;
         m.values[slot] = s;
         return s;
@@ -70,7 +179,8 @@ public final class DeltaTerrain {
         return Math.sqrt(dx * dx + dz * dz) / 2;
     }
 
-    private Sample compute(double x, double z) {
+    /** @param valleys false for the land as it would be without any hidden valley */
+    private Sample compute(double x, double z, boolean valleys) {
         // Spawn-view coordinates: u runs from the bluff to the volcano, v across it.
         double u = x * facingX + z * facingZ;
         double v = -x * facingZ + z * facingX;
@@ -178,6 +288,37 @@ public final class DeltaTerrain {
             }
         }
 
+        // The hidden valley: its ring of cliffs hides a level green floor with a lake.
+        double ring = 9;
+        Valley valleyHere = valleys ? valleyAt(x, z) : null;
+        double gap = 99;
+        if (valleyHere != null) {
+            ring = ring(valleyHere, x, z);
+            double dx = x - valleyHere.x;
+            double dz = z - valleyHere.z;
+            double d = Math.hypot(dx, dz);
+            double a = Math.atan2(dz, dx);
+            double land = h;
+            double floor = 68.5 + 2.6 * fbm(x, z, 60, 3, valleyHere.salt + 2) + 0.7 * noise(x / 7, z / 7, 13) + 5 * smooth(0.45, 0.72, ring);
+            double lx = dx - 24 * Math.cos(valleyHere.cleft + 2.6);
+            double lz = dz - 24 * Math.sin(valleyHere.cleft + 2.6);
+            double lake = Math.hypot(lx, lz) + 17 * noise(x / 29, z / 29, valleyHere.salt + 3);
+            floor = lerp(1 - smooth(15, 27, lake), floor, 57.5 + 1.5 * noise(x / 13, z / 13, 55));
+            double crest = 67 + valleyHere.rise * (0.92 + 0.26 * noise(Math.cos(a) * 2.2 + 90, Math.sin(a) * 2.2, valleyHere.salt)) + 8 * fbm(x, z, 40, 3, valleyHere.salt + 4);
+            double wall = 0.58 * smooth(0.70, 0.81, ring) + 0.42 * smooth(0.86, 0.96, ring);
+            double thick = 0.16 * noise(x / 66, z / 66, valleyHere.salt + 8);
+            double outside = 0.5 * smooth(1.08 + thick * 0.5, 1.15 + thick * 0.5, ring) + 0.5 * smooth(1.30 + thick, 1.39 + thick, ring);
+            h = ring < 0.97 ? lerp(wall, floor, crest) : lerp(outside, crest, land);
+            // One crack in the ring, winding, so that nobody sees through it.
+            if (ring > 0.55 && ring < 2.2) {
+                double bend = crack(valleyHere, d);
+                gap = Math.abs(wrap(a - bend)) < 1.2 ? Math.abs(wrap(a - bend)) * d : 99;
+                double low = Math.max(64.5, Math.min(land, 69.5));
+                double path = lerp(smooth(0.60, 0.95, ring), Math.min(h, 73), lerp(smooth(0.95, 1.6, ring), 69.5, low)) + Math.max(0, ring - 1.5) * 30;
+                h = lerp(1 - smooth(2.3, 4.2, gap), h, Math.min(h, path));
+            }
+        }
+
         // Rivers are the zero line of smooth noise fields, so channels never end and islands appear between them.
         double wx = x + 34 * noise(x / 85, z / 85, 41);
         double wz = z + 34 * noise(x / 85, z / 85, 42);
@@ -195,7 +336,7 @@ public final class DeltaTerrain {
         double bed = 57.5 + 1.5 * noise(x / 19, z / 19, 55);
         double channel = lerp(smooth(mainWidth * 0.35, mainWidth + 2, main), bed, 62.2);
         double sideBed = lerp(smooth(sideWidth * 0.3, sideWidth + 1.5, side), 60, 62.4);
-        double riverFade = smooth(1.0, 1.15, t) * (1 - 0.9 * smooth(6, 30, tower));
+        double riverFade = smooth(1.0, 1.15, t) * (1 - 0.9 * smooth(6, 30, tower)) * smooth(1.45, 1.75, ring);
         h = lerp(cutMain * riverFade, h, Math.min(h, channel));
         h = lerp(cutSide * riverFade, h, Math.min(h, sideBed));
 
@@ -217,6 +358,10 @@ public final class DeltaTerrain {
             zone = Zone.VOLCANO;
         } else if (h < 62.9) {
             zone = Zone.RIVER;
+        } else if (ring < 0.80) {
+            zone = Zone.VALLEY;
+        } else if (ring < 1.38 && gap > 4.5) {
+            zone = Zone.HIGHLANDS;
         } else if (highland > 0.5 && offBluff) {
             zone = Zone.HIGHLANDS;
         } else if (towers > 0.35 && offBluff) {

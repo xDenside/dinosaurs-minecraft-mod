@@ -52,6 +52,16 @@ import net.neoforged.neoforge.common.NeoForge;
  * respawn                    leave the death screen
  * count                      log how many of each animal are loaded
  * hit pig                    the player hits the nearest one of that type
+ * journal 3                  open the journal at a spread; off = close
+ * learn triceratops SEEN     write a note; "all" = for every species
+ * site dx dy dz CAMP         go to the camp (or LAIR, TAR_PIT, TITAN, VALLEY) nearest to the start
+ * crack 1.1                  stand in the way into the nearest valley, looking in; logs whether one can walk through
+ * name [off|Biscuit]         open or close the naming screen, or name every subject
+ * tame hungry 0.4            every subject joins the player, stays, is hungry and has that part of its health
+ * use 8 151 1                click a block with an empty hand
+ * dye 3c44aa                 every subject wears a saddle of that colour
+ * page                       find the next loose page
+ * rob                        take an egg in front of the parents
  * nests                      log every herd that lives at a nest
  * items                      log what lies on the ground
  * act ROAR                   make every subject do an action
@@ -159,7 +169,7 @@ public final class ShotRunner {
             }
             return;
         }
-        if (mc.gui.screen() != null) {
+        if (mc.gui.screen() != null && !(mc.gui.screen() instanceof com.xdenside.dinosaurs.client.journal.JournalScreen) && !(mc.gui.screen() instanceof com.xdenside.dinosaurs.client.NameScreen)) {
             mc.gui.setScreen(null);
         }
         String line = script.poll();
@@ -209,6 +219,60 @@ public final class ShotRunner {
                             player.setLastHurtMob(e);
                         });
             });
+            case "journal" -> {
+                if (a[1].equals("off")) {
+                    mc.gui.setScreen(null);
+                } else {
+                    com.xdenside.dinosaurs.client.journal.JournalScreen.open(Integer.parseInt(a[1]));
+                }
+                wait = 4;
+            }
+            case "learn" -> server.execute(() -> com.xdenside.dinosaurs.entity.dinosaur.Species.ALL.stream().filter(s -> a[1].equals("all") || s.id().equals(a[1])).forEach(s ->
+                    com.xdenside.dinosaurs.journal.FieldJournal.note(server.getPlayerList().getPlayers().getFirst(), s, com.xdenside.dinosaurs.journal.Note.valueOf(a[2]))));
+            case "site" -> server.execute(() -> com.xdenside.dinosaurs.world.site.Sites.nearest(com.xdenside.dinosaurs.world.site.Site.valueOf(a[4]), DeltaWorld.terrain(server.overworld()), 0, 0).ifPresent(lair -> {
+                DinosaursMod.LOGGER.info("SHOTS state {} at {}", a[4], lair.toShortString());
+                run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d", lair.getX() + Double.parseDouble(a[1]), lair.getY() + Double.parseDouble(a[2]),
+                        lair.getZ() + Double.parseDouble(a[3]), lair.getX(), lair.getY() + 2, lair.getZ()));
+            }));
+            case "crack" -> server.execute(() -> crack(server, Double.parseDouble(a[1])));
+            case "name" -> {        // name = open the screen, name off = close it, name Biscuit = name the subject
+                if (a.length == 1) {
+                    for (var entity : mc.level.entitiesForRendering()) {
+                        if (entity instanceof CompanionEntity dino && isSubject(dino)) {
+                            com.xdenside.dinosaurs.client.NameScreen.open(dino);
+                            break;
+                        }
+                    }
+                } else if (a[1].equals("off")) {
+                    mc.gui.setScreen(null);
+                } else {
+                    server.execute(() -> apex(server).forEach(d -> d.setCustomName(net.minecraft.network.chat.Component.literal(a[1]))));
+                }
+                wait = 4;
+            }
+            case "tame" -> server.execute(() -> apex(server).forEach(d -> {      // tame hungry 0.4: they join, are hungry, and lose some health
+                CompanionEntity dino = (CompanionEntity) d;
+                dino.bond().join(server.getPlayerList().getPlayers().getFirst());
+                dino.bond().nextOrder(server.getPlayerList().getPlayers().getFirst());      // stay
+                dino.bond().starve();
+                dino.setHealth(dino.getMaxHealth() * Float.parseFloat(a[2]));
+            }));
+            case "use" -> server.execute(() -> {        // click a block with an empty hand
+                var player = server.getPlayerList().getPlayers().getFirst();
+                var pos = new net.minecraft.core.BlockPos(Integer.parseInt(a[1]), Integer.parseInt(a[2]), Integer.parseInt(a[3]));
+                server.overworld().getBlockState(pos).useWithoutItem(server.overworld(), player, new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false));
+                DinosaursMod.LOGGER.info("SHOTS state used {}, sleeping {}", server.overworld().getBlockState(pos), player.isSleeping());
+            });
+            case "dye" -> server.execute(() -> apex(server).forEach(d -> {
+                ((CompanionEntity) d).setSaddled(true);
+                ((CompanionEntity) d).setCloth(Integer.parseInt(a[1], 16));
+            }));
+            case "page" -> server.execute(() -> com.xdenside.dinosaurs.journal.FieldJournal.addPage(server.getPlayerList().getPlayers().getFirst()));
+            case "rob" -> server.execute(() -> apex(server).stream().filter(d -> d.hasHome()).findFirst().ifPresent(d -> {
+                if (server.overworld().getBlockState(d.getHomePosition()).getBlock() instanceof com.xdenside.dinosaurs.nest.NestBlock nest) {
+                    DinosaursMod.LOGGER.info("SHOTS state robbed, {} angry", nest.alarm(server.overworld(), d.getHomePosition(), server.getPlayerList().getPlayers().getFirst()));
+                }
+            }));
             case "nests" -> server.execute(() -> {
                 Map<String, Integer> all = new TreeMap<>();
                 server.overworld().getAllEntities().forEach(e -> {
@@ -256,6 +320,7 @@ public final class ShotRunner {
                 mc.options.keySprint.setDown(line.contains("sprint"));
                 mc.options.keyJump.setDown(line.contains("jump"));
                 mc.options.keyShift.setDown(line.contains("sneak"));
+                mc.options.keyDown.setDown(line.contains("back"));
                 mc.options.keyLeft.setDown(line.contains("left"));
             }
             case "turn" -> {
@@ -264,7 +329,7 @@ public final class ShotRunner {
             }
             case "camera" -> mc.options.setCameraType(net.minecraft.client.CameraType.valueOf(a[1]));
             case "gore" -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(com.xdenside.dinosaurs.network.RideAttack.INSTANCE);
-            case "where" -> DinosaursMod.LOGGER.info("SHOTS player at {} riding {} blocks/s {}", mc.player.position(), mc.player.getVehicle(),
+            case "where" -> DinosaursMod.LOGGER.info("SHOTS player at {} climbing {} riding {} blocks/s {}", mc.player.position(), mc.player.getVehicle() == null ? 0 : (mc.player.getVehicle().getY() - mc.player.getVehicle().yo) * 20, mc.player.getVehicle(),
                     mc.player.getVehicle() == null ? 0 : Math.hypot(mc.player.getVehicle().getX() - mc.player.getVehicle().xo, mc.player.getVehicle().getZ() - mc.player.getVehicle().zo) * 20);
             case "burst" -> {
                 burst = a[1];
@@ -359,5 +424,54 @@ public final class ShotRunner {
             out.append(word).append(' ');
         }
         return out.toString().strip();
+    }
+
+    private static void crack(net.minecraft.server.MinecraftServer server, double ring) {
+        var level = server.overworld();
+        var terrain = DeltaWorld.terrain(level);
+        var valley = terrain.nearestValley(0, 0);
+        double at = 40;
+        while (terrain.ring(valley, valley.x() + Math.cos(com.xdenside.dinosaurs.world.delta.DeltaTerrain.crack(valley, at)) * at, valley.z() + Math.sin(com.xdenside.dinosaurs.world.delta.DeltaTerrain.crack(valley, at)) * at) < ring) {
+            at += 0.5;
+        }
+        double[] p = new double[4];
+        for (int i = 0; i < 2; i++) {
+            double d = at - i * 7;
+            p[i * 2] = valley.x() + Math.cos(com.xdenside.dinosaurs.world.delta.DeltaTerrain.crack(valley, d)) * d;
+            p[i * 2 + 1] = valley.z() + Math.sin(com.xdenside.dinosaurs.world.delta.DeltaTerrain.crack(valley, d)) * d;
+        }
+        double y = terrain.sample((int) Math.floor(p[0]), (int) Math.floor(p[1])).height();
+        run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %.1f %.1f %.1f", p[0], y + 1.5, p[1], p[2], y + 3, p[3]));
+        // Walk from the hut over every block a player can step on.
+        var start = com.xdenside.dinosaurs.world.site.Sites.nearest(com.xdenside.dinosaurs.world.site.Site.VALLEY, terrain, 0, 0).orElseThrow().above(1);
+        var seen = new java.util.HashSet<net.minecraft.core.BlockPos>();
+        var next = new java.util.ArrayDeque<net.minecraft.core.BlockPos>();
+        for (int up = 0; up < 4; up++) {
+            next.add(start.above(up));
+        }
+        double far = 0;
+        while (!next.isEmpty() && far < 1.6 && seen.size() < 400000) {
+            var pos = next.poll();
+            double here = terrain.ring(valley, pos.getX(), pos.getZ());
+            if (here > 0.78) {
+                far = Math.max(far, here);
+            }
+            for (var way : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                for (int dy = 1; dy >= -2; dy--) {
+                    var to = pos.relative(way).above(dy);
+                    if (level.hasChunkAt(to) && free(level, to) && free(level, to.above()) && (!free(level, to.below()) || !level.getFluidState(to).isEmpty()) && (dy < 1 || free(level, pos.above(2)))) {
+                        if (seen.add(to)) {
+                            next.add(to);
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        DinosaursMod.LOGGER.info("SHOTS state crack: walked {} blocks, as far as ring {}", seen.size(), far);
+    }
+
+    private static boolean free(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos) {
+        return level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
 }

@@ -278,6 +278,99 @@ fern_model('giant_fern_a', 1, 9, 29); fern_model('giant_fern_b', 2, 8, 25); fern
 for n, v in (('giant_fern', 'abc'), ('giant_leaf', 'ab')):
     js(A / f'blockstates/{n}.json', {'variants': {'': [{'model': f'{B}{n}_{k}', **({'y': y} if y else {})} for k in v for y in (0, 90, 180, 270)]}})
     js(A / f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': B + n}}); js(A / f'items/{n}.json', {'model': {'type': 'minecraft:model', 'model': f'dinosaurs:item/{n}'}})
+# ---- places: tar that bubbles, old bone, a loose page, fossils
+def tar_frames():
+    frames = 16; img = Image.new('RGBA', (16, 16 * frames)); r = random.Random(8); tones = [(13, 11, 14), (19, 16, 20), (26, 22, 27), (35, 30, 36)]
+    ph = [[r.random() * 6.28 for _ in range(3)] for _ in range(3)]
+    bubbles = [(4, 5, 0), (11, 11, 7), (12, 3, 11)]
+    for f in range(frames):
+        a = f / frames * 2 * math.pi
+        for y in range(16):
+            for x in range(16):
+                u, v = x / 16 * 2 * math.pi, y / 16 * 2 * math.pi
+                h = math.sin(u + 2 * v + ph[0][0] + a) + math.sin(2 * u - v + ph[0][1] - a) + 0.6 * math.sin(3 * u + v + ph[0][2] + a)
+                c = tones[min(3, max(0, int(1.2 + h * 0.55)))]
+                if h > 2.05: c = (62, 56, 66)            # a slick of light
+                img.putpixel((x, y + 16 * f), c + (255,))
+        for bx, by, start in bubbles:
+            age = (f - start) % frames
+            if age > 6: continue
+            ring = {0: [(0, 0)], 1: [(0, 0), (1, 0), (0, 1), (1, 1)], 2: None, 3: None, 4: None, 5: 'pop', 6: 'gone'}[age]
+            if isinstance(ring, list):
+                for dx, dy in ring: img.putpixel((bx + dx, by + dy + 16 * f), (48, 42, 50, 255))
+            elif ring is None:
+                for dy in range(-1, 3):
+                    for dx in range(-1, 3):
+                        if (dx in (-1, 2)) and (dy in (-1, 2)): continue
+                        rim = dx in (-1, 2) or dy in (-1, 2); c = (70, 62, 72) if rim and dx + dy < 1 else (8, 7, 9) if rim else (40, 35, 42)
+                        if (dx, dy) == (0, 0): c = (128, 118, 130)
+                        img.putpixel((bx + dx, by + dy + 16 * f), c + (255,))
+            elif ring == 'pop':
+                for dx, dy in ((-1, 0), (2, 1), (0, -1), (1, 2), (-1, 1), (2, 0)): img.putpixel((bx + dx, by + dy + 16 * f), (58, 51, 60, 255))
+    return img
+save(tar_frames(), 'tar'); js(A / 'textures/block/tar.png.mcmeta', {'animation': {'frametime': 7}})
+def old_bone(end):
+    r = random.Random(21); i = new(); tones = [(150, 128, 94), (172, 150, 112), (190, 169, 130), (205, 186, 148), (217, 201, 166)]
+    col = [r.random() for _ in range(16)]
+    for y in range(16):
+        for x in range(16):
+            if end:
+                d = max(abs(x - 7.5), abs(y - 7.5)); v = 3.4 if d > 6 else 2.4 if d > 5 else 0.2 + r.random() * 1.9
+            else: v = 2.6 + (col[x] - 0.5) * 2.2 + (r.random() - 0.5) * 0.9 - (1.2 if x in (0, 15) else 0)
+            put(i, x, y, tones[min(4, max(0, int(round(v))))])
+    if not end:
+        for x, y0, n in ((3, 2, 5), (9, 8, 6), (13, 1, 3), (6, 12, 3)):      # cracks along the bone
+            for k in range(n): put(i, x + (k // 3) % 2, (y0 + k) % 16, (112, 92, 66))
+        for x, y in ((11, 4), (5, 9), (1, 13)): put(i, x, y, (126, 128, 82)); put(i, x + 1, y, (142, 142, 92))      # a little moss
+    return i
+save(old_bone(False), 'ancient_bone_side'); save(old_bone(True), 'ancient_bone_top')
+def loose():
+    i = new(); r = random.Random(2)
+    for y in range(1, 15):
+        for x in range(2, 14):
+            if (x, y) in ((2, 1), (13, 14), (13, 13), (12, 14), (2, 14)): continue
+            put(i, x, y, [(236, 222, 186), (228, 211, 172), (216, 197, 156)][0 if r.random() < 0.6 else 1 if r.random() < 0.8 else 2] if x not in (2, 13) and y not in (1, 14) else (190, 167, 124))
+    for y, n in ((3, 8), (5, 7), (7, 4), (9, 3)):
+        for x in range(4, 4 + n): put(i, x, y, (84, 62, 46)) if (x * 7 + y) % 5 else None
+    for x, y in ((9, 11), (10, 10), (11, 9), (10, 11), (11, 10), (9, 9), (10, 8), (8, 12), (11, 11)): put(i, x, y, (150, 62, 42))      # a small sketch
+    for x, y in ((5, 11), (6, 12), (4, 12)): put(i, x, y, (204, 178, 130))
+    return i
+save(loose(), 'loose_page')
+js(A / 'models/block/tar.json', {'parent': 'minecraft:block/block', 'textures': {'all': B + 'tar', 'particle': B + 'tar'}, 'elements': [{'from': [0, 0, 0], 'to': [16, 14, 16],
+   'faces': {f: {'texture': '#all', 'uv': [0, 0, 16, 16] if f in ('up', 'down') else [0, 2, 16, 16], **({} if f == 'up' else {'cullface': f})} for f in ('up', 'down', 'north', 'south', 'east', 'west')}}]})
+js(A / 'models/block/loose_page.json', {'ambientocclusion': False, 'textures': {'p': B + 'loose_page', 'particle': B + 'loose_page'}, 'elements': [
+   {'from': [0, 0.25, 0], 'to': [16, 0.25, 16], 'shade_direction_override': 'up', 'faces': {'up': {'uv': [0, 0, 16, 16], 'texture': '#p'}, 'down': {'uv': [0, 16, 16, 0], 'texture': '#p'}}}]})
+model('ancient_bone', 'cube_column', side='ancient_bone_side', end='ancient_bone_top')
+m = B + 'ancient_bone'; js(A / 'blockstates/ancient_bone.json', {'variants': {'axis=x': {'model': m, 'x': 90, 'y': 90}, 'axis=y': {'model': m}, 'axis=z': {'model': m, 'x': 90}}})
+js(A / 'blockstates/tar.json', {'variants': {'': {'model': B + 'tar'}}}); js(A / 'blockstates/loose_page.json', {'variants': {'': [{'model': B + 'loose_page', **({'y': y} if y else {})} for y in (0, 90, 180, 270)]}})
+for n in ('tar', 'ancient_bone'): js(A / f'items/{n}.json', {'model': {'type': 'minecraft:model', 'model': B + n}})
+def rows_icon(rows, pal):
+    i = new()
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != '.': put(i, x, y, pal[c])
+    return i
+FOSSILS = {
+ 'ammonite_fossil': (['................', '.....kkkkk......', '...kkaAbAakk....', '..kaAbaAbaAbk...', '..kAbkkkkkaAbk..', '.kabkcCcCckkAk..', '.kAkcCkkkCcCkbk.', '.kbkCkdDdkCckAk.', '.kAkckDkdkcCkak.', '.kakCckkdkCckbk.', '..kkcCcdkcCkkAk.', '..kbkkCckkkaAbk.', '...kAbkkkAbaAk..', '....kkaAbaAkk...', '......kkkkk.....', '................'],
+   {'k': (66, 48, 38), 'a': (176, 138, 96), 'A': (206, 172, 126), 'b': (146, 108, 74), 'c': (188, 152, 108), 'C': (218, 188, 142), 'd': (160, 122, 84), 'D': (230, 204, 160)}),
+ 'fossil_tooth': (['................', '..kkkk..........', '.kddeek.........', '.kdeeffk........', '.kdeefggk.......', '..keffggwk......', '..kefggwwk......', '...kfggwwwk.....', '...kfggwwwwk....', '....kggwwwwk....', '....kfggwwwwk...', '.....kgggwwwk...', '......kfggwwk...', '.......kkfgwk...', '.........kkkk...', '................'],
+   {'k': (52, 36, 28), 'd': (92, 64, 46), 'e': (118, 86, 60), 'f': (150, 116, 78), 'g': (186, 154, 108), 'w': (218, 194, 150)}),
+ 'insect_amber': (['................', '.....kkkkk......', '...kkooOOOkk....', '..koooOOyyOOk...', '..kooOyywyyOOk..', '.kooOyybyybyOk..', '.koOyyyybbyyOok.', '.koObyybbbbyOok.', '.koOybbbbyybook.', '.koObbbbybyOook.', '..koybybyyboook.', '..krobOybOoork..', '...krroooorrk...', '....kkrrrrkk....', '......kkkk......', '................'],
+   {'k': (92, 44, 16), 'r': (164, 78, 22), 'o': (206, 112, 30), 'O': (232, 150, 46), 'y': (248, 190, 84), 'w': (255, 240, 190), 'b': (66, 34, 18)})}
+for n, (rows, pal) in FOSSILS.items(): rows_icon(rows, pal).save(A / f'textures/item/{n}.png')
+for n, t in (*((n, 'dinosaurs:item/' + n) for n in FOSSILS), ('loose_page', B + 'loose_page')):
+    js(A / f'models/item/{n}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': t}}); js(A / f'items/{n}.json', {'model': {'type': 'minecraft:model', 'model': f'dinosaurs:item/{n}'}})
+def loot(name, weight=1, lo=1, hi=1):
+    e = {'type': 'minecraft:item', 'name': name if ':' in name else 'minecraft:' + name, 'weight': weight}
+    if hi > 1: e['modifier'] = {'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}
+    return e
+def rolls(lo, hi): return {'type': 'minecraft:uniform', 'min': lo, 'max': hi}
+js(D / 'dinosaurs/loot_table/archaeology/tar_pit.json', {'type': 'minecraft:archaeology', 'pools': [{'rolls': 1, 'entries': [loot('dinosaurs:ammonite_fossil', 4), loot('dinosaurs:fossil_tooth', 4), loot('dinosaurs:insect_amber', 2),
+   loot('dinosaurs:ancient_bone', 4), loot('bone', 4), loot('coal', 2), loot('flint', 2)]}]})
+js(D / 'dinosaurs/loot_table/chests/research_camp.json', {'type': 'minecraft:chest', 'pools': [
+   {'rolls': rolls(1, 2), 'entries': [loot('brush', 6), loot('spyglass', 4), loot('lead', 4, 1, 2), loot('shears', 3), loot('compass', 2), loot('name_tag', 3), loot('saddle', 1), loot('clock', 1)]},
+   {'rolls': rolls(2, 4), 'entries': [loot('dinosaurs:dinosaur_hide', 5, 2, 5), loot('iron_ingot', 5, 1, 4), loot('string', 4, 2, 5), loot('lantern', 2), loot('campfire', 2), loot('orange_wool', 2, 1, 3), loot('paper', 3, 1, 4), loot('bone', 3, 2, 4)]},
+   {'rolls': rolls(1, 3), 'entries': [loot('bread', 5, 1, 4), loot('dinosaurs:cooked_dinosaur_meat', 4, 1, 3), loot('apple', 4, 1, 4), loot('cooked_cod', 3, 1, 3), loot('glow_berries', 2, 2, 5)]}]})
 FULL = ('delta_limestone', 'banded_limestone', 'mossy_limestone', 'forest_floor', 'wet_limestone', 'redwood_leaves', 'araucaria_leaves')
 for n in FULL: js(A / f'blockstates/{n}.json', {'variants': {'': {'model': B + n}}})
 WOODS = ('redwood_log', 'redwood_wood', 'araucaria_log', 'araucaria_wood')
@@ -286,7 +379,7 @@ def drop(name, cond='minecraft:survives_explosion'):
     entry = {'type': 'minecraft:item', 'name': f'dinosaurs:{name}'}
     js(D / f'dinosaurs/loot_table/blocks/{name}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [entry],
         **({'condition': {'type': cond}} if cond == 'minecraft:survives_explosion' else {'condition': cond})}], 'random_sequence': f'dinosaurs:blocks/{name}'})
-for n in ('volcanic_ash', 'cycad', 'horsetail', 'giant_fern', 'giant_leaf', *FULL[:5], *WOODS): drop(n)
+for n in ('volcanic_ash', 'cycad', 'horsetail', 'giant_fern', 'giant_leaf', *FULL[:5], *WOODS, 'tar', 'ancient_bone', 'loose_page', 'trough'): drop(n)
 for n in ('magnolia_leaves', 'redwood_leaves', 'araucaria_leaves'): drop(n, 'minecraft:tool/can_silk_touch')
 for n, planks in (('redwood', 'mangrove_planks'), ('araucaria', 'spruce_planks')):      # until the mod has its own planks
     js(D / f'dinosaurs/recipe/{n}_to_planks.json', {'type': 'minecraft:crafting_shapeless', 'category': 'building', 'group': 'planks',
@@ -295,5 +388,5 @@ for n, planks in (('redwood', 'mangrove_planks'), ('araucaria', 'spruce_planks')
 for kind in ('item', 'block'): js(D / f'minecraft/tags/{kind}/logs_that_burn.json', {'values': [f'#dinosaurs:{n}_logs' for n in ('redwood', 'araucaria')]})
 def tag(path, *v): js(D / f'minecraft/tags/block/{path}.json', {'values': [f'dinosaurs:{x}' for x in v]})
 LEAVES = ('magnolia_leaves', 'redwood_leaves', 'araucaria_leaves')
-tag('leaves', *LEAVES); tag('mineable/hoe', *LEAVES); tag('mineable/shovel', 'volcanic_ash', 'forest_floor', *(k + '_nest' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'velociraptor'))); tag('supports_vegetation', 'volcanic_ash', 'forest_floor', 'mossy_limestone')
-tag('mineable/axe', *WOODS); tag('mineable/pickaxe', *FULL[:3], 'wet_limestone'); tag('dirt', 'forest_floor')
+tag('leaves', *LEAVES); tag('mineable/hoe', *LEAVES, 'nest_bed'); tag('mineable/shovel', 'tar', 'volcanic_ash', 'forest_floor', *(k + '_nest' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'brachiosaurus', 'pteranodon', 'tyrannosaurus'))); tag('supports_vegetation', 'volcanic_ash', 'forest_floor', 'mossy_limestone')
+tag('mineable/axe', *WOODS, 'trough'); tag('mineable/pickaxe', *FULL[:3], 'wet_limestone', 'ancient_bone'); tag('dirt', 'forest_floor')

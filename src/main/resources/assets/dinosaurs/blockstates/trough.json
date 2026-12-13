@@ -1,0 +1,185 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "before": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_before"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "after": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_after"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "meat": "false",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_greens_1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "meat": "false",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_greens_2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "meat": "false",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_greens_3"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "meat": "true",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_meat_1"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "meat": "true",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_meat_2"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "meat": "true",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_meat_3"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "before": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_before",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "after": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_after",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "meat": "false",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_greens_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "meat": "false",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_greens_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "meat": "false",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_greens_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "meat": "true",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_meat_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "meat": "true",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_meat_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "meat": "true",
+        "fill": "3"
+      },
+      "apply": {
+        "model": "dinosaurs:block/trough_meat_3",
+        "y": 90
+      }
+    }
+  ]
+}

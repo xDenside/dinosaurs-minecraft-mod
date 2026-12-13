@@ -1,0 +1,40 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject pteranodon
+wait 60
+cmd kill @e[type=!player]
+cmd difficulty peaceful
+cmd tp @a 0 156 0
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 30
+cmd tp @a 0 151 -20
+hatch 1 4:0
+wait 20
+cmd gamemode survival @a
+cmd tp @a 55 151 20
+camera FIRST_PERSON
+face on
+wait 20
+states
+burst return 9 12
+states
+wait 60
+states
+cmd kill @e[type=!player]
+cmd tp @a 0 151 -12
+cmd summon dinosaurs:pteranodon 20 185 20
+wait 60
+cmd summon villager 0 151 0 {NoAI:1b}
+wait 5
+hunt minecraft:villager
+cmd execute as @e[type=villager] run data get entity @s Health
+burst swoop 22 7
+states
+wait 40
+cmd execute as @e[type=villager] run data get entity @s Health
+wait 250
+cmd execute as @e[type=villager] run data get entity @s Health
+states

@@ -6,6 +6,7 @@ import com.xdenside.dinosaurs.entity.dinosaur.CompanionEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
 import com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass;
+import com.xdenside.dinosaurs.entity.dinosaur.FlyerEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.HerdGrazerEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.HerdStyle;
 import com.xdenside.dinosaurs.entity.dinosaur.PackHunterEntity;
@@ -28,7 +29,12 @@ public final class BehaviorGoals {
     private BehaviorGoals() {}
 
     public static void addGoals(DinosaurEntity dino, DinosaurSpecies species) {
-        dino.goalSelector.addGoal(0, new FloatGoal(dino));
+        dino.goalSelector.addGoal(0, new FloatGoal(dino) {
+            @Override
+            public boolean canUse() {
+                return (!(dino instanceof CompanionEntity companion) || companion.grounded()) && super.canUse();
+            }
+        });
 
         switch (species.behaviorClass()) {
             case HERD_GRAZER, ARMORED_TANK, GIANT -> {
@@ -44,8 +50,12 @@ public final class BehaviorGoals {
                 addApexGoals((ApexPredatorEntity) dino);
                 return;
             }
+            case FLYER -> {
+                addFlyerGoals((FlyerEntity) dino);
+                return;
+            }
             default -> {
-                // Flyers steer themselves; swimmers come with their first species.
+                // Swimmers come with their first species.
             }
         }
 
@@ -55,21 +65,45 @@ public final class BehaviorGoals {
     }
 
     private static void addApexGoals(ApexPredatorEntity dino) {
-        dino.goalSelector.addGoal(1, new ApexHuntGoal(dino));
-        dino.goalSelector.addGoal(2, new RetreatGoal(dino));
-        dino.goalSelector.addGoal(4, new PatrolGoal(dino));
+        dino.goalSelector.addGoal(1, new MeatGoal(dino));
+        dino.goalSelector.addGoal(2, new ApexHuntGoal(dino));
+        dino.goalSelector.addGoal(3, new RetreatGoal(dino));
+        dino.goalSelector.addGoal(3, new TroughGoal(dino));
+        dino.goalSelector.addGoal(4, new CompanionGoals.Follow(dino));
+        dino.goalSelector.addGoal(4, new CompanionGoals.Stay(dino));
+        dino.goalSelector.addGoal(5, new PatrolGoal(dino));
         dino.goalSelector.addGoal(6, new RandomLookAroundGoal(dino));
 
         dino.targetSelector.addGoal(1, new HurtByTargetGoal(dino));
-        dino.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(dino, Player.class, true));
+        dino.targetSelector.addGoal(2, new CompanionGoals.StandBy(dino));
+        dino.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(dino, Player.class, 10, true, false, (prey, level) -> !dino.isTame() && !dino.full()));
         // Hungry only now and then, so it does not empty the valley.
         dino.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(dino, DinosaurEntity.class, 1200, true, false,
-                (prey, level) -> prey instanceof DinosaurEntity other && !(prey instanceof ApexPredatorEntity) && !raised(prey) && other.getBbHeight() > 1
+                (prey, level) -> !dino.isTame() && !dino.full() && prey instanceof DinosaurEntity other && !(prey instanceof ApexPredatorEntity) && !raised(prey) && other.getBbHeight() > 1
                         && other.species().behaviorClass() != BehaviorClass.GIANT && other.species().behaviorClass() != BehaviorClass.ARMORED_TANK));
     }
 
+    /** In the air they steer themselves; this is for tame ones on the ground. */
+    private static void addFlyerGoals(FlyerEntity dino) {
+        dino.goalSelector.addGoal(3, new TroughGoal(dino));
+        dino.goalSelector.addGoal(3, new CompanionGoals.Follow(dino));
+        dino.goalSelector.addGoal(4, new CompanionGoals.Stay(dino));
+        dino.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(dino, 0.8) {
+            @Override
+            public boolean canUse() {
+                return dino.grounded() && dino.order() == Bond.Order.WANDER && super.canUse();
+            }
+        });
+        dino.goalSelector.addGoal(7, new LookAtPlayerGoal(dino, Player.class, 12.0F) {
+            @Override
+            public boolean canUse() {
+                return dino.grounded() && super.canUse();
+            }
+        });
+    }
+
     private static void addPackGoals(PackHunterEntity dino) {
-        dino.goalSelector.addGoal(1, new AvoidEntityGoal<>(dino, ApexPredatorEntity.class, 15, 1.3, 1.6));
+        dino.goalSelector.addGoal(1, new AvoidEntityGoal<>(dino, ApexPredatorEntity.class, 15, 1.3, 1.6, hunter -> !dino.isTame() || !HerdDefendGoal.harmless(hunter)));
         dino.goalSelector.addGoal(2, new PackHuntGoal(dino));
         dino.goalSelector.addGoal(3, new PanicGoal(dino, 1.5) {
             @Override
@@ -78,6 +112,7 @@ public final class BehaviorGoals {
             }
         });
         dino.goalSelector.addGoal(4, new CompanionGoals.Fetch(dino));
+        dino.goalSelector.addGoal(4, new TroughGoal(dino));
         dino.goalSelector.addGoal(5, new CompanionGoals.Follow(dino));
         dino.goalSelector.addGoal(5, new CompanionGoals.Stay(dino));
         dino.goalSelector.addGoal(5, new PackFollowGoal(dino));
@@ -112,6 +147,7 @@ public final class BehaviorGoals {
             case IGNORES -> dino.goalSelector.addGoal(2, new HerdLifeGoals.Stomp(dino));
             default -> dino.goalSelector.addGoal(2, new HerdDefendGoal(dino));
         }
+        dino.goalSelector.addGoal(3, new TroughGoal(dino));
         dino.goalSelector.addGoal(3, new CompanionGoals.Follow(dino));
         dino.goalSelector.addGoal(3, new HerdLifeGoals.Drink(dino));
         dino.goalSelector.addGoal(4, new HerdLifeGoals.Follow(dino));

@@ -1,0 +1,45 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode creative @a
+cmd item replace entity @a hotbar.0 with dinosaurs:triceratops_saddle
+cmd item replace entity @a hotbar.1 with dinosaurs:triceratops_saddle[dyed_color=13061821]
+cmd item replace entity @a hotbar.2 with dinosaurs:ankylosaurus_saddle[dyed_color=16351261]
+cmd item replace entity @a hotbar.3 with dinosaurs:brachiosaurus_saddle[dyed_color=3847130]
+cmd item replace entity @a hotbar.4 with dinosaurs:tyrannosaurus_saddle[dyed_color=8439583]
+cmd item replace entity @a hotbar.5 with dinosaurs:pteranodon_saddle
+cmd item replace entity @a hotbar.6 with dinosaurs:trough
+cmd item replace entity @a hotbar.7 with dinosaurs:nest_bed
+cmd item replace entity @a hotbar.8 with name_tag
+subject triceratops
+cmd summon dinosaurs:triceratops 0 151 0 {NoAI:1b,Rotation:[-50f,0f]}
+cmd summon dinosaurs:parasaurolophus 6 151 -2 {NoAI:1b,Rotation:[-40f,0f]}
+cmd summon dinosaurs:brachiosaurus -9 151 -8 {NoAI:1b,Rotation:[-30f,0f]}
+wait 5
+tame hungry 1
+dye c74ebd
+name Biscuit
+subject parasaurolophus
+tame hungry 1
+dye 3ab3da
+name Mango
+subject brachiosaurus
+tame hungry 1
+dye f9801d
+cmd tp @a 5.5 151 8 facing 0 152.5 0
+wait 20
+shot i_family
+hud on
+wait 170
+shot i_named
+journal 2
+shot i_journal

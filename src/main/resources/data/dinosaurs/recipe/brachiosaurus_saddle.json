@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "H": "dinosaurs:dinosaur_hide",
+    "P": "#minecraft:planks",
+    "B": "minecraft:bone",
+    "W": "#minecraft:wool",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "BWB",
+    "PCP",
+    "HHH"
+  ],
+  "result": {
+    "id": "dinosaurs:brachiosaurus_saddle"
+  }
+}

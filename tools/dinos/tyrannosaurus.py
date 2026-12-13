@@ -4,6 +4,7 @@ import math, sys
 import numpy as np
 from PIL import Image
 from dinokit import Model, noise, hash2, ramp
+import saddlery
 
 M = Model(512)
 HIP, THIGH, SHIN, META, FOOT = 63.0, 25.0, 24.0, 18.0, 5.0     # leg lengths; TyrannosaurusModel.java uses the same numbers
@@ -56,6 +57,14 @@ spikes(neck2, 13, (-9, -4)); spikes(neck, 14, (-11, -6, -1), True); spikes(chest
 for k, name in enumerate(('tail1', 'tail2', 'tail3', 'tail4')):
     t = next(b for b in M.bones if b.name == name); spikes(t, (12, 10, 8, 6)[k], (2, 8, 14))
 
+# ---- saddle: hidden until someone puts it on -------------------------------------------------------------------
+saddle = M.bone('saddle', torso, (0, 0, 0), (0, 0, 0), (0, 1), 0)
+saddle.box(-10, 11, -24, 20, 3, 25, 'blanket').box(-14, 7, -23, 28, 3, 24, 'blanket').pair(14, -7, -22, 2, 15, 22, 'blanket')
+saddle.box(-4, 14, -25, 8, 6, 4, 'wood').box(-6, 14, -21, 12, 4, 9, 'leather').box(-6, 14, -12, 12, 7, 3, 'wood')
+saddle.box(-6, 14, -9, 12, 4, 9, 'leather').box(-7, 14, 0, 14, 7, 2, 'wood')
+saddle.pair(2, 19, -26, 2, 5, 2, 'bone').pair(4, 20, -12, 2, 3, 2, 'bone').pair(5, 20, 0, 2, 5, 2, 'bone')
+saddle.pair(15, -21, -15, 2, 24, 4, 'strap').box(-17, -23, -15, 34, 2, 4, 'strap').pair(16, -9, -16, 2, 4, 6, 'bone')
+
 # ---- arms ------------------------------------------------------------------------------------------------------
 arm = M.bone('left_arm', chest, (11, -13, -8), (38, 0, -8), (-9, 3), 0); arm.box(-2, -9, -3, 5, 11, 6)
 fore = M.bone('left_forearm', arm, (0.5, -8, 0), (-78, 0, 0), (-8, 1), 0); fore.box(-1.5, -7, -1.5, 3, 8, 3).box(-2, -9, -2, 4, 3, 4)
@@ -93,12 +102,21 @@ CLAW = [(24, 21, 23), (38, 33, 33), (58, 50, 47), (84, 73, 64)]
 FLESH = [(72, 24, 30), (104, 36, 42), (138, 54, 58), (170, 80, 80)]
 LIMB = ('thigh', 'shin', 'meta', 'foot', 'arm')
 
+def teeth(run, across):
+    row = across % 12; jaw = np.abs(run % 8 - 4) >= row
+    return np.where((row < 5) & jaw, 1, np.where((row == 6) | (row == 8), 2, 0))
+GROUND = [(34, 30, 34), (44, 39, 42), (56, 50, 51)]
+SADDLE = saddlery.mats(GROUND, [(206, 188, 150), (230, 214, 178)], [(126, 36, 30), (158, 50, 38)], teeth)
+
 def painter(bone, box, face, local, world, i, j, cu, cv):
     x, y, z = local[..., 0], local[..., 1], local[..., 2]
     # two surface coordinates for this face, so noise sits flat on it
     a, b = (z, y) if face in ('west', 'east') else (x, z) if face in ('top', 'bottom') else (x, y)
     salt = sum(map(ord, bone.name))
     fine = hash2(np.floor(a * 1.0 + 500), np.floor(b * 1.0 + 500), salt)
+    if box.mat in SADDLE:
+        up = np.clip((y - box.y) / max(box.h, 1), 0, 1); n1 = noise(a / 7 + 40, b / 7 + 40, 3 + salt); n2 = noise(a / 3 + 90, b / 3 + 90, 5 + salt); mat = SADDLE[box.mat]
+        return mat(bone, box, face, x, y, z, fine, n1, n2, up) if callable(mat) else ramp(mat, 0.6 + (len(mat) - 2) * up + (fine - 0.5) * 1.1)
     if box.mat == 'eye':
         c = ramp([(20, 14, 12), (196, 120, 24), (246, 190, 58)], np.where(b > box.y + 1.0, 2, 1))
         if face in ('west', 'east'): c[np.abs(a - (box.z + 1.5)) < 0.6] = (14, 10, 10)
@@ -150,7 +168,7 @@ def painter(bone, box, face, local, world, i, j, cu, cv):
         v = v + 0.45 * (j == 0) - 0.5 * (j == cv - 1)
     return ramp(HIDE, v)
 
-M.pack(); M.paint(painter); M.save_texture('tyrannosaurus'); M.save_java('TyrannosaurusGeometry', 'tools/dinos/tyrannosaurus.py')
+M.pack(); M.paint(painter); M.save_texture('tyrannosaurus'); M.save_cloth('tyrannosaurus', GROUND); M.save_java('TyrannosaurusGeometry', 'tools/dinos/tyrannosaurus.py')
 if len(sys.argv) > 1:
     out = Image.new('RGB', (1500, 1240))
     out.paste(M.render(90, 0, 6.2, (1500, 620), (0, 50, 12)), (0, 0))

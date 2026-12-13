@@ -1,6 +1,6 @@
 package com.xdenside.dinosaurs.client;
 
-import com.xdenside.dinosaurs.entity.dinosaur.MountEntity;
+import com.xdenside.dinosaurs.entity.dinosaur.CompanionEntity;
 import com.xdenside.dinosaurs.network.RideAttack;
 import net.minecraft.client.Minecraft;
 import net.neoforged.neoforge.client.event.InputEvent;
@@ -14,7 +14,7 @@ public final class RideControls {
     public static void register() {
         NeoForge.EVENT_BUS.addListener(InputEvent.InteractionKeyMappingTriggered.class, event -> {
             var player = Minecraft.getInstance().player;
-            if (event.isAttack() && player != null && player.getControlledVehicle() instanceof MountEntity
+            if (event.isAttack() && player != null && player.getControlledVehicle() instanceof CompanionEntity
                     && !player.getMainHandItem().has(net.minecraft.core.component.DataComponents.TOOL)
                     && !player.getMainHandItem().has(net.minecraft.core.component.DataComponents.WEAPON)) {
                 ClientPacketDistributor.sendToServer(RideAttack.INSTANCE);

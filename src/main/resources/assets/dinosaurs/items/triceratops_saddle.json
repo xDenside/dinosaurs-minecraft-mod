@@ -1,6 +1,16 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "dinosaurs:item/triceratops_saddle"
+    "model": "dinosaurs:item/triceratops_saddle",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1
+      },
+      {
+        "type": "minecraft:dye",
+        "default": -14596008
+      }
+    ]
   }
 }

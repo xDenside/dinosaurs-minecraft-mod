@@ -157,6 +157,18 @@ class Model:
     def save_texture(s, name):
         f = ROOT / f'src/main/resources/assets/dinosaurs/textures/entity/{name}.png'; Image.fromarray(s.tex).save(f, optimize=True)
 
+    def save_cloth(s, name, ground):
+        """The part of the saddle blanket that takes a dye, in greys; the pattern woven into it keeps its colours."""
+        out = np.zeros_like(s.tex)
+        for bone in s.bones:
+            for b in bone.boxes:
+                if b.mat != 'blanket' or hasattr(b, 'twin'): continue
+                for _, _, _, _, u0, v0, cu, cv in s.faces(b):
+                    part = s.tex[v0:v0 + cv, u0:u0 + cu, :3].astype(int)
+                    for tone, grey in zip(ground, (176, 212, 244)): out[v0:v0 + cv, u0:u0 + cu][(part == np.array(tone)).all(-1)] = (grey, grey, grey, 255)
+        assert out[..., 3].any(), 'no blanket found'
+        Image.fromarray(out).save(ROOT / f'src/main/resources/assets/dinosaurs/textures/entity/{name}_cloth.png', optimize=True)
+
     def save_java(s, cls, source):
         n = lambda v: f'{v:.4g}F' if abs(v) > 1e-6 else '0.0F'
         n = lambda v: f'{round(float(v), 4)}F'
@@ -178,9 +190,9 @@ class Model:
         out += [f'        return LayerDefinition.create(mesh, {s.size}, {s.size});', '    }', '}']
         (ROOT / f'src/main/java/com/xdenside/dinosaurs/client/model/{cls}.java').write_text('\n'.join(out) + '\n')
 
-    def render(s, yaw, pitch, scale, size, centre):
+    def render(s, yaw, pitch, scale, size, centre, buffers=False):
         """Plain orthographic picture with Minecraft-like face shading. centre = world point (y up) in the middle."""
-        W, H = size; img = np.zeros((H, W, 3)); img[:] = (146, 176, 196); zb = np.full((H, W), 1e9)
+        W, H = size; img = np.zeros((H, W, 3)); img[:] = (146, 176, 196); zb = np.full((H, W), 1e9); faces = np.zeros((H, W, 3))
         view = rot(pitch, 0, 0) @ rot(0, yaw, 0); cen = np.array([centre[0], 24 - centre[1], centre[2]])
         light = np.array([0.35, -0.85, -0.45]); light /= np.linalg.norm(light)
         for bone in s.bones:
@@ -204,7 +216,8 @@ class Model:
                     ok = (i >= 0) & (i < cu) & (j >= 0) & (j < cv) & (depth < zb[y0:y1, x0:x1])
                     if not ok.any(): continue
                     col = s.tex[v0 + j[ok].astype(int), u0 + i[ok].astype(int), :3] * shade
-                    img[y0:y1, x0:x1][ok] = np.minimum(col, 255); zb[y0:y1, x0:x1][ok] = depth[ok]
+                    img[y0:y1, x0:x1][ok] = np.minimum(col, 255); zb[y0:y1, x0:x1][ok] = depth[ok]; faces[y0:y1, x0:x1][ok] = view @ wn
+        if buffers: return img, zb, faces                  # for drawings: colour, distance, which way each face looks
         return Image.fromarray(img.astype(np.uint8))
 
 # ---- painting helpers ------------------------------------------------------------------------------------------

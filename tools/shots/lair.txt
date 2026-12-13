@@ -1,0 +1,20 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 4000
+hud off
+cmd gamemode spectator @a
+site 60 40 0 LAIR
+wait 260
+site 30 24 12 LAIR
+wait 60
+states
+shot lair_air
+site 13 5 3 LAIR
+wait 20
+shot lair_ground
+site 4 4 4 LAIR
+wait 20
+shot lair_nest
+site 9 4 -9 LAIR
+wait 20
+shot lair_bones

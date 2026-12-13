@@ -1,0 +1,92 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject pteranodon
+wait 60
+cmd kill @e[type=!player]
+cmd difficulty peaceful
+cmd tp @a 0 156 0
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 30
+cmd tp @a 0 151 -20
+hatch 0 0:0
+wait 40
+orbit 60 3 0
+wait 10
+shot chick_ptera
+orbit off
+cmd kill @e[type=!player]
+hatch 1 4:0
+wait 40
+orbit 60 6 0
+wait 10
+shot ptera_stand
+orbit 100 6 0
+wait 10
+shot ptera_stand2
+orbit off
+cmd tp @a 8 151 -14
+wait 30
+shot ptera_walk
+states
+ride
+wait 5
+cmd summon villager 0 155 -10 {NoAI:1b,Tags:["mate"]}
+wait 3
+cmd execute as @e[tag=mate] run ride @s mount @e[type=dinosaurs:pteranodon,limit=1]
+camera THIRD_PERSON_BACK
+wait 20
+shot ptera_seat
+camera FIRST_PERSON
+wait 5
+shot ptera_seat_first
+camera THIRD_PERSON_BACK
+keys forward
+wait 30
+where
+keys jump forward
+burst ptera_launch 4 5
+wait 60
+where
+keys forward sprint
+turn 0 -5
+wait 80
+where
+shot ptera_cruise
+turn 70 5
+wait 12
+shot ptera_bank
+turn 50 -15
+wait 50
+camera FIRST_PERSON
+wait 4
+shot ptera_first
+camera THIRD_PERSON_FRONT
+wait 4
+shot ptera_front
+camera THIRD_PERSON_BACK
+keys none
+turn 0 40
+wait 14
+where
+shot ptera_dive
+turn 0 -20
+wait 30
+where
+cmd execute as @a at @s run ride @s dismount
+wait 30
+where
+states
+cmd kill @e[type=villager]
+cmd tp @a 0 151 -20
+wait 60
+states
+wait 100
+states
+wait 120
+states
+face on
+wait 5
+shot ptera_returned

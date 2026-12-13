@@ -4,6 +4,7 @@ import com.xdenside.dinosaurs.DinosaursMod;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
 import com.xdenside.dinosaurs.entity.dinosaur.MountStyle;
 import com.xdenside.dinosaurs.entity.dinosaur.Species;
+import com.xdenside.dinosaurs.journal.JournalItem;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -33,7 +34,8 @@ public final class ModItems {
 
     static {
         ModBlocks.BLOCKS.getEntries().forEach(block ->
-                ITEMS.registerSimpleBlockItem(block.getId().getPath(), block, props -> ModBlocks.EGGS.containsValue(block) ? hint(props, "egg", 2) : props));
+                ITEMS.registerSimpleBlockItem(block.getId().getPath(), block, props -> ModBlocks.EGGS.containsValue(block) ? hint(props, "egg", 2)
+                        : block == ModBlocks.TROUGH || block == ModBlocks.NEST_BED ? hint(props, block.getId().getPath(), 2) : props));
     }
 
     public static final DeferredItem<Item> DINOSAUR_HIDE = ITEMS.registerSimpleItem("dinosaur_hide");
@@ -42,11 +44,18 @@ public final class ModItems {
     public static final DeferredItem<Item> COOKED_DINOSAUR_MEAT = ITEMS.registerSimpleItem("cooked_dinosaur_meat",
             props -> props.food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.8F).build()));
 
+    // Brushed out of the mud beside a tar pit.
+    public static final DeferredItem<Item> AMMONITE_FOSSIL = ITEMS.registerSimpleItem("ammonite_fossil");
+    public static final DeferredItem<Item> FOSSIL_TOOTH = ITEMS.registerSimpleItem("fossil_tooth");
+    public static final DeferredItem<Item> INSECT_AMBER = ITEMS.registerSimpleItem("insect_amber");
+
+    public static final DeferredItem<JournalItem> FIELD_JOURNAL = ITEMS.registerItem("field_journal", props -> new JournalItem(hint(props, "field_journal", 2).stacksTo(1)));
+
     private static final Map<DinosaurSpecies, DeferredItem<Item>> ALL_SADDLES = new LinkedHashMap<>();
     public static final Map<DinosaurSpecies, DeferredItem<Item>> SADDLES = Collections.unmodifiableMap(ALL_SADDLES);
 
     static {
-        ModEntities.DINOSAURS.keySet().stream().filter(MountStyle::carries).forEach(species -> {
+        ModEntities.DINOSAURS.keySet().stream().filter(species -> MountStyle.carries(species) || species == Species.PTERANODON || species == Species.TYRANNOSAURUS).forEach(species -> {
             String name = species.id() + "_saddle";
             ALL_SADDLES.put(species, ITEMS.registerItem(name, props -> new Item(hint(props, name, 3).stacksTo(1))));
         });

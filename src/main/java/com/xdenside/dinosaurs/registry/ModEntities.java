@@ -10,6 +10,7 @@ import com.xdenside.dinosaurs.entity.dinosaur.MountEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.MountStyle;
 import com.xdenside.dinosaurs.entity.dinosaur.PackHunterEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.Species;
+import com.xdenside.dinosaurs.entity.dinosaur.TowerEntity;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -65,7 +66,7 @@ public final class ModEntities {
             case APEX_PREDATOR -> new ApexPredatorEntity(type, level);
             case PACK_HUNTER -> new PackHunterEntity(type, level);
             case FLYER -> new FlyerEntity(type, level);
-            case HERD_GRAZER, ARMORED_TANK, GIANT -> MountStyle.carries(speciesOf(type)) ? new MountEntity(type, level) : new HerdGrazerEntity(type, level);
+            case HERD_GRAZER, ARMORED_TANK, GIANT -> speciesOf(type) == Species.BRACHIOSAURUS ? new TowerEntity(type, level) : MountStyle.carries(speciesOf(type)) ? new MountEntity(type, level) : new HerdGrazerEntity(type, level);
             default -> new DinosaurEntity(type, level);
         };
     }

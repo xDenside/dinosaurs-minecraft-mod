@@ -2,6 +2,8 @@ package com.xdenside.dinosaurs.nest;
 
 import com.xdenside.dinosaurs.entity.dinosaur.CompanionEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
+import com.xdenside.dinosaurs.journal.FieldJournal;
+import com.xdenside.dinosaurs.journal.Note;
 import com.xdenside.dinosaurs.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -37,6 +39,10 @@ public class NestBlock extends Block {
         registerDefaultState(stateDefinition.any().setValue(EGGS, 0));
     }
 
+    public DinosaurSpecies species() {
+        return species;
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(EGGS);
@@ -65,6 +71,7 @@ public class NestBlock extends Block {
                 popResource(level, player.blockPosition(), egg);
             }
             level.playSound(null, pos, SoundEvents.SNIFFER_EGG_PLOP, SoundSource.BLOCKS, 0.7F, 0.8F);
+            FieldJournal.note(player, species, Note.NEST);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, pos);
             alarm(level, pos, player);
         }
@@ -99,7 +106,8 @@ public class NestBlock extends Block {
             return 0;
         }
         int angry = 0;
-        for (CompanionEntity parent : level.getEntitiesOfClass(CompanionEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(SEEN, 10, SEEN),
+        boolean aloft = species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.FLYER;
+        for (CompanionEntity parent : level.getEntitiesOfClass(CompanionEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(SEEN + (aloft ? 30 : 0), aloft ? 70 : 10, SEEN + (aloft ? 30 : 0)),
                 dino -> dino.species() == species && dino.isAlive() && !dino.isTame() && !dino.young())) {
             if (parent.distanceTo(thief) < SMELLED || parent.hasLineOfSight(thief)) {
                 parent.betrayedBy(thief);

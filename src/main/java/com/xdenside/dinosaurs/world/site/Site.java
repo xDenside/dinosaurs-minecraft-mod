@@ -1,0 +1,44 @@
+package com.xdenside.dinosaurs.world.site;
+
+import com.xdenside.dinosaurs.world.delta.DeltaTerrain.Zone;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * The places worth finding. All but the valley are built onto land that suits them, at most one in every big square;
+ * the valley is part of the land itself, and its site is the shelter beside the lake.
+ */
+public enum Site {
+    LAIR(640, 330, Set.of(Zone.JUNGLE), 16, 19, 55, 1),
+    CAMP(620, 190, Set.of(Zone.FLATS, Zone.GROVE), 14, 17, 34, 1),
+    TAR_PIT(720, 280, Set.of(Zone.FLATS, Zone.GROVE), 15, 18, 34, 1),
+    TITAN(1050, 360, Set.of(Zone.FLATS, Zone.GROVE, Zone.HIGHLANDS), 42, 40, 52, 3),
+    VALLEY(0, 0, Set.of(Zone.VALLEY), 0, 14, 0, 1);
+
+    final int square;
+    /** Never this close to the start. */
+    final double calm;
+    final Set<Zone> zones;
+    /** How far from the middle the ground has to be level. */
+    final int level;
+    /** Nothing tall grows this close. */
+    final int clearing;
+    /** No herd settles this close. */
+    public final int keepOff;
+    /** How many chunks around the middle must be there before it is built. */
+    final int chunks;
+
+    Site(int square, double calm, Set<Zone> zones, int level, int clearing, int keepOff, int chunks) {
+        this.square = square;
+        this.calm = calm;
+        this.zones = zones;
+        this.level = level;
+        this.clearing = clearing;
+        this.keepOff = keepOff;
+        this.chunks = chunks;
+    }
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+}

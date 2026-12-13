@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "dinosaurs:block/loose_page"
+      },
+      {
+        "model": "dinosaurs:block/loose_page",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/loose_page",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/loose_page",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "head"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "head",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "head",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "head"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "head",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "head",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "head"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "head",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "head",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "head"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "head",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "head",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_head_right",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "foot"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "foot",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot_left"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "foot",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot_right"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "foot"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "foot",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot_left",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "foot",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot_right",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "foot"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "foot",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot_left",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "foot",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot_right",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "foot"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "foot",
+        "left": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot_left",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "foot",
+        "right": "false"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nest_bed_foot_right",
+        "y": 270
+      }
+    }
+  ]
+}

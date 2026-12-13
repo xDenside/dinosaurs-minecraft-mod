@@ -1,0 +1,86 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject tyrannosaurus
+wait 60
+cmd kill @e[type=!player]
+cmd difficulty peaceful
+cmd tp @a 0 156 0
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 30
+cmd tp @a 0 151 -20
+hatch 0 0:0
+wait 40
+orbit 55 3.2 0
+wait 10
+shot king_chick
+orbit off
+cmd kill @e[type=!player]
+hatch 1 4:0
+wait 40
+ride
+wait 5
+cmd summon villager 0 155 -10 {NoAI:1b,Tags:["mate"]}
+wait 3
+cmd execute as @e[tag=mate] run ride @s mount @e[type=dinosaurs:tyrannosaurus,limit=1]
+camera THIRD_PERSON_BACK
+wait 20
+shot king_seat
+camera THIRD_PERSON_FRONT
+wait 4
+shot king_front
+camera FIRST_PERSON
+wait 4
+shot king_first
+camera THIRD_PERSON_BACK
+turn 60 12
+wait 40
+shot king_side
+keys forward
+wait 40
+where
+keys forward sprint
+wait 60
+where
+shot king_run
+keys none
+wait 30
+cmd execute as @a at @s rotated ~ 0 run summon pig ^ ^ ^5
+cmd execute as @a at @s rotated ~ 0 run summon zombie ^2 ^ ^12
+cmd execute as @a at @s rotated ~ 0 run summon sheep ^-4 ^ ^10
+wait 5
+gore
+burst king_bite 4 5
+wait 20
+count
+camera THIRD_PERSON_FRONT
+keys jump
+wait 8
+keys none
+burst king_roar 4 12
+wait 60
+shot king_scared
+camera FIRST_PERSON
+cmd execute as @a at @s run ride @s dismount
+cmd kill @e[type=!player]
+cmd tp @a 0 151 -25
+cmd difficulty easy
+cmd summon dinosaurs:tyrannosaurus 0 151 0
+cmd gamemode survival @a
+cmd effect give @a resistance 999 4
+cmd effect give @a regeneration 999 4
+face on
+wait 60
+states
+cmd summon item 4 152 -6 {Item:{id:"dinosaurs:dinosaur_meat",count:1}}
+wait 30
+items
+burst meat 8 18
+states
+items
+wait 60
+states
+wait 200
+states

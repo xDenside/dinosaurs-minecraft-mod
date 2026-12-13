@@ -22,8 +22,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 /** What a tame animal does besides its ordinary day. */
-final class CompanionGoals {
+public final class CompanionGoals {
     private CompanionGoals() {}
+
+    /** Puts it on the ground close to its friend, if there is room. */
+    public static boolean join(CompanionEntity dino, Player friend) {
+        return Follow.join(dino, friend);
+    }
 
     /** Walks after its friend; one that is left far behind catches up out of sight. */
     static final class Follow extends Goal {
@@ -43,7 +48,7 @@ final class CompanionGoals {
         }
 
         private Player candidate() {
-            if (!dino.isTame() || dino.order() != Bond.Order.FOLLOW || dino.isVehicle()) {
+            if (!dino.isTame() || dino.order() != Bond.Order.FOLLOW || dino.isVehicle() || !dino.grounded()) {
                 return null;
             }
             Player player = dino.bond().friend();
@@ -76,13 +81,14 @@ final class CompanionGoals {
             repath = adjustedTickDelay(8);
             double distance = dino.distanceTo(friend);
             if (distance > LOST && friend.getRootVehicle().onGround()) {
-                catchUp();
+                join(dino, friend);
                 return;
             }
             dino.getNavigation().moveTo(friend, distance > 14 ? 1.75 : distance > 8 ? 1.45 : 1.15);
         }
 
-        private void catchUp() {
+        /** Puts it on the ground close to its friend. */
+        private static boolean join(CompanionEntity dino, Player friend) {
             for (int i = 0; i < 14; i++) {
                 double angle = dino.getRandom().nextDouble() * Math.PI * 2;
                 double far = 5 + dino.getBbWidth() + dino.getRandom().nextDouble() * 4;
@@ -94,10 +100,11 @@ final class CompanionGoals {
                             && dino.level().noCollision(dino, dino.getBoundingBox().move(x + 0.5 - dino.getX(), y - dino.getY(), z + 0.5 - dino.getZ()))) {
                         dino.snapTo(x + 0.5, y, z + 0.5, dino.getYRot(), dino.getXRot());
                         dino.getNavigation().stop();
-                        return;
+                        return true;
                     }
                 }
             }
+            return false;
         }
 
         @Override
@@ -117,7 +124,7 @@ final class CompanionGoals {
 
         @Override
         public boolean canUse() {
-            return dino.isTame() && dino.order() == Bond.Order.STAY && !dino.isVehicle() && !dino.isInWater();
+            return dino.isTame() && dino.order() == Bond.Order.STAY && dino.grounded() && !dino.isVehicle() && !dino.isInWater();
         }
 
         @Override

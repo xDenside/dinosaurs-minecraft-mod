@@ -1,0 +1,90 @@
+package com.xdenside.dinosaurs.journal;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
+import com.xdenside.dinosaurs.entity.dinosaur.Species;
+import com.xdenside.dinosaurs.world.site.Site;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+
+/**
+ * Everything in the journal, the same for everyone in the world.
+ *
+ * @param entries who wrote a note first, and on which day, by {@link Note#key}
+ * @param leads where somebody wrote that a place is, or where it was found, by {@link #key(Site)}
+ * @param lair    the T. rex nest closest to the start; only known once all the others have been seen
+ */
+public record JournalNotes(Map<String, Entry> entries, Optional<BlockPos> lair, Map<String, BlockPos> leads) {
+    /** The sites that have a page of their own, in the order of the book. */
+    public static final List<Site> PLACES = List.of(Site.CAMP, Site.TAR_PIT, Site.TITAN, Site.VALLEY);
+    /** How many loose pages there are to find. */
+    public static final int PAGES = 8;
+
+    public record Entry(String who, int day) {
+        public static final Codec<Entry> CODEC = RecordCodecBuilder.create(i -> i.group(
+                Codec.STRING.fieldOf("who").forGetter(Entry::who), Codec.INT.fieldOf("day").forGetter(Entry::day)).apply(i, Entry::new));
+    }
+
+    public static final JournalNotes EMPTY = new JournalNotes(Map.of(), Optional.empty(), Map.of());
+    public static final Codec<JournalNotes> CODEC = RecordCodecBuilder.create(i -> i.group(
+            Codec.unboundedMap(Codec.STRING, Entry.CODEC).fieldOf("entries").forGetter(JournalNotes::entries),
+            BlockPos.CODEC.optionalFieldOf("lair").forGetter(JournalNotes::lair),
+            Codec.unboundedMap(Codec.STRING, BlockPos.CODEC).optionalFieldOf("leads", Map.of()).forGetter(JournalNotes::leads)).apply(i, JournalNotes::new));
+
+    public static String key(Site place) {
+        return "place/" + place.id();
+    }
+
+    public static String pageKey(int number) {
+        return "page/" + number;
+    }
+
+    public boolean has(Site place) {
+        return entries.containsKey(key(place));
+    }
+
+    public int places() {
+        return (int) PLACES.stream().filter(this::has).count();
+    }
+
+    /** The pages are always found in order, wherever they lay. */
+    public int pages() {
+        int found = 0;
+        while (found < PAGES && entries.containsKey(pageKey(found + 1))) {
+            found++;
+        }
+        return found;
+    }
+
+    public boolean has(DinosaurSpecies species, Note note) {
+        return entries.containsKey(note.key(species));
+    }
+
+    public int count(DinosaurSpecies species) {
+        int found = 0;
+        for (Note note : Note.values()) {
+            found += has(species, note) ? 1 : 0;
+        }
+        return found;
+    }
+
+    public static int most(DinosaurSpecies species) {
+        int most = 0;
+        for (Note note : Note.values()) {
+            most += note.fits(species) ? 1 : 0;
+        }
+        return most;
+    }
+
+    /** How many of the species other than the T. rex have been seen. */
+    public int othersSeen() {
+        return (int) Species.ALL.stream().filter(species -> species != Species.TYRANNOSAURUS && has(species, Note.SEEN)).count();
+    }
+
+    public boolean any(Note note) {
+        return Species.ALL.stream().anyMatch(species -> has(species, note));
+    }
+}

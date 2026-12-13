@@ -1,0 +1,45 @@
+{
+  "type": "minecraft:archaeology",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dinosaurs:ammonite_fossil",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinosaurs:fossil_tooth",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinosaurs:insect_amber",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "dinosaurs:ancient_bone",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 4
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:coal",
+          "weight": 2
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:flint",
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

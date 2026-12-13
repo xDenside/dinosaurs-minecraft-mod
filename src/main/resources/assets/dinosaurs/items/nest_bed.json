@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dinosaurs:block/nest_bed_item"
+  }
+}

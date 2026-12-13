@@ -1,0 +1,47 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+wait 60
+journal 10
+shot n_places_start
+page
+page
+page
+wait 10
+journal 11
+shot n_places_lead
+journal 12
+shot n_pages
+cmd gamemode creative @a
+site 9 4 12 CAMP
+wait 300
+site 9 4 12 CAMP
+wait 60
+shot n_toast
+journal 0
+shot n_contents
+journal off
+page
+page
+page
+page
+page
+site 30 60 20 TAR_PIT
+wait 300
+site 9 3 2 TAR_PIT
+wait 40
+site 20 60 20 TITAN
+wait 350
+site 3 4 3 TITAN
+wait 40
+site 20 60 20 VALLEY
+wait 350
+site 6 4 6 VALLEY
+wait 40
+journal 10
+shot n_places_a
+journal 11
+shot n_places_b
+journal 13
+shot n_pages_b
+journal off

@@ -10,22 +10,29 @@ src/main/java/com/xdenside/dinosaurs/
   registry/                  ModEntities, ModItems, ModBlocks, ModSounds, ModCreativeTabs
   entity/dinosaur/           DinosaurEntity (shared base), DinosaurSpecies (per-species numbers),
                              Species (the species list), BehaviorClass, Era
-                             HeavyDinosaurEntity (shared by all giants: moods, actions, footfalls), ApexPredatorEntity,
+                             HeavyDinosaurEntity (shared by all giants: moods, actions, footfalls), ApexPredatorEntity (a companion too: two seats, bite, roar),
                              HerdGrazerEntity (leader, calves, thirst) with HerdStyle (fights, flees, swings, ignores),
                              PackHunterEntity, FlyerEntity
-                             CompanionEntity with its Bond (trust, growing, orders, saved), MountEntity with MountStyle (seats, speeds, jump and attack keys)
+                             CompanionEntity with its Bond (trust, growing, orders, saved), MountEntity with MountStyle (seats, speeds, jump and attack keys),
+                             TowerEntity (Brachiosaurus: side-by-side seats, cargo, look-out). FlyerEntity is a companion too; its rider's game does the flying
   entity/ai/                 BehaviorGoals: builds a dinosaur's brain from its behavior class
                              ApexHuntGoal (stalk, roar, charge, bite), PatrolGoal, RetreatGoal, ChargeRun (shared charge),
                              HerdDefendGoal (warn, charge, gore), HerdLifeGoals (follow, graze, wander, drink, flee, stomp),
-                             PackHuntGoal, PackFollowGoal, CompanionGoals (follow, stay, defend a friend)
+                             MeatGoal (wild T. rex eats dropped meat), PackHuntGoal, PackFollowGoal, CompanionGoals (follow, stay, defend a friend)
+  journal/                   FieldJournal (shared notes, saved with the world, sent to everyone), JournalNotes, Note, JournalItem
   nest/                      NestBlock (eggs, angry parents), EggBlock and EggBlockEntity (warmth, hatching)
-  network/                   RideAttack: the rider's attack key, sent to the server
+  home/                      TroughBlock and TroughBlockEntity (who eats what: TroughGoal), NestBedBlock (joins sideways, heals in the morning)
+  network/                   RideAttack: the rider's attack key, sent to the server. JournalSync: the journal, sent to the players.
+                             NameDinosaur: a name written in NameScreen
   test/                      CompanionTests, run by ./gradlew runGameTestServer
   world/                     types the JSON world files use, SpawnVista (where players start and the opening herds),
                              Wildlife (animal groups placed in newly generated chunks, by zone)
+  world/site/                places worth finding: Site (the kinds and where they may stand), Sites (where they are, worked out from the land alone),
+                             SiteLog (which are built, saved with the world), one builder each: Lair, Camp, TarPit, Titan, Shelter (the valley hut)
   world/delta/               DeltaTerrain: shape of the Cretaceous Delta, plain Java without Minecraft classes
   world/feature/             PrehistoricTreeFeature: trees built from silhouettes
   client/dev/                ShotRunner: automatic screenshots, development only
+  client/journal/            the open book, its key and the "new note" pop-up
   client/model, renderer     models and renderers (HeavyDinosaurRenderer for the giants)
 
 src/main/resources/
@@ -56,7 +63,11 @@ goal classes in `entity/ai`, switched on per class.
 
 Trust, orders and growing work for every `CompanionEntity`: add an item tag `<species>_food`. Nests and eggs: add the species to the loop
 in `ModBlocks` and to `SHELLS`, `MUDS`, `LITTERS`, `TWIGS` in `tools/gen_nest_art.py`. Riding: a `MountStyle`, a `saddle` bone painted with
-`tools/dinos/saddlery.py`, and a saddle recipe. `PackHunterEntity` is the example of a companion that hunts and cannot be won over in the wild.
+`tools/dinos/saddlery.py`, and a saddle recipe.
+Dyed blankets: `M.save_cloth(name, GROUND)` in the dinosaur's script writes the grey mask that `ClothLayer` colours. `PackHunterEntity` is the example of a companion that hunts and cannot be won over in the wild.
+
+Journal: add the species to `ORDER` in `JournalScreen`, write its `journal.dinosaurs.*` lines, and run `tools/gen_journal_art.py`, which draws the sketches
+from the dinosaur models.
 
 ## Flickering faces
 
@@ -65,17 +76,21 @@ each script prints how many are left, which should be 0.
 
 ## World generation
 
+Places: a site is planned from the terrain alone and built once the chunks around it exist; `SiteLog` remembers it. To add one, add it to `Site`,
+write a `SiteBuilder`, and for a journal page add it to `JournalNotes.PLACES`, its `journal.dinosaurs.place.*` lines and a 768x480 game picture in
+`tools/places`, which `tools/gen_journal_art.py` turns into the drawing. Hidden valleys are part of the land itself (`DeltaTerrain.valleyAt`).
+
 `DeltaTerrain` decides height, zone, lava and shore for every column. `dinosaurs:delta` hands those values to the JSON
 files: noise settings, the seven Delta biomes and the surface rules. Caves and ores come from the normal overworld.
 
 The files in `data/dinosaurs/worldgen` are generated: edit `tools/gen_delta_data.py` and run it. Same for blocks
-(`tools/gen_block_art.py`; nest, egg, hide and saddle in `tools/gen_nest_art.py`). Later regions get their own terrain class plus a region-scale chooser.
+(`tools/gen_block_art.py`; nest, egg, hide and saddle in `tools/gen_nest_art.py`; trough and nest bed in `tools/gen_home_art.py`). Later regions get their own terrain class plus a region-scale chooser.
 
 ## Tools
 
 - `java tools/PreviewTerrain.java` style map: see the comment at the top of the file.
 - `python3 tools/dinos/tyrannosaurus.py preview.png` (or `triceratops.py`): rebuild a dinosaur and draw it.
-- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`): the game builds a world, follows `tools/shots/<name>.txt`,
+- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`): the game builds a world, follows `tools/shots/<name>.txt`,
   saves pictures in `run-shots/screenshots` and quits. Muted, and its window stays in the background.
 
 ## Sounds

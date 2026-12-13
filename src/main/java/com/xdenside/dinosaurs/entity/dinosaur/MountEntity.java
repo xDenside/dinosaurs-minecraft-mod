@@ -1,13 +1,11 @@
 package com.xdenside.dinosaurs.entity.dinosaur;
 
-import com.xdenside.dinosaurs.registry.ModItems;
 import com.xdenside.dinosaurs.registry.ModSounds;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -17,24 +15,18 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PlayerRideableJumping;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /**
  * A herd animal that carries two players once it is grown, tame and saddled. It is steered like the heavy thing it is:
@@ -49,10 +41,10 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
     private static final double HEARS = 40;
     private static final double CALL_REACHES = 64;
 
-    private final MountStyle style = MountStyle.of(species());
+    protected final MountStyle style = MountStyle.of(species());
     private final Set<Entity> struck = new HashSet<>();
     private int chargeLeft;
-    private int chargeRest;
+    protected int chargeRest;
     private float pace;
     private boolean gored;
     private float sink;
@@ -61,76 +53,30 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
 
     public MountEntity(EntityType<? extends DinosaurEntity> type, Level level) {
         super(type, level);
-        if (style.gift() == MountStyle.Gift.VOICE) {
+        if (style.gift() == MountStyle.Gift.VOICE || style.gift() == MountStyle.Gift.TOWER) {
             getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY).setBaseValue(1);      // at home in rivers
         }
     }
 
-    private Item saddle() {
-        return ModItems.SADDLES.get(species()).get();
+    @Override
+    protected int seats() {
+        return style.seats().length;
     }
 
     public boolean bracing() {
         return action() == Action.BRACE;
     }
 
+    /** In the middle of something it has to stand still for. */
+    protected boolean rooted() {
+        return bracing();
+    }
+
     public boolean charging() {
         return chargeLeft > 0;
     }
 
-    @Override
-    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack held = player.getItemInHand(hand);
-        if (!isTame() || hand == InteractionHand.OFF_HAND || bond().likes(held)) {
-            return super.mobInteract(player, hand);
-        }
-        boolean server = !level().isClientSide();
-        if (held.is(saddle()) && !isSaddled()) {
-            if (server) {
-                if (bond().adult()) {
-                    setSaddled(true);
-                    held.consume(1, player);
-                    playSound(SoundEvents.HORSE_SADDLE.value(), 0.8F, 0.7F);
-                } else {
-                    bond().tell(player, "too_young", ChatFormatting.GRAY);
-                }
-            }
-            return InteractionResult.SUCCESS;
-        }
-        if (isSaddled() && held.is(Items.SHEARS) && !isVehicle()) {
-            if (level() instanceof ServerLevel level) {
-                setSaddled(false);
-                spawnAtLocation(level, new ItemStack(saddle()));
-                playSound(SoundEvents.SADDLE_UNEQUIP.value(), 0.8F, 0.7F);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        if (isSaddled() && !player.isSecondaryUseActive() && getPassengers().size() < style.seats().length) {
-            if (server) {
-                startAction(Action.NONE);
-                getNavigation().stop();
-                setTarget(null);
-                if (!isVehicle()) {
-                    player.setYRot(getYRot());
-                }
-                player.startRiding(this);
-            }
-            return InteractionResult.SUCCESS;
-        }
-        return super.mobInteract(player, hand);
-    }
-
     // --- riding -----------------------------------------------------------------------------------------------------
-
-    @Override
-    public @Nullable LivingEntity getControllingPassenger() {
-        return isSaddled() && isTame() && getFirstPassenger() instanceof Player rider ? rider : super.getControllingPassenger();
-    }
-
-    @Override
-    protected boolean canAddPassenger(Entity passenger) {
-        return getPassengers().size() < style.seats().length;
-    }
 
     @Override
     public boolean canSprint() {
@@ -148,7 +94,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
     @Override
     protected void tickRidden(Player rider, Vec3 input) {
         super.tickRidden(rider, input);
-        float limit = bracing() ? 0 : charging() ? 1.8F : Mth.lerp(run, style.swing(), style.sweep());
+        float limit = rooted() ? 0 : charging() ? 1.8F : Mth.lerp(run, style.swing(), style.sweep());
         float yaw = getYRot() + Mth.clamp(Mth.wrapDegrees(rider.getYRot() - getYRot()) * 0.22F, -limit, limit);
         yRotO = getYRot();
         setYRot(yaw);
@@ -156,7 +102,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
         // The head leads the way: it looks where the rider looks.
         yHeadRot = yaw + Mth.clamp(Mth.wrapDegrees(rider.getYRot() - yaw), -40, 40);
         setXRot(rider.getXRot() * 0.4F);
-        if (isInWater() && getFluidHeight(FluidTags.WATER) > 1.7) {
+        if (isInWater() && getFluidHeight(FluidTags.WATER) > getBbHeight() * 0.58) {
             setDeltaMovement(getDeltaMovement().add(0, 0.05, 0));
         }
         if (charging() && horizontalCollision && chargeRest < CHARGE_REST + 50) {
@@ -169,7 +115,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
         if (charging()) {
             return new Vec3(0, 0, 1);
         }
-        if (bracing()) {
+        if (rooted()) {
             return Vec3.ZERO;
         }
         return new Vec3(rider.xxa * 0.25, 0, rider.zza < 0 ? rider.zza * 0.35 : rider.zza);
@@ -245,7 +191,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
     /** On the rider's side. */
     @Override
     public void onPlayerJump(int amount) {
-        if (chargeRest > 0 || !onGround() || bracing()) {
+        if (chargeRest > 0 || !onGround() || rooted()) {
             return;
         }
         float power = Mth.clamp(amount, 0, 100) / 100F;
@@ -258,6 +204,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                 needsSync = true;
             }
             case ARMOUR -> chargeRest = Action.BRACE.ticks + BRACE_REST;
+            case TOWER -> chargeRest = Action.STOMP.ticks + BRACE_REST;
         }
     }
 
@@ -268,7 +215,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
     /** On the server. */
     @Override
     public void handleStartJump(int amount) {
-        if (chargeRest > 0 || !isVehicle() || bracing()) {
+        if (chargeRest > 0 || !isVehicle() || rooted()) {
             return;
         }
         switch (style.gift()) {
@@ -287,6 +234,10 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                 startAction(Action.BRACE);
                 playSound(ModSounds.GIANT_STEP.get(), 1, 1.1F);
             }
+            case TOWER -> {
+                chargeRest = Action.STOMP.ticks + BRACE_REST;
+                startAction(Action.STOMP);
+            }
         }
     }
 
@@ -295,6 +246,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
 
     // --- the attack key ---------------------------------------------------------------------------------------------
 
+    @Override
     public void rideAttack() {
         switch (style.gift()) {
             case HORNS -> {
@@ -314,6 +266,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                     startAction(Action.SWING);
                 }
             }
+            case TOWER -> {}
         }
     }
 
@@ -385,36 +338,6 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                 hit = true;
             }
             playSound(hit ? ModSounds.TRICERATOPS_GORE.get() : SoundEvents.PLAYER_ATTACK_SWEEP, hit ? 1.6F : 0.7F, hit ? getVoicePitch() : 0.6F);
-        }
-    }
-
-    /** Down its side, left or right, wherever there is room. */
-    @Override
-    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
-        for (double along : new double[] {0, -1.6, 1.6}) {
-            for (int side : new int[] {90, -90}) {
-                Vec3 at = position().add(Vec3.directionFromRotation(0, yBodyRot + side).scale(getBbWidth() / 2 + passenger.getBbWidth() + 0.25))
-                        .add(Vec3.directionFromRotation(0, yBodyRot).scale(along));
-                for (int y = 2; y >= -3; y--) {
-                    BlockPos pos = BlockPos.containing(at.x, getY() + y, at.z);
-                    double floor = level().getBlockFloorHeight(pos);
-                    if (net.minecraft.world.entity.vehicle.DismountHelper.isBlockFloorValid(floor)) {
-                        Vec3 spot = new Vec3(at.x, pos.getY() + floor, at.z);
-                        if (level().noCollision(passenger, passenger.getBoundingBox().move(spot.subtract(passenger.position())))) {
-                            return spot;
-                        }
-                    }
-                }
-            }
-        }
-        return super.getDismountLocationForPassenger(passenger);
-    }
-
-    @Override
-    protected void dropEquipment(ServerLevel level) {
-        super.dropEquipment(level);
-        if (isSaddled()) {
-            spawnAtLocation(level, new ItemStack(saddle()));
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.xdenside.dinosaurs.world;
 
+import com.xdenside.dinosaurs.entity.dinosaur.ApexPredatorEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
@@ -10,6 +11,8 @@ import com.xdenside.dinosaurs.registry.ModBlocks;
 import com.xdenside.dinosaurs.registry.ModEntities;
 import com.xdenside.dinosaurs.world.delta.DeltaTerrain;
 import com.xdenside.dinosaurs.world.delta.DeltaWorld;
+import com.xdenside.dinosaurs.world.site.Site;
+import com.xdenside.dinosaurs.world.site.Sites;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.EnumMap;
@@ -51,7 +54,7 @@ public final class Wildlife {
             DeltaTerrain.Zone.GROVE, List.of(
                     new Group(Species.PARASAUROLOPHUS, 5, 4, 7), new Group(Species.TRICERATOPS, 3, 3, 5), new Group(Species.VELOCIRAPTOR, 1, 3, 3)),
             DeltaTerrain.Zone.JUNGLE, List.of(
-                    new Group(Species.VELOCIRAPTOR, 4, 3, 5), new Group(Species.TYRANNOSAURUS, 2, 1, 1), new Group(Species.PARASAUROLOPHUS, 2, 3, 5),
+                    new Group(Species.VELOCIRAPTOR, 4, 3, 5), new Group(Species.TYRANNOSAURUS, 1, 1, 1), new Group(Species.PARASAUROLOPHUS, 2, 3, 5),
                     new Group(Species.ANKYLOSAURUS, 2, 1, 2)),
             DeltaTerrain.Zone.VOLCANO, List.of(
                     new Group(Species.ANKYLOSAURUS, 5, 2, 3), new Group(Species.PTERANODON, 2, 2, 3), new Group(Species.VELOCIRAPTOR, 1, 2, 4)),
@@ -59,9 +62,12 @@ public final class Wildlife {
                     new Group(Species.PTERANODON, 4, 3, 5), new Group(Species.VELOCIRAPTOR, 2, 3, 4), new Group(Species.ANKYLOSAURUS, 2, 1, 2)),
             DeltaTerrain.Zone.HIGHLANDS, List.of(
                     new Group(Species.BRACHIOSAURUS, 4, 2, 4), new Group(Species.PTERANODON, 2, 2, 4), new Group(Species.ANKYLOSAURUS, 2, 2, 3),
-                    new Group(Species.TRICERATOPS, 1, 3, 4))));
+                    new Group(Species.TRICERATOPS, 1, 3, 4)),
+            DeltaTerrain.Zone.VALLEY, List.of(      // nothing with sharp teeth ever found the way in
+                    new Group(Species.PARASAUROLOPHUS, 3, 4, 6), new Group(Species.TRICERATOPS, 3, 3, 5), new Group(Species.BRACHIOSAURUS, 2, 2, 3))));
 
     private static final ArrayDeque<ChunkPos> WAITING = new ArrayDeque<>();
+    private static final int TERRITORY = 200;
 
     private Wildlife() {}
 
@@ -92,18 +98,23 @@ public final class Wildlife {
             if (!level.hasChunk(chunk.x(), chunk.z())) {
                 continue;
             }
-            boolean ready = true;
-            for (int x = -1; x <= 1; x++) {
-                for (int z = -1; z <= 1; z++) {
-                    ready &= level.hasChunk(chunk.x() + x, chunk.z() + z);
-                }
-            }
-            if (ready) {
+            if (surrounded(level, chunk)) {
                 settle(level, chunk);
                 return;
             }
             WAITING.add(chunk);
         }
+    }
+
+    private static boolean surrounded(ServerLevel level, ChunkPos chunk) {
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                if (!level.hasChunk(chunk.x() + x, chunk.z() + z)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static RandomSource squareRandom(ServerLevel level, int x, int z) {
@@ -116,6 +127,11 @@ public final class Wildlife {
         if (far < 60 || !level.getGameRules().get(GameRules.SPAWN_MOBS)) {
             return;      // the opening view has its own animals
         }
+        for (Site site : Site.values()) {
+            if (Sites.within(site, DeltaWorld.terrain(level), centre.getX(), centre.getZ(), site.keepOff)) {
+                return;      // nobody lives beside a T. rex nest, or on top of a camp
+            }
+        }
         RandomSource random = squareRandom(level, chunk.x(), chunk.z());
         List<Group> groups = GROUPS.get(DeltaWorld.terrain(level).sample(centre.getX(), centre.getZ()).zone()).stream()
                 .filter(group -> far > CALM_START || !hunts(group.species())).toList();
@@ -126,6 +142,9 @@ public final class Wildlife {
         for (Group group : groups) {
             pick -= group.weight();
             if (pick < 0) {
+                if (group.species() == Species.TYRANNOSAURUS && kingNear(level, centre)) {
+                    return;
+                }
                 int count = random.nextIntBetweenInclusive(group.least(), group.most());
                 List<DinosaurEntity> herd = new ArrayList<>();
                 for (int tries = 0; count > 0 && tries < 50; tries++) {
@@ -137,12 +156,18 @@ public final class Wildlife {
                     }
                 }
                 // Plenty of parasaur herds about; not every one is breeding.
-                if (ModBlocks.NESTS.containsKey(group.species()) && (group.species() != Species.PARASAUROLOPHUS || random.nextInt(5) < 3)) {
+                if (ModBlocks.NESTS.containsKey(group.species()) && group.species() != Species.TYRANNOSAURUS && (group.species() != Species.PARASAUROLOPHUS || random.nextInt(5) < 3)) {
                     nest(level, centre, 15, herd, random);
                 }
                 return;
             }
         }
+    }
+
+    /** One king to a territory: neither a lair nor another T. rex within reach. */
+    private static boolean kingNear(ServerLevel level, BlockPos centre) {
+        return Sites.within(Site.LAIR, DeltaWorld.terrain(level), centre.getX(), centre.getZ(), TERRITORY)
+                || !level.getEntitiesOfClass(ApexPredatorEntity.class, new AABB(centre).inflate(TERRITORY, 400, TERRITORY), rex -> !rex.isTame()).isEmpty();
     }
 
     /** Gives a herd a nest on level ground and a home around it. */

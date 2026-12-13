@@ -1,17 +1,29 @@
 package com.xdenside.dinosaurs.test;
 
 import com.xdenside.dinosaurs.DinosaursMod;
+import com.xdenside.dinosaurs.entity.dinosaur.ApexPredatorEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.Bond;
 import com.xdenside.dinosaurs.entity.dinosaur.CompanionEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
+import com.xdenside.dinosaurs.entity.dinosaur.FlyerEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.MountEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.PackHunterEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.Species;
+import com.xdenside.dinosaurs.entity.dinosaur.TowerEntity;
+import com.xdenside.dinosaurs.journal.FieldJournal;
+import com.xdenside.dinosaurs.journal.JournalNotes;
+import com.xdenside.dinosaurs.journal.Note;
 import com.xdenside.dinosaurs.nest.EggBlockEntity;
 import com.xdenside.dinosaurs.nest.NestBlock;
 import com.xdenside.dinosaurs.registry.ModBlocks;
 import com.xdenside.dinosaurs.registry.ModEntities;
+import com.xdenside.dinosaurs.home.NestBedBlock;
+import com.xdenside.dinosaurs.home.TroughBlock;
+import com.xdenside.dinosaurs.home.TroughBlockEntity;
 import com.xdenside.dinosaurs.registry.ModItems;
+import com.xdenside.dinosaurs.world.delta.DeltaTerrain;
+import com.xdenside.dinosaurs.world.site.Site;
+import com.xdenside.dinosaurs.world.site.Sites;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
@@ -27,8 +39,10 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.neoforged.bus.api.IEventBus;
@@ -49,6 +63,18 @@ public final class CompanionTests {
         TESTS.register("parasaurolophus_calls_out_hunters", () -> CompanionTests::call);
         TESTS.register("ankylosaurus_armour_and_club", () -> CompanionTests::armour);
         TESTS.register("raptor_hunts_for_its_friend", () -> CompanionTests::raptor);
+        TESTS.register("brachiosaurus_looks_out_and_carries", () -> CompanionTests::tower);
+        TESTS.register("pteranodon_flies", () -> CompanionTests::flyer);
+        TESTS.register("tyrannosaurus_roars_and_spares_friends", () -> CompanionTests::king);
+        TESTS.register("wild_tyrannosaurus_stops_for_meat", () -> CompanionTests::meat);
+        TESTS.register("journal_is_shared", () -> CompanionTests::journal);
+        TESTS.register("journal_places_and_pages", () -> CompanionTests::places);
+        TESTS.register("sites_fit_the_land", () -> CompanionTests::sites);
+        TESTS.register("tar_slows_and_lets_go", () -> CompanionTests::tar);
+        TESTS.register("name_tag_names", () -> CompanionTests::name);
+        TESTS.register("saddle_takes_a_dye", () -> CompanionTests::dye);
+        TESTS.register("trough_feeds_tame_ones", () -> CompanionTests::trough);
+        TESTS.register("nest_beds_join_and_heal", () -> CompanionTests::bed);
         TESTS.register("bond_is_saved", () -> CompanionTests::saved);
     }
 
@@ -271,17 +297,296 @@ public final class CompanionTests {
         test.succeed();
     }
 
+    private static void tower(GameTestHelper test) {
+        BlockPos pos = new BlockPos(0, 1, 0);
+        test.setBlock(pos, ModBlocks.NESTS.get(Species.VELOCIRAPTOR).get().defaultBlockState().setValue(NestBlock.EGGS, 1));
+        CompanionEntity parent = animal(test, Species.VELOCIRAPTOR);
+        parent.setHomeTo(test.absolutePos(pos), 26);
+        TowerEntity dino = (TowerEntity) animal(test, Species.BRACHIOSAURUS);
+        Player first = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        dino.bond().join(first);
+        dino.setSaddled(true);
+        dino.interact(first, InteractionHand.MAIN_HAND, dino.position());
+        dino.interact(second, InteractionHand.MAIN_HAND, dino.position());
+        dino.positionRider(first);
+        dino.positionRider(second);
+        check(test, first.getY() > dino.getY() + 6 && Math.abs(first.distanceTo(second) - 1.04) < 0.1, "they sit high up, side by side");
+        check(test, dino.lookOut(test.getLevel()).contains(test.absolutePos(pos)), "it sees the nest");
+        test.setBlock(pos, Blocks.AIR);
+        check(test, !dino.lookOut(test.getLevel()).contains(test.absolutePos(pos)), "and not one that is gone");
+        dino.cargo().setItem(40, new ItemStack(ModItems.DINOSAUR_MEAT.get(), 5));
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, test.getLevel().registryAccess());
+        dino.saveWithoutId(out);
+        TowerEntity copy = (TowerEntity) animal(test, Species.BRACHIOSAURUS);
+        copy.load(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), out.buildResult()));
+        check(test, copy.cargo().getItem(40).getCount() == 5, "the cargo is saved, each thing in its place");
+        dino.ejectPassengers();
+        List.of(parent, dino, copy).forEach(CompanionEntity::discard);
+        test.succeed();
+    }
+
+    private static void flyer(GameTestHelper test) {
+        FlyerEntity wild = (FlyerEntity) animal(test, Species.PTERANODON);
+        check(test, wild.flying() && wild.isNoGravity(), "wild ones are in the air");
+        Player rider = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        wild.betrayedBy(rider);
+        check(test, wild.getTarget() == rider, "it goes after an egg thief");
+        FlyerEntity pet = (FlyerEntity) animal(test, Species.PTERANODON);
+        pet.bond().hatch(rider);
+        pet.tick();
+        check(test, pet.grounded(), "a chick cannot fly");
+        pet.setSaddled(true);
+        pet.bond().grow(1);
+        check(test, pet.getScale() > 1.4F, "it grows bigger than a wild one");
+        pet.interact(rider, InteractionHand.MAIN_HAND, pet.position());
+        pet.interact(second, InteractionHand.MAIN_HAND, pet.position());
+        check(test, pet.getControllingPassenger() == rider && pet.hasPassenger(second), "it carries two");
+        pet.launch();
+        check(test, pet.flying() && pet.getDeltaMovement().y > 0.5, "it takes off");
+        rider.stopRiding();
+        check(test, rider.hasEffect(MobEffects.SLOW_FALLING), "whoever lets go floats down");
+        check(test, pet.getControllingPassenger() == second, "and the other one takes over");
+        second.stopRiding();
+        wild.discard();
+        pet.discard();
+        test.succeed();
+    }
+
+    private static void king(GameTestHelper test) {
+        ApexPredatorEntity dino = (ApexPredatorEntity) animal(test, Species.TYRANNOSAURUS);
+        Player rider = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        check(test, !dino.canBeWon(), "a wild one cannot be won over");
+        dino.bond().hatch(rider);
+        dino.bond().grow(1);
+        dino.setSaddled(true);
+        dino.interact(rider, InteractionHand.MAIN_HAND, dino.position());
+        dino.interact(second, InteractionHand.MAIN_HAND, dino.position());
+        check(test, dino.getControllingPassenger() == rider && dino.hasPassenger(second), "it carries two");
+        dino.positionRider(rider);
+        check(test, rider.getY() > dino.getY() + 4, "they sit on its back");
+        CompanionEntity wild = animal(test, Species.VELOCIRAPTOR);
+        CompanionEntity pet = animal(test, Species.VELOCIRAPTOR);
+        pet.bond().join(rider);
+        wild.setTarget(second);
+        dino.scare(test.getLevel());
+        check(test, wild.getTarget() == null && wild.hasEffect(MobEffects.WEAKNESS), "the roar scares what is wild");
+        check(test, !pet.hasEffect(MobEffects.WEAKNESS), "and not its friends");
+        dino.ejectPassengers();
+        List.of(dino, wild, pet).forEach(CompanionEntity::discard);
+        test.succeed();
+    }
+
+    private static void meat(GameTestHelper test) {
+        for (int x = -3; x <= 9; x++) {
+            for (int z = -3; z <= 3; z++) {
+                test.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+        ApexPredatorEntity dino = (ApexPredatorEntity) animal(test, Species.TYRANNOSAURUS);
+        dino.setNoGravity(false);
+        dino.setNoAi(false);
+        var lure = test.spawnItem(ModItems.DINOSAUR_MEAT.get(), 4.5F, 2.2F, 0.5F);
+        lure.setNeverPickUp();       // or the rider in the test next door takes it
+        test.succeedWhen(() -> {
+            check(test, !lure.isAlive(), "the meat is eaten");
+            check(test, dino.full(), "and it is content for a while");
+            dino.discard();
+        });
+    }
+
+    private static void journal(GameTestHelper test) {
+        FieldJournal journal = FieldJournal.of(test.getLevel());
+        journal.clear();
+        Player first = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        FieldJournal.note(first, Species.TRICERATOPS, Note.RIDDEN);
+        JournalNotes notes = journal.notes();
+        check(test, notes.has(Species.TRICERATOPS, Note.RIDDEN) && notes.has(Species.TRICERATOPS, Note.SEEN), "riding one also means it was seen");
+        check(test, notes.count(Species.TRICERATOPS) == 2 && notes.count(Species.ANKYLOSAURUS) == 0, "and nothing else");
+        FieldJournal.note(second, Species.TRICERATOPS, Note.RIDDEN);
+        check(test, journal.notes() == notes, "only the first time counts");
+        FieldJournal.note(second, Species.VELOCIRAPTOR, Note.RIDDEN);
+        check(test, journal.notes() == notes, "nobody rides a raptor");
+        var written = JournalNotes.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, notes).getOrThrow();
+        check(test, JournalNotes.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, written).getOrThrow().equals(notes), "it is saved");
+        journal.clear();
+        test.succeed();
+    }
+
+    private static void places(GameTestHelper test) {
+        FieldJournal journal = FieldJournal.of(test.getLevel());
+        journal.clear();
+        Player first = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos camp = new BlockPos(100, 70, -40);
+        FieldJournal.found(first, Site.CAMP, camp);
+        JournalNotes notes = journal.notes();
+        check(test, notes.has(Site.CAMP) && notes.places() == 1 && camp.equals(notes.leads().get(JournalNotes.key(Site.CAMP))), "the book knows the way back");
+        FieldJournal.found(second, Site.CAMP, camp.above());
+        FieldJournal.found(second, Site.LAIR, camp);
+        check(test, journal.notes() == notes, "found once, and the lair has its own page");
+        BlockPos pos = new BlockPos(0, 2, 0);
+        test.setBlock(pos.below(), Blocks.STONE);
+        for (int page = 1; page <= JournalNotes.PAGES + 1; page++) {
+            test.setBlock(pos, ModBlocks.LOOSE_PAGE.get());
+            test.useBlock(pos, page % 2 == 0 ? first : second);
+            check(test, journal.notes().pages() == Math.min(page, JournalNotes.PAGES), "both collect the same pages");
+        }
+        check(test, test.getBlockState(pos).is(ModBlocks.LOOSE_PAGE.get()), "a page too many stays where it is");
+        notes = journal.notes();
+        var written = JournalNotes.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, notes).getOrThrow();
+        check(test, JournalNotes.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, written).getOrThrow().equals(notes), "it is saved");
+        journal.clear();
+        test.setBlock(pos, Blocks.AIR);
+        test.succeed();
+    }
+
+    private static void sites(GameTestHelper test) {
+        for (long seed = 1; seed <= 12; seed++) {
+            DeltaTerrain land = new DeltaTerrain(seed * 7919);
+            DeltaTerrain again = new DeltaTerrain(seed * 7919);
+            java.util.List<BlockPos> all = new java.util.ArrayList<>();
+            for (Site site : Site.values()) {
+                BlockPos at = Sites.nearest(site, land, 0, 0).orElse(null);
+                check(test, at != null && Math.hypot(at.getX(), at.getZ()) < 2200, "world " + seed + " has a " + site.id() + " within reach");
+                check(test, at.equals(Sites.nearest(site, again, 0, 0).orElse(null)), "always in the same place");
+                check(test, Sites.around(site, land, at.getX(), at.getZ()).filter(at::equals).isPresent(), "and found from where it stands");
+                check(test, all.stream().allMatch(other -> other.distSqr(at) > 60 * 60), "not on top of another");
+                all.add(at);
+            }
+            DeltaTerrain.Valley valley = land.nearestValley(0, 0);
+            check(test, land.sample((int) valley.x(), (int) valley.z()).height() < 80, "the valley is low");
+        }
+        test.succeed();
+    }
+
+    private static void tar(GameTestHelper test) {
+        BlockPos pos = new BlockPos(0, 2, 0);
+        test.setBlock(pos.below(), Blocks.STONE);
+        test.setBlock(pos, ModBlocks.TAR.get());
+        var pig = test.spawn(net.minecraft.world.entity.EntityTypes.PIG, pos);
+        pig.setNoAi(false);
+        pig.setDeltaMovement(0.3, 0, 0);
+        test.runAfterDelay(2, () -> {
+            check(test, Math.abs(pig.getDeltaMovement().x) < 0.06, "it holds whoever wades in");
+            check(test, pig.getHealth() == pig.getMaxHealth(), "and does not hurt");
+            pig.discard();
+            test.setBlock(pos, Blocks.AIR);
+            test.succeed();
+        });
+    }
+
+    private static void name(GameTestHelper test) {
+        MountEntity dino = triceratops(test);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        player.snapTo(dino.position());
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NAME_TAG, 2));
+        dino.christen(player, "Biscuit");
+        check(test, !dino.hasCustomName(), "a wild one has no name");
+        dino.bond().join(player);
+        dino.christen(player, "   ");
+        check(test, !dino.hasCustomName() && player.getMainHandItem().getCount() == 2, "an empty name is none");
+        dino.christen(player, " Biscuit ");
+        check(test, dino.getDisplayName().getString().equals("Biscuit") && player.getMainHandItem().getCount() == 1, "it is called Biscuit and the tag is used up");
+        dino.christen(player, "Biscuit");
+        check(test, player.getMainHandItem().getCount() == 1, "the same name again costs nothing");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        dino.christen(player, "Pebble");
+        check(test, dino.getDisplayName().getString().equals("Biscuit"), "no tag, no name");
+        dino.discard();
+        test.succeed();
+    }
+
+    private static void dye(GameTestHelper test) {
+        MountEntity dino = triceratops(test);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        dino.bond().join(player);
+        ItemStack saddle = new ItemStack(ModItems.TRICERATOPS_SADDLE.get());
+        saddle.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(0x123456));
+        player.setItemInHand(InteractionHand.MAIN_HAND, saddle);
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        check(test, dino.isSaddled() && dino.cloth() == 0x123456, "a dyed saddle keeps its colour");
+        ItemStack dye = new ItemStack(Items.DYE.pick(net.minecraft.world.item.DyeColor.PURPLE), 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, dye);
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        int purple = net.minecraft.world.item.DyeColor.PURPLE.getTextureDiffuseColor() & 0xFFFFFF;
+        check(test, dino.cloth() == purple && dye.getCount() == 1 && !dino.isVehicle(), "dyed once, on its back");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        var dropped = test.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dino.getBoundingBox().inflate(3),
+                item -> item.getItem().is(ModItems.TRICERATOPS_SADDLE.get()));        // the next test may have put its own things nearby
+        check(test, !dino.isSaddled() && dropped.stream().anyMatch(item -> net.minecraft.world.item.component.DyedItemColor.getOrDefault(item.getItem(), 0) == (0xFF000000 | purple)), "and it comes off in that colour");
+        dropped.forEach(net.minecraft.world.entity.Entity::discard);
+        dino.discard();
+        test.succeed();
+    }
+
+    private static void trough(GameTestHelper test) {
+        MountEntity dino = triceratops(test);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos pos = new BlockPos(0, 2, 0);
+        test.setBlock(pos, ModBlocks.TROUGH.get());
+        TroughBlockEntity box = (TroughBlockEntity) test.getLevel().getBlockEntity(test.absolutePos(pos));
+        ItemStack stone = new ItemStack(Items.STONE);
+        check(test, !TroughBlockEntity.edible(stone) && !box.canPlaceItem(0, stone), "nobody eats stones");
+        ItemStack meat = new ItemStack(ModItems.DINOSAUR_MEAT.get(), 10);
+        check(test, box.add(meat, false) && meat.isEmpty() && test.getBlockState(pos).getValue(TroughBlock.MEAT) && !box.feeds(dino.bond()), "full of meat, which is nothing for a Triceratops");
+        box.add(new ItemStack(ModBlocks.CYCAD.get(), 64), false);
+        check(test, box.feeds(dino.bond()) && !test.getBlockState(pos).getValue(TroughBlock.MEAT) && test.getBlockState(pos).getValue(TroughBlock.FILL) == 2, "now mostly plants");
+        check(test, !dino.bond().peckish(), "a wild one does not come");
+        dino.bond().join(player);
+        dino.bond().starve();
+        check(test, dino.bond().peckish(), "a hungry friend does");
+        float trust = dino.trust();
+        dino.bond().eat(box.mouthful(dino.bond()));
+        check(test, dino.trust() > trust && !dino.bond().peckish() && !dino.bond().hungry() && box.countItem(ModBlocks.CYCAD.get().asItem()) == 63 && box.countItem(ModItems.DINOSAUR_MEAT.get()) == 10, "one mouthful, then it is full");
+        dino.discard();
+        box.clearContent();
+        test.setBlock(pos, Blocks.AIR);
+        test.succeed();
+    }
+
+    private static void bed(GameTestHelper test) {
+        BlockState foot = ModBlocks.NEST_BED.get().defaultBlockState().setValue(NestBedBlock.FACING, net.minecraft.core.Direction.NORTH);
+        for (int x = 0; x < 2; x++) {
+            BlockPos pos = new BlockPos(x, 2, 1);
+            test.setBlock(pos, foot);
+            ModBlocks.NEST_BED.get().setPlacedBy(test.getLevel(), test.absolutePos(pos), test.getBlockState(pos), null, ItemStack.EMPTY);
+        }
+        for (int z = 0; z < 2; z++) {
+            check(test, test.getBlockState(new BlockPos(0, 2, z)).getValue(NestBedBlock.RIGHT) && !test.getBlockState(new BlockPos(0, 2, z)).getValue(NestBedBlock.LEFT)
+                    && test.getBlockState(new BlockPos(1, 2, z)).getValue(NestBedBlock.LEFT), "two beds become one nest");
+        }
+        MountEntity dino = triceratops(test);
+        dino.bond().join(test.makeMockPlayer(GameType.SURVIVAL));
+        dino.setHealth(10);
+        NestBedBlock.morning(test.getLevel(), dino.blockPosition());
+        check(test, dino.getHealth() > 10, "a night beside the nest heals");
+        dino.discard();
+        test.setBlock(new BlockPos(1, 2, 1), Blocks.AIR);
+        check(test, test.getBlockState(new BlockPos(1, 2, 0)).isAir() && !test.getBlockState(new BlockPos(0, 2, 0)).getValue(NestBedBlock.RIGHT), "taken apart again");
+        test.setBlock(new BlockPos(0, 2, 1), Blocks.AIR);
+        test.succeed();
+    }
+
     private static void saved(GameTestHelper test) {
         MountEntity dino = triceratops(test);
         Player player = test.makeMockPlayer(GameType.SURVIVAL);
         dino.bond().hatch(player);
         dino.bond().grow(0.5F);
         dino.setSaddled(true);
+        dino.setCloth(0x3C44AA);
+        dino.setCustomName(Component.literal("Biscuit"));
         dino.bond().nextOrder(player);
         TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, test.getLevel().registryAccess());
         dino.saveWithoutId(out);
         MountEntity copy = triceratops(test);
         copy.load(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), out.buildResult()));
+        check(test, copy.cloth() == 0x3C44AA && copy.getCustomName().getString().equals("Biscuit"), "its name and its colour come back");
         check(test, copy.isTame() && copy.isSaddled() && copy.order() == Bond.Order.STAY && copy.trust() == dino.trust()
                 && Math.abs(copy.bond().grown() - 0.5F) < 0.01 && copy.getScale() == dino.getScale(), "everything comes back");
         dino.discard();

@@ -169,7 +169,7 @@ def painter(bone, box, face, local, world, i, j, cu, cv):
     if face in ('west', 'east', 'front', 'back') and cv > 5: v = v + 0.45 * (j == 0) - 0.5 * (j == cv - 1)
     return ramp(HIDE, v)
 
-M.pack(); M.paint(painter); M.save_texture('triceratops'); M.save_java('TriceratopsGeometry', 'tools/dinos/triceratops.py')
+M.pack(); M.paint(painter); M.save_texture('triceratops'); M.save_cloth('triceratops', [WOOL[k] for k in ('dark', 'mid', 'light')]); M.save_java('TriceratopsGeometry', 'tools/dinos/triceratops.py')
 if len(sys.argv) > 1:
     out = Image.new('RGB', (1500, 1240))
     out.paste(M.render(90, 0, 8.6, (1500, 620), (0, 32, -2)), (0, 0))

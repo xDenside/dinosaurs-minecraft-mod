@@ -1,0 +1,63 @@
+seed 4
+cmd gamerule advance_time false
+cmd time set 3000
+hud off
+cmd gamemode spectator @a
+wait 100
+cmd tp @a 250 140 0
+wait 160
+nests
+cmd tp @a 0 140 250
+wait 160
+nests
+cmd tp @a -250 140 0
+wait 160
+nests
+cmd tp @a 0 140 -250
+wait 160
+nests
+subject brachiosaurus
+nest 6 3 6
+wait 80
+nest 6 3 6
+wait 30
+shot wild_brachio
+cmd gamemode creative @a
+wait 3
+ride
+wait 10
+camera THIRD_PERSON_BACK
+turn 0 10
+hud on
+gore
+wait 40
+shot lookout1
+turn 90 5
+wait 5
+shot lookout2
+turn 90 5
+wait 5
+shot lookout3
+turn 90 5
+wait 5
+shot lookout4
+hud off
+camera FIRST_PERSON
+cmd execute as @a at @s run ride @s dismount
+cmd gamemode spectator @a
+subject pteranodon
+nest 6 3 6
+wait 80
+nest 6 3 6
+wait 30
+shot wild_ptera
+cmd gamemode survival @a
+cmd effect give @a resistance 999 3
+nest 2 1 2
+wait 20
+rob
+face on
+burst swoop 14 14
+wait 210
+states
+count

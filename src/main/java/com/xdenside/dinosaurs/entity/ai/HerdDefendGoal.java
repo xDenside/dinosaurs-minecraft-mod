@@ -52,12 +52,12 @@ final class HerdDefendGoal extends Goal {
 
     private LivingEntity findThreat() {
         AABB area = dino.getBoundingBox().inflate(PREDATOR_RANGE, 8, PREDATOR_RANGE);
-        for (PackHunterEntity raptor : dino.level().getEntitiesOfClass(PackHunterEntity.class, dino.getBoundingBox().inflate(11, 5, 11), e -> e.isAlive() && !harmless(e))) {
+        for (PackHunterEntity raptor : dino.level().getEntitiesOfClass(PackHunterEntity.class, dino.getBoundingBox().inflate(11, 5, 11), e -> e.isAlive() && !harmless(e) && !dino.spares(e))) {
             if (dino.hasLineOfSight(raptor)) {
                 return raptor;
             }
         }
-        for (ApexPredatorEntity hunter : dino.level().getEntitiesOfClass(ApexPredatorEntity.class, area, LivingEntity::isAlive)) {
+        for (ApexPredatorEntity hunter : dino.level().getEntitiesOfClass(ApexPredatorEntity.class, area, e -> e.isAlive() && !harmless(e) && !dino.spares(e))) {
             if (!hunter.retreating() && dino.hasLineOfSight(hunter)) {
                 return hunter;
             }
@@ -86,6 +86,9 @@ final class HerdDefendGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
+        if (dino.spares(threat) || dino.getTarget() != threat && harmless(threat)) {     // it has made friends in the meantime
+            return false;
+        }
         if (run != null || dino.action() == Action.GORE || dino.action() == Action.SWING) {
             return threat.isAlive();
         }

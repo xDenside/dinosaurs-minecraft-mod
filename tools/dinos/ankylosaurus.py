@@ -59,9 +59,10 @@ def club_(bone, box, side, x, y, z, fine, n1, n2, up): return ramp(PLATE, 1.0 + 
 def diamonds(run, across):
     """Moss green cloth with ochre diamonds and a cream line along the top."""
     a = (across - 21) % 11; d = np.abs(run % 8 - 4) + np.abs(a - 4); return np.where(a == 0, 2, np.where((d == 3) | (d == 0), 1, 0))
-CLOTH = saddlery.mats([(38, 52, 34), (52, 70, 44), (70, 90, 56)], [(204, 148, 62), (166, 114, 44)], [(220, 206, 168), (186, 168, 130)], diamonds)
+GROUND = [(38, 52, 34), (52, 70, 44), (70, 90, 56)]
+CLOTH = saddlery.mats(GROUND, [(204, 148, 62), (166, 114, 44)], [(220, 206, 168), (186, 168, 130)], diamonds)
 M.pack()
 M.paint(skin(HIDE, pattern, {**CLOTH, 'eye': eye(((150, 70, 26), (214, 132, 50))), 'socket': [(28, 24, 22), (40, 34, 30)], 'nostril': [(26, 22, 20), (36, 30, 26)], 'plate': plate, 'keel': keel, 'horn': horn,
     'club': club_, 'beak': [(48, 42, 36), (74, 64, 52), (100, 88, 72)], 'nail': [(58, 50, 42), (96, 84, 68)]}))
-M.save_texture('ankylosaurus'); M.save_java('AnkylosaurusGeometry', 'tools/dinos/ankylosaurus.py')
+M.save_texture('ankylosaurus'); M.save_cloth('ankylosaurus', GROUND); M.save_java('AnkylosaurusGeometry', 'tools/dinos/ankylosaurus.py')
 if len(sys.argv) > 1: preview(M, sys.argv[1], (8, (0, 28, 22)), (7.4, (0, 28, 10)), (12, (0, 26, -34)))

@@ -2,6 +2,8 @@ package com.xdenside.dinosaurs.entity.dinosaur;
 
 import com.xdenside.dinosaurs.DinosaursMod;
 import com.xdenside.dinosaurs.config.DinoConfig;
+import com.xdenside.dinosaurs.journal.FieldJournal;
+import com.xdenside.dinosaurs.journal.Note;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
@@ -36,6 +38,10 @@ public final class Bond {
     private static final int WILD_MEAL_GAP = 600;
     private static final int RAISED_MEAL_GAP = 900;
     private static final int HUNGRY_AFTER = 5000;
+    /** How often they help themselves from a trough: a young one, a grown one, one that is hurt. */
+    private static final int TROUGH_GAP_YOUNG = 2400;
+    private static final int TROUGH_GAP = 4000;
+    private static final int TROUGH_GAP_HURT = 600;
 
     private final CompanionEntity dino;
     private float grown = 1;
@@ -60,7 +66,7 @@ public final class Bond {
     }
 
     public boolean adult() {
-        return dino.isTame() ? dino.getScale() > 0.97F : !dino.young();
+        return dino.isTame() ? dino.getScale() > 0.97F * dino.adultSize() : !dino.young();
     }
 
     public boolean hungry() {
@@ -101,6 +107,10 @@ public final class Bond {
         dino.setTarget(null);
         dino.clearHome();
         friend = player.getUUID();
+        FieldJournal.note(player, dino.species(), Note.FRIEND);
+        if (grown >= 1 && !dino.young()) {
+            FieldJournal.note(player, dino.species(), Note.GROWN);
+        }
         if (dino.young() && grown >= 1) {       // a wild calf grows up once it has a family
             grown = Mth.clamp((dino.getScale() - hatchScale()) / (1 - hatchScale()), 0, 0.99F);
         }
@@ -136,6 +146,31 @@ public final class Bond {
             status(player);
         }
         return true;
+    }
+
+    /** Whether it would walk to a trough now. */
+    public boolean peckish() {
+        long since = dino.level().getGameTime() - fedAt;
+        return dino.isTame() && (since > (grown < 1 ? TROUGH_GAP_YOUNG : TROUGH_GAP) || since > TROUGH_GAP_HURT && dino.getHealth() < dino.getMaxHealth() * 0.7F);
+    }
+
+    /** It helped itself. That fills it and helps it grow, but means less to it than food from a hand. */
+    public void eat(ItemStack stack) {
+        ServerLevel level = (ServerLevel) dino.level();
+        chew(level, stack);
+        fedAt = level.getGameTime();
+        dino.heal(dino.getMaxHealth() * 0.08F);
+        dino.setTrust(dino.trust() + 2);
+        if (grown < 1) {
+            grow(0.04F);
+        }
+    }
+
+    /** A night beside its people. */
+    public void rest() {
+        dino.heal(dino.getMaxHealth() * 0.5F);
+        dino.setTrust(dino.trust() + 3);
+        hearts((ServerLevel) dino.level(), 4);
     }
 
     /** Hurting it costs trust; a wild one forgets you at once. */
@@ -178,7 +213,7 @@ public final class Bond {
     /** Once a second. */
     void tick() {
         if (grown < 1) {
-            grow((float) (1 / (DinoConfig.GROW_MINUTES.get() * 60)) * (hungry() ? 0.4F : 1));
+            grow((float) (1 / (DinoConfig.GROW_MINUTES.get() * 60)) * (hungry() ? 0.4F : 1) / (dino instanceof ApexPredatorEntity ? 1.6F : 1));
         }
         if (dino.isTame() && !hungry() && dino.getHealth() < dino.getMaxHealth() && dino.tickCount - dino.getLastHurtByMobTimestamp() > 200) {
             dino.heal(dino.getMaxHealth() * 0.01F);      // wounds close by themselves, slowly
@@ -195,15 +230,16 @@ public final class Bond {
             hearts((ServerLevel) dino.level(), 10);
         }
         if (grown >= 1 && friend() != null) {
+            FieldJournal.note(friend(), dino.species(), Note.GROWN);
             tell(friend(), "grown", ChatFormatting.GREEN);
         }
     }
 
     /** Size and strength follow its age. One that was raised with trust ends up stronger than any wild animal. */
     private void applySize() {
-        float size = Mth.lerp(grown, hatchScale(), 1);
+        float size = Mth.lerp(grown, hatchScale(), 1);      // next to its own adult size
         float care = grown >= 1 ? 1 + 0.25F * dino.trust() / FULL : 1;
-        dino.getAttribute(Attributes.SCALE).setBaseValue(size);
+        dino.getAttribute(Attributes.SCALE).setBaseValue(Mth.lerp(grown, hatchScale(), dino.adultSize()));
         dino.getAttribute(Attributes.MAX_HEALTH).setBaseValue(Math.max(12, dino.species().maxHealth() * (dino.species().height() < 2 ? 1.6F : 1) * size * size * care));
         dino.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(dino.species().attackDamage() * (dino.species().height() < 2 ? 1.5 : 1) * care);
         dino.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(Mth.lerp(grown, 1.1F, dino.adultStep()));
@@ -212,13 +248,13 @@ public final class Bond {
         }
     }
 
-    private void hearts(ServerLevel level, int count) {
+    void hearts(ServerLevel level, int count) {
         burst(level, ParticleTypes.HEART, dino.getX(), dino.getY() + dino.getBbHeight() * 0.9, dino.getZ(), count, dino.getBbWidth() * 0.45);
     }
 
     private void chew(ServerLevel level, ItemStack stack) {
-        var mouth = dino.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, dino.yBodyRot).scale(dino.mouth() * 0.85 * dino.getScale()));
-        burst(level, new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack)), mouth.x, dino.getY() + dino.getBbHeight() * 0.55, mouth.z, 9, 0.15);
+        var mouth = dino.position().add(net.minecraft.world.phys.Vec3.directionFromRotation(0, dino.yBodyRot).scale(Math.min(dino.mouth(), dino.species().width() * 0.5 + 1.8) * 0.85 * dino.getScale()));
+        burst(level, new ItemParticleOption(ParticleTypes.ITEM, ItemStackTemplate.fromNonEmptyStack(stack)), mouth.x, dino.getY() + Math.min(2, dino.getBbHeight() * 0.55), mouth.z, 9, 0.15);
         dino.playSound(com.xdenside.dinosaurs.registry.ModSounds.TRICERATOPS_EAT.get(), 0.7F, dino.getVoicePitch());
     }
 
@@ -230,6 +266,7 @@ public final class Bond {
         output.putFloat("Trust", dino.trust());
         output.putBoolean("Tame", dino.isTame());
         output.putBoolean("Saddled", dino.isSaddled());
+        output.putInt("Cloth", dino.cloth());
         output.putInt("Order", dino.order().ordinal());
         output.putFloat("Grown", grown);
         output.putLong("FedAt", fedAt);
@@ -240,6 +277,7 @@ public final class Bond {
         dino.setTrust(input.getFloatOr("Trust", 0));
         dino.setTame(input.getBooleanOr("Tame", false));
         dino.setSaddled(input.getBooleanOr("Saddled", false));
+        dino.setCloth(input.getIntOr("Cloth", CompanionEntity.UNDYED));
         dino.setOrder(Order.values()[Mth.clamp(input.getIntOr("Order", 0), 0, Order.values().length - 1)]);
         grown = input.getFloatOr("Grown", 1);
         fedAt = input.getLongOr("FedAt", Long.MIN_VALUE / 2);

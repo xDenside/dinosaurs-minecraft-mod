@@ -44,6 +44,6 @@ public final class DinosaurEvents {
             return false;
         }
         return !(level instanceof ServerLevel world)
-                || world.getEntitiesOfClass(ApexPredatorEntity.class, new AABB(pos).inflate(110)).isEmpty();
+                || world.getEntitiesOfClass(ApexPredatorEntity.class, new AABB(pos).inflate(110), rex -> !rex.isTame()).isEmpty();
     }
 }

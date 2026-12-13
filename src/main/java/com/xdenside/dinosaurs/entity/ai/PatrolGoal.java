@@ -1,6 +1,7 @@
 package com.xdenside.dinosaurs.entity.ai;
 
 import com.xdenside.dinosaurs.entity.dinosaur.ApexPredatorEntity;
+import com.xdenside.dinosaurs.entity.dinosaur.Bond;
 import com.xdenside.dinosaurs.entity.dinosaur.HeavyDinosaurEntity.Action;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -19,7 +20,7 @@ final class PatrolGoal extends WaterAvoidingRandomStrollGoal {
 
     @Override
     public boolean canUse() {
-        return dino.action() == Action.NONE && super.canUse();
+        return dino.action() == Action.NONE && (!dino.isTame() || dino.order() == Bond.Order.WANDER) && super.canUse();
     }
 
     @Override
@@ -34,7 +35,7 @@ final class PatrolGoal extends WaterAvoidingRandomStrollGoal {
     @Override
     public void stop() {
         super.stop();
-        if (dino.getTarget() == null && dino.getRandom().nextInt(3) == 0) {
+        if (!dino.isTame() && dino.getTarget() == null && dino.getRandom().nextInt(3) == 0) {
             dino.startAction(Action.SNIFF);
         }
     }

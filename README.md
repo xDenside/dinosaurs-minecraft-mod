@@ -40,12 +40,15 @@ Phase 1 gate: you stop and stare at spawn, and the T. rex is scary. Still to com
 
 Use a new world: nests are placed when the land is made.
 
-1. **Egg.** Triceratops, Parasaurolophus, Ankylosaurus and Velociraptor herds live around nests. Click a nest with an empty hand to take an egg.
-   Triceratops, Ankylosaurus and raptor parents that see you attack; Parasaurolophus run away.
+0. **Field journal** (key J, or the book you start with). Shared by everyone in the world: it fills in as either of you sees, hatches, raises
+   and rides each species, and says what to try next.
+1. **Egg.** Every species nests. Click a nest with an empty hand to take an egg.
+   Triceratops, Ankylosaurus and raptor parents that see you attack; Parasaurolophus run away;
+   Pteranodons dive at you.
 2. **Hatch it.** Put the egg within three blocks of a lit campfire. It hatches after about 6 minutes. Click it to see how long is left.
-3. **Raise it.** The hatchling follows whoever is closest. Plant eaters like cycads, horsetails, ferns and giant leaves; raptors want meat, and every
-   dinosaur drops some. It is grown in about 25 minutes, sooner if fed. More trust makes it stronger.
-   Or win over a wild plant eater: sneak up with food in your hand and feed it every 30 seconds, about nine times. Raptors only from the egg.
+3. **Raise it.** The hatchling follows whoever is closest. Plant eaters like cycads, horsetails, ferns and giant leaves; raptors and T. rexes want meat, Pteranodons fish or meat, and every
+   dinosaur drops some meat. It is grown in about 25 minutes, a T. rex in about 40, sooner if fed. More trust makes it stronger.
+   Or win over a wild plant eater: sneak up with food in your hand and feed it every 30 seconds, about nine times. Raptors, Pteranodons and T. rexes only from the egg.
 4. **Orders.** Sneak and click with an empty hand: follow, stay, wander. Both players can give orders and ride.
 5. **Saddle** a grown tame one, two seats each; shears take it off.
 
@@ -54,6 +57,38 @@ Use a new world: nests are placed when the land is made.
 | Triceratops | bone, planks, bone / hide, hide, hide / hide, gap, hide | charge | horns |
 | Parasaurolophus, the fastest | bone, string, bone / hide, hide, hide / string, gap, string | long leap | a call: hunters within 64 blocks glow |
 | Ankylosaurus, slow and tough | bone, planks, bone / planks, planks, planks / hide, hide, hide | drops flat, armour covers you both | tail club, sides and back |
+| Brachiosaurus, a walking lookout tower | bone, wool, bone / planks, chest, planks / hide, hide, hide | rears up and stomps | look-out: smoke rises over nests with eggs within 240 blocks |
+| Pteranodon, flies | bone, string, bone / string, hide, string / hide, gap, hide | takes off, climbs | claws |
+| Tyrannosaurus | iron, bone, iron / hide, hide, hide / hide, string, hide | a roar: everything wild within 30 blocks runs | bite |
+
+On the Brachiosaurus you sit side by side, and the inventory key opens its 54 cargo slots.
+
+**The T. rex nest.** Rare, in a clearing full of bones deep in the jungle, at least 330 blocks from the start, with a parent guarding two eggs.
+Once the journal has the other six species, the T. rex page gives the way to the nearest nest. A wild T. rex cannot pass by meat on the ground:
+it stops to eat for about 5 seconds, then leaves you alone for a while. One of you feeds it, the other takes the egg.
+
+**Places.** Four kinds, rare and far apart. Both players share what is found, and the journal keeps the way back.
+
+| Place | What is there |
+| --- | --- |
+| Research camp | tents, a lookout tower, barrels with supplies, loose pages. An old map in the journal shows the nearest one from the start |
+| Tar pit | tar that slows whoever wades in, players and dinosaurs alike; brush the suspicious gravel for fossils |
+| The Titan | a skeleton about 90 blocks long that you can walk and fly through |
+| Hidden valley | green land in a ring of cliffs, plant eaters only, with a hut. Fly over the cliffs, or find the one crack in the rock |
+
+There are eight loose pages. They always come in order, and pages 2, 3 and 5 say where the nearest tar pit, Titan and valley are.
+
+**Making it yours.** These also work in worlds you already have.
+
+| What | How |
+| --- | --- |
+| A name | Click a tame one with a name tag and write it. Hide and string make a name tag |
+| Saddle colours | Click a saddled one with any dye, or dye the saddle on a crafting table. A cauldron washes it |
+| Feeding trough | Logs: log, gap, log / log, log, log. Fill it with plants or meat; tame ones within 18 blocks come when they get hungry. Troughs in a row join up |
+| Nest bed | hide, hide, hide / three leafy plants / three sticks. Two side by side make one nest for two. Tame ones within 20 blocks heal overnight |
+
+**Flying.** Jump takes off, then it goes where you look. Forward beats the wings, sprint beats them harder, no key glides, looking down gathers
+speed, back slows down to land. Whoever lets go in the air floats down. A tame one flies after you when you are far away or in the air yourself.
 
 A tame Parasaurolophus also calls by itself when hunters come near. A grown raptor attacks what you attack or what attacks you, and brings you the loot.
 

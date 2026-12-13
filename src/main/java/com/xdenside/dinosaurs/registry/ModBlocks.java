@@ -3,10 +3,15 @@ package com.xdenside.dinosaurs.registry;
 import com.xdenside.dinosaurs.DinosaursMod;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
 import com.xdenside.dinosaurs.entity.dinosaur.Species;
+import com.xdenside.dinosaurs.home.NestBedBlock;
+import com.xdenside.dinosaurs.home.TroughBlock;
+import com.xdenside.dinosaurs.home.TroughBlockEntity;
 import com.xdenside.dinosaurs.nest.EggBlock;
 import com.xdenside.dinosaurs.nest.EggBlockEntity;
 import com.xdenside.dinosaurs.nest.NestBlock;
+import com.xdenside.dinosaurs.journal.LoosePageBlock;
 import com.xdenside.dinosaurs.world.SprayBlock;
+import com.xdenside.dinosaurs.world.TarBlock;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -67,6 +72,23 @@ public final class ModBlocks {
     public static final DeferredBlock<BushBlock> GIANT_LEAF = BLOCKS.registerBlock("giant_leaf",
             BushBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.FERN));
 
+    // Places
+    public static final DeferredBlock<TarBlock> TAR = BLOCKS.registerBlock("tar", TarBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.8F).sound(SoundType.HONEY_BLOCK).noOcclusion()
+                    .isViewBlocking((state, level, pos, box) -> false).isSuffocating((state, level, pos) -> false));
+    public static final DeferredBlock<RotatedPillarBlock> ANCIENT_BONE = BLOCKS.registerBlock("ancient_bone", RotatedPillarBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK));
+    public static final DeferredBlock<LoosePageBlock> LOOSE_PAGE = BLOCKS.registerBlock("loose_page", LoosePageBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND).instabreak().sound(SoundType.GRASS).noOcclusion().noCollision()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+
+    // Home
+    public static final DeferredBlock<TroughBlock> TROUGH = BLOCKS.registerBlock("trough", TroughBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.5F).sound(SoundType.WOOD).noOcclusion().ignitedByLava());
+    public static final DeferredBlock<NestBedBlock> NEST_BED = BLOCKS.registerBlock("nest_bed", NestBedBlock::new,
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.4F).sound(SoundType.ROOTED_DIRT).noOcclusion()
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.POPPED));
+
     private static final Map<DinosaurSpecies, DeferredBlock<NestBlock>> ALL_NESTS = new LinkedHashMap<>();
     private static final Map<DinosaurSpecies, DeferredBlock<EggBlock>> ALL_EGGS = new LinkedHashMap<>();
     /** The kinds that nest, and so can be raised. */
@@ -74,7 +96,8 @@ public final class ModBlocks {
     public static final Map<DinosaurSpecies, DeferredBlock<EggBlock>> EGGS = Collections.unmodifiableMap(ALL_EGGS);
 
     static {
-        for (DinosaurSpecies species : List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.VELOCIRAPTOR)) {
+        for (DinosaurSpecies species : List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.VELOCIRAPTOR,
+                Species.BRACHIOSAURUS, Species.PTERANODON, Species.TYRANNOSAURUS)) {
             ALL_NESTS.put(species, BLOCKS.registerBlock(species.id() + "_nest", props -> new NestBlock(species, props),
                     () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.ROOTED_DIRT).noOcclusion()));
             ALL_EGGS.put(species, BLOCKS.registerBlock(species.id() + "_egg", props -> new EggBlock(species, props),
@@ -89,6 +112,9 @@ public final class ModBlocks {
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, DinosaursMod.MOD_ID);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EggBlockEntity>> EGG_ENTITY = BLOCK_ENTITIES.register("egg",
             () -> new BlockEntityType<>(EggBlockEntity::new, EGGS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TroughBlockEntity>> TROUGH_ENTITY = BLOCK_ENTITIES.register("trough",
+            () -> new BlockEntityType<>(TroughBlockEntity::new, TROUGH.get()));
 
     private static DeferredBlock<RotatedPillarBlock> log(String name, MapColor color) {
         return BLOCKS.registerBlock(name, RotatedPillarBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(color));

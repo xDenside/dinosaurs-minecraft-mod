@@ -2,6 +2,7 @@ package com.xdenside.dinosaurs.client.model;
 
 import static com.xdenside.dinosaurs.client.model.Motion.curve;
 import static com.xdenside.dinosaurs.client.model.Motion.rad;
+import static com.xdenside.dinosaurs.client.model.Motion.size;
 
 import com.xdenside.dinosaurs.client.renderer.HeavyRenderState;
 import net.minecraft.client.model.EntityModel;
@@ -20,6 +21,7 @@ public class BrachiosaurusModel extends EntityModel<HeavyRenderState> {
     private final ModelPart[] neck = new ModelPart[6];
     private final ModelPart head;
     private final ModelPart jaw;
+    private final ModelPart saddle;
     private final ModelPart[] tail = new ModelPart[6];
     private final QuadrupedLeg leftFront;
     private final QuadrupedLeg rightFront;
@@ -36,6 +38,7 @@ public class BrachiosaurusModel extends EntityModel<HeavyRenderState> {
         }
         head = parent.getChild("head");
         jaw = head.getChild("jaw");
+        saddle = body.getChild("saddle");
         parent = body;
         for (int i = 0; i < tail.length; i++) {
             parent = tail[i] = parent.getChild("tail" + (i + 1));
@@ -57,6 +60,13 @@ public class BrachiosaurusModel extends EntityModel<HeavyRenderState> {
         float age = s.ageInTicks;
         float walk = s.stride;
         float step = s.gait * Mth.TWO_PI;
+
+        saddle.visible = s.saddled;
+        if (s.baby > 0) {       // a short neck, a big head and hardly any tail
+            size(neck[0], 1 - 0.28F * s.baby);
+            size(head, 1 + 1.1F * s.baby);
+            size(tail[0], 1 - 0.3F * s.baby);
+        }
 
         float bob = Mth.sin(step * 2) * 1.4F * walk - 1.5F * walk + Mth.sin(age * 0.04F) * 0.5F;
         body.zRot += Mth.sin(step) * 0.028F * walk;

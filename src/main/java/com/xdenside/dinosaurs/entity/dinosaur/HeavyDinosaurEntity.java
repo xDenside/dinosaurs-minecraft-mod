@@ -206,6 +206,10 @@ public abstract class HeavyDinosaurEntity extends DinosaurEntity {
         return mood() != Mood.CALM;
     }
 
+    protected boolean breaks(BlockState state) {
+        return state.is(BREAKS);
+    }
+
     /** Degrees per tick the body can swing round. */
     protected float turnLimit() {
         return switch (mood()) {
@@ -225,7 +229,7 @@ public abstract class HeavyDinosaurEntity extends DinosaurEntity {
         for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(box.minX), Mth.floor(box.minY + 0.1), Mth.floor(box.minZ),
                 Mth.floor(box.maxX), Mth.floor(box.maxY), Mth.floor(box.maxZ))) {
             BlockState state = level.getBlockState(pos);
-            if (state.is(BREAKS)) {
+            if (breaks(state)) {
                 level.destroyBlock(pos, random.nextInt(4) == 0, this);
             }
         }

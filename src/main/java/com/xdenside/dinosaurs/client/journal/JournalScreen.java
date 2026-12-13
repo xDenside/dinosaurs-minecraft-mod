@@ -1,0 +1,376 @@
+package com.xdenside.dinosaurs.client.journal;
+
+import com.xdenside.dinosaurs.DinosaursMod;
+import com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies;
+import com.xdenside.dinosaurs.entity.dinosaur.Species;
+import com.xdenside.dinosaurs.journal.JournalNotes;
+import com.xdenside.dinosaurs.journal.Note;
+import com.xdenside.dinosaurs.world.Bearing;
+import com.xdenside.dinosaurs.world.site.Site;
+import java.util.List;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.PageButton;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+
+/**
+ * The open journal: contents, how to raise an animal, then two pages for each species. An animal nobody has seen is a
+ * shadow on the paper, one that was seen is a sketch, and one that has been tamed is painted.
+ */
+public final class JournalScreen extends Screen {
+    private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS,
+            Species.VELOCIRAPTOR, Species.PTERANODON, Species.TYRANNOSAURUS);
+    private static final Identifier BOOK = DinosaursMod.id("textures/gui/journal/book.png");
+    private static final int WIDTH = 320;
+    private static final int HEIGHT = 208;
+    private static final int PAGE = 130;         // width of the text
+    private static final int LEFT = 17;
+    private static final int RIGHT = 174;
+    private static final int TOP = 15;
+    private static final int LINE = 9;
+    private static final int INK = 0xFF3A261A;
+    private static final int RED = 0xFF8C3420;
+    private static final int FADED = 0xFF8D7150;
+    private static final int RULE = 0x66805F3C;
+    private static final int FIRST = 3;          // spreads before the animals
+    private static final int PLACES = FIRST + 7;     // after the seven animals in ORDER
+    private static final int LOOSE = PLACES + 2;
+    private static final int LAST = LOOSE + 1;
+    private static final int ROW = 16;
+
+    private static int spread;
+
+    private int x0;
+    private int y0;
+    private PageButton back;
+    private PageButton forward;
+
+    JournalScreen() {
+        super(Component.translatable("item.dinosaurs.field_journal"));
+    }
+
+    static void turnTo(DinosaurSpecies species) {
+        spread = FIRST + ORDER.indexOf(species);
+    }
+
+    static void turnTo(Site place) {
+        spread = PLACES + JournalNotes.PLACES.indexOf(place) / 2;
+    }
+
+    static void turnToPage(int number) {
+        spread = LOOSE + (number - 1) / 4;
+    }
+
+    /** Opens the book at this spread; for pictures. */
+    public static void open(int at) {
+        spread = at;
+        JournalClient.open();
+    }
+
+    @Override
+    protected void init() {
+        x0 = (width - WIDTH) / 2;
+        y0 = (height - HEIGHT) / 2;
+        back = addRenderableWidget(new PageButton(x0 + 14, y0 + 181, false, button -> turn(-1), true));
+        forward = addRenderableWidget(new PageButton(x0 + WIDTH - 37, y0 + 181, true, button -> turn(1), true));
+        turn(0);
+    }
+
+    private void turn(int by) {
+        spread = Mth.clamp(spread + by, 0, LAST);
+        back.visible = spread > 0;
+        forward.visible = spread < LAST;
+    }
+
+    private void turnWithSound(int by) {
+        int before = spread;
+        turn(by);
+        if (before != spread) {
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1));
+        }
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
+        turnWithSound(scrollY < 0 ? 1 : -1);
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (JournalClient.KEY.matches(event) || minecraft.options.keyInventory.matches(event)) {
+            onClose();
+            return true;
+        }
+        if (minecraft.options.keyLeft.matches(event) || minecraft.options.keyRight.matches(event)) {
+            turnWithSound(minecraft.options.keyRight.matches(event) ? 1 : -1);
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
+        int row = spread == 0 ? row(event.x(), event.y()) : -1;
+        if (row >= 0) {
+            turnWithSound(row < ORDER.size() ? FIRST + row : row == ORDER.size() ? PLACES : LOOSE);
+            return true;
+        }
+        return super.mouseClicked(event, twice);
+    }
+
+    /** The line of the contents under the mouse, or -1. */
+    private int row(double x, double y) {
+        int row = Mth.floor((y - y0 - TOP - 18) / ROW);
+        return x >= x0 + RIGHT && x < x0 + RIGHT + PAGE && row >= 0 && row < ORDER.size() + 2 ? row : -1;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+
+    @Override
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractBackground(graphics, mouseX, mouseY, a);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK, x0, y0, 0, 0, WIDTH, HEIGHT, 512, 256);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        JournalNotes notes = JournalClient.notes;
+        switch (spread) {
+            case 0 -> contents(graphics, notes, mouseX, mouseY);
+            case 1 -> {
+                int y = title(graphics, LEFT, say("care"));
+                for (String part : new String[] {"egg", "warm", "feed"}) {
+                    y = part(graphics, LEFT, y, part);
+                }
+                y = title(graphics, RIGHT, say("care.later"));
+                for (String part : new String[] {"trust", "orders", "saddle"}) {
+                    y = part(graphics, RIGHT, y, part);
+                }
+            }
+            case 2 -> {
+                int y = title(graphics, LEFT, say("home"));
+                y = part(graphics, LEFT, y, "name");
+                part(graphics, LEFT, y, "dye");
+                y = title(graphics, RIGHT, say("home.build"));
+                y = part(graphics, RIGHT, y, "trough");
+                part(graphics, RIGHT, y, "bed");
+            }
+            case PLACES, PLACES + 1 -> {
+                int i = (spread - PLACES) * 2;
+                place(graphics, notes, JournalNotes.PLACES.get(i), LEFT, mouseX, mouseY);
+                place(graphics, notes, JournalNotes.PLACES.get(i + 1), RIGHT, mouseX, mouseY);
+            }
+            case LOOSE, LAST -> loose(graphics, notes);
+            default -> animal(graphics, notes, ORDER.get(spread - FIRST), mouseX, mouseY);
+        }
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+    }
+
+    // --- pages ------------------------------------------------------------------------------------------------------
+
+    private void contents(GuiGraphicsExtractor graphics, JournalNotes notes, int mouseX, int mouseY) {
+        int y = title(graphics, LEFT, getTitle());
+        picture(graphics, "triceratops", "painted", LEFT + 1, y);
+        y += 84;
+        int found = ORDER.stream().mapToInt(notes::count).sum() + notes.places() + notes.pages();
+        int most = ORDER.stream().mapToInt(JournalNotes::most).sum() + JournalNotes.PLACES.size() + JournalNotes.PAGES;
+        y = write(graphics, LEFT, y, say("progress", found, most), FADED) + 5;
+        heading(graphics, LEFT, y, say("next"));
+        write(graphics, LEFT, y + 11, say("next." + next(notes), notes.othersSeen()), INK);
+
+        y = title(graphics, RIGHT, say("contents"));
+        int over = row(mouseX, mouseY);
+        for (int i = 0; i < ORDER.size(); i++) {
+            DinosaurSpecies species = ORDER.get(i);
+            int at = y0 + TOP + 18 + i * ROW;
+            boolean seen = notes.has(species, Note.SEEN);
+            graphics.text(font, seen ? name(species) : say("unknown"), x0 + RIGHT, at + 3, over == i ? RED : seen ? INK : FADED, false);
+            int x = x0 + RIGHT + PAGE - JournalNotes.most(species) * 6;
+            for (Note note : Note.values()) {
+                if (note.fits(species)) {
+                    boolean done = notes.has(species, note);
+                    graphics.fill(x, at + 4, x + 4, at + 8, done ? RED : 0x55805F3C);
+                    x += 6;
+                }
+            }
+            graphics.fill(x0 + RIGHT, at + ROW - 2, x0 + RIGHT + PAGE, at + ROW - 1, RULE);
+        }
+        tally(graphics, ORDER.size(), say("places"), notes.places(), JournalNotes.PLACES.size(), over);
+        tally(graphics, ORDER.size() + 1, say("pages"), notes.pages(), JournalNotes.PAGES, over);
+    }
+
+    private void tally(GuiGraphicsExtractor graphics, int row, Component text, int found, int most, int over) {
+        int at = y0 + TOP + 18 + row * ROW;
+        graphics.text(font, text, x0 + RIGHT, at + 3, over == row ? RED : INK, false);
+        for (int i = 0; i < most; i++) {
+            int x = x0 + RIGHT + PAGE - (most - i) * 6;
+            graphics.fill(x, at + 4, x + 4, at + 8, i < found ? RED : 0x55805F3C);
+        }
+        graphics.fill(x0 + RIGHT, at + ROW - 2, x0 + RIGHT + PAGE, at + ROW - 1, RULE);
+    }
+
+    /** What to try next, so that nobody has to look anything up. */
+    private static String next(JournalNotes notes) {
+        boolean king = notes.has(Species.TYRANNOSAURUS, Note.NEST);
+        if (notes.othersSeen() == 0) {
+            return "look";
+        }
+        if (!notes.any(Note.FRIEND)) {
+            return "friend";
+        }
+        if (!notes.any(Note.RIDDEN)) {
+            return "ride";
+        }
+        if (!notes.has(Site.CAMP)) {
+            return "camp";
+        }
+        if (notes.othersSeen() < ORDER.size() - 1) {
+            return "see";
+        }
+        if (!king) {
+            return "lair";
+        }
+        if (notes.has(Species.TYRANNOSAURUS, Note.RIDDEN) && notes.places() + notes.pages() < JournalNotes.PLACES.size() + JournalNotes.PAGES) {
+            return "places";
+        }
+        return notes.has(Species.TYRANNOSAURUS, Note.RIDDEN) ? ORDER.stream().allMatch(species -> notes.count(species) == JournalNotes.most(species)) ? "done" : "rest"
+                : notes.has(Species.TYRANNOSAURUS, Note.FRIEND) ? "raise" : "egg";
+    }
+
+    private void animal(GuiGraphicsExtractor graphics, JournalNotes notes, DinosaurSpecies species, int mouseX, int mouseY) {
+        boolean seen = notes.has(species, Note.SEEN);
+        boolean tame = notes.has(species, Note.FRIEND);
+        String id = species.id();
+        int y = title(graphics, LEFT, seen ? name(species) : say("unknown"));
+        picture(graphics, id, tame ? "painted" : seen ? "sketch" : "shape", LEFT + 1, y);
+        y += 84;
+        for (Note note : Note.values()) {
+            if (!note.fits(species)) {
+                continue;
+            }
+            JournalNotes.Entry entry = notes.entries().get(note.key(species));
+            graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK, x0 + LEFT, y0 + y, entry == null ? 0 : 16, 212, 11, 11, 512, 256);
+            graphics.text(font, say("note." + note.id()), x0 + LEFT + 15, y0 + y + 2, entry == null ? FADED : INK, false);
+            if (entry != null && mouseX >= x0 + LEFT && mouseX < x0 + LEFT + PAGE && mouseY >= y0 + y && mouseY < y0 + y + 12) {
+                graphics.setTooltipForNextFrame(say("by", entry.who(), entry.day()), mouseX, mouseY);
+            }
+            y += 13;
+        }
+
+        y = TOP;
+        if (!seen) {
+            y = section(graphics, y, say("where"), say("where." + id));
+        } else {
+            y = section(graphics, y, say("about"), say("about." + id));
+            if (species != Species.TYRANNOSAURUS || tame) {
+                y = section(graphics, y, say("win"), say("win." + id));
+            }
+            if (tame && Note.RIDDEN.fits(species)) {
+                section(graphics, y, say("ride"), say("ride." + id));
+            }
+        }
+        if (species == Species.TYRANNOSAURUS && !tame) {
+            lair(graphics, notes, y);
+        }
+    }
+
+    private void lair(GuiGraphicsExtractor graphics, JournalNotes notes, int y) {
+        if (notes.lair().isEmpty()) {
+            section(graphics, y, say("lair"), say("lair.unknown", notes.othersSeen(), ORDER.size() - 1));
+            return;
+        }
+        var lair = notes.lair().get();
+        var player = minecraft.player;
+        y = section(graphics, y, say("lair"), say("lair.known", Bearing.distance(0, 0, lair), Bearing.way(0, 0, lair)));
+        y = write(graphics, RIGHT, y - 4, say("lair.here", Bearing.distance(player.getX(), player.getZ(), lair), Bearing.way(player.getX(), player.getZ(), lair)), RED) + 5;
+        section(graphics, y, say("plan"), say("plan.text"));
+    }
+
+    /** Faint until somebody has been there. */
+    private void place(GuiGraphicsExtractor graphics, JournalNotes notes, Site place, int x, int mouseX, int mouseY) {
+        boolean found = notes.has(place);
+        BlockPos lead = notes.leads().get(JournalNotes.key(place));
+        int y = title(graphics, x, found || lead != null ? say("place." + place.id()) : say("place.unknown"));
+        picture(graphics, place.id(), found ? "painted" : "shape", x + 1, y);
+        y += 84;
+        if (lead != null) {
+            y = write(graphics, x, y, say("lair.here", Bearing.distance(minecraft.player.getX(), minecraft.player.getZ(), lead),
+                    Bearing.way(minecraft.player.getX(), minecraft.player.getZ(), lead)), RED) + 2;
+        }
+        write(graphics, x, y, found ? say("place." + place.id() + ".about") : lead != null ? say("place." + place.id() + ".lead") : say("place.unheard"), found || lead != null ? INK : FADED);
+        JournalNotes.Entry entry = notes.entries().get(JournalNotes.key(place));
+        if (entry != null && mouseX >= x0 + x && mouseX < x0 + x + PAGE && mouseY >= y0 + TOP && mouseY < y0 + TOP + 97) {
+            graphics.setTooltipForNextFrame(say("by", entry.who(), entry.day()), mouseX, mouseY);
+        }
+    }
+
+    private void loose(GuiGraphicsExtractor graphics, JournalNotes notes) {
+        title(graphics, LEFT, say("pages"));
+        title(graphics, RIGHT, say("pages.whose"));
+        int first = (spread - LOOSE) * 4 + 1;
+        for (int i = 0; i < 4; i++) {
+            int x = i < 2 ? LEFT : RIGHT;
+            int y = TOP + 17 + i % 2 * 74;
+            boolean found = notes.pages() >= first + i;
+            graphics.text(font, say("page", first + i), x0 + x, y0 + y, found ? RED : FADED, false);
+            write(graphics, x, y + 10, found ? say("page." + (first + i)) : say("page.missing"), found ? INK : FADED);
+        }
+    }
+
+    // --- pen and paper ----------------------------------------------------------------------------------------------
+
+    private static Component say(String key, Object... with) {
+        return Component.translatable("journal.dinosaurs." + key, with);
+    }
+
+    private static Component name(DinosaurSpecies species) {
+        return Component.translatable("entity.dinosaurs." + species.id());
+    }
+
+    private int title(GuiGraphicsExtractor graphics, int x, Component text) {
+        graphics.text(font, text, x0 + x + (PAGE - font.width(text)) / 2, y0 + TOP, RED, false);
+        graphics.fill(x0 + x + 8, y0 + TOP + 11, x0 + x + PAGE - 8, y0 + TOP + 12, RULE);
+        return TOP + 17;
+    }
+
+    private void heading(GuiGraphicsExtractor graphics, int x, int y, Component text) {
+        graphics.text(font, text, x0 + x, y0 + y, RED, false);
+    }
+
+    private int part(GuiGraphicsExtractor graphics, int x, int y, String key) {
+        heading(graphics, x, y, say("care." + key));
+        return write(graphics, x, y + 10, say("care." + key + ".text"), INK) + 5;
+    }
+
+    private int section(GuiGraphicsExtractor graphics, int y, Component heading, Component text) {
+        heading(graphics, RIGHT, y, heading);
+        return write(graphics, RIGHT, y + 10, text, INK) + 5;
+    }
+
+    private int write(GuiGraphicsExtractor graphics, int x, int y, Component text, int colour) {
+        for (FormattedCharSequence line : font.split(text, PAGE)) {
+            graphics.text(font, line, x0 + x, y0 + y, colour, false);
+            y += LINE;
+        }
+        return y;
+    }
+
+    /** Drawn at twice the size it is shown. */
+    private void picture(GuiGraphicsExtractor graphics, String animal, String kind, int x, int y) {
+        Identifier file = DinosaursMod.id("textures/gui/journal/" + animal + "_" + kind + ".png");
+        graphics.blit(file, x0 + x, y0 + y, x0 + x + 128, y0 + y + 80, 0, 1, 0, 1);
+    }
+}

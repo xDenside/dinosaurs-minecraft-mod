@@ -31,4 +31,14 @@ def mats(ground, motif, trim, design):
     def roll(bone, box, side, x, y, z, fine, n1, n2, up):
         tie = (np.abs(np.abs(x) - box.w / 2 + 3) < 1) & (side not in ('west', 'east'))
         return np.where(tie[..., None], LEATHER[0], ramp([motif[1], motif[0], trim[1]], 0.5 + fine * 0.9 - (side == 'bottom') * 0.5))
-    return {'blanket': cloth, 'leather': leather, 'strap': strap, 'wood': wood, 'roll': roll, 'bone': BONE}
+    def beam(bone, box, side, x, y, z, fine, n1, n2, up): return wood(bone, box, side, x, y, z, fine, n1, n2, up) * 0.78
+    def chest(bone, box, side, x, y, z, fine, n1, n2, up):
+        a = (x if side not in ('west', 'east') else z); lid = np.floor(y - box.y) == np.floor(box.h * 0.6)
+        e, _ = edges(box, side, x, y, z); hoop = (np.floor(np.abs(a - (box.x + box.w / 2 if side not in ('west', 'east') else box.z + box.d / 2))) == 3)
+        c = ramp([(74, 50, 30), (104, 72, 42), (134, 94, 56), (158, 114, 70)], 1.7 + (fine - 0.5) * 0.9 + (n1 - 0.5) - (e < 1) * 1.3)
+        return np.where((lid & (side not in ('top', 'bottom')))[..., None], (44, 30, 20), np.where(hoop[..., None], LEATHER[0], c))
+    def flag(bone, box, side, x, y, z, fine, n1, n2, up):
+        u, v = z - box.z, y - box.y; point = u > box.d - np.abs(v - box.h / 2) * 0.0 - 1
+        c = np.where((fine < 0.6)[..., None], trim[0], trim[1]); ring = np.abs(np.hypot(u - box.d * 0.45, v - box.h / 2) - 3.4) < 0.8; line = (np.abs(v - box.h / 2) > box.h / 2 - 2) & (np.abs(v - box.h / 2) < box.h / 2 - 1)
+        return np.where((ring | line | (np.hypot(u - box.d * 0.45, v - box.h / 2) < 1.3))[..., None], motif[0], c)
+    return {'beam': beam, 'chest': chest, 'flag': flag, 'blanket': cloth, 'leather': leather, 'strap': strap, 'wood': wood, 'roll': roll, 'bone': BONE}

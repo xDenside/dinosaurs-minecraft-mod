@@ -3,6 +3,9 @@ package com.xdenside.dinosaurs;
 import com.xdenside.dinosaurs.config.DinoConfig;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEvents;
 import com.xdenside.dinosaurs.entity.dinosaur.MountEntity;
+import com.xdenside.dinosaurs.journal.FieldJournal;
+import com.xdenside.dinosaurs.network.JournalSync;
+import com.xdenside.dinosaurs.network.NameDinosaur;
 import com.xdenside.dinosaurs.network.RideAttack;
 import com.xdenside.dinosaurs.registry.ModBlocks;
 import com.xdenside.dinosaurs.registry.ModCreativeTabs;
@@ -15,6 +18,7 @@ import com.xdenside.dinosaurs.world.ModWorldgen;
 import com.xdenside.dinosaurs.world.SpawnVista;
 import com.xdenside.dinosaurs.world.VolcanoPlume;
 import com.xdenside.dinosaurs.world.Wildlife;
+import com.xdenside.dinosaurs.world.site.Sites;
 import com.mojang.logging.LogUtils;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -47,14 +51,21 @@ public final class DinosaursMod {
 
         CompanionTests.register(modBus);
         modBus.addListener(RideAttack::register);
+        modBus.addListener(JournalSync::register);
+        modBus.addListener(NameDinosaur::register);
 
         NeoForge.EVENT_BUS.addListener(SpawnVista::onCreateSpawn);
         NeoForge.EVENT_BUS.addListener(SpawnVista::onServerStarted);
         NeoForge.EVENT_BUS.addListener(Wildlife::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(Wildlife::onLevelTick);
         NeoForge.EVENT_BUS.addListener(Wildlife::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(Sites::onChunkLoad);
+        NeoForge.EVENT_BUS.addListener(Sites::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(Sites::onLevelUnload);
         NeoForge.EVENT_BUS.addListener(VolcanoPlume::onLevelTick);
         NeoForge.EVENT_BUS.addListener(MountEntity::shelterRiders);
+        NeoForge.EVENT_BUS.addListener(FieldJournal::onLogin);
+        NeoForge.EVENT_BUS.addListener(FieldJournal::onPlayerTick);
 
         // Synced: the world host's toggles apply to both players.
         container.registerConfig(ModConfig.Type.SYNCED, DinoConfig.SPEC);

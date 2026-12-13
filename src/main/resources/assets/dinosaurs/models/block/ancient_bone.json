@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "dinosaurs:block/ancient_bone_side",
+    "end": "dinosaurs:block/ancient_bone_top"
+  }
+}

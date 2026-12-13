@@ -1,0 +1,72 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+subject brachiosaurus
+wait 60
+cmd kill @e[type=!player]
+cmd difficulty peaceful
+cmd tp @a 0 156 0
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 30
+cmd summon dinosaurs:brachiosaurus -30 151 -40 {Rotation:[0f,0f]}
+cmd gamemode creative @a
+cmd tp @a -26 151 -40
+wait 10
+ride
+wait 5
+cmd summon villager -30 155 -40 {NoAI:1b,Tags:["mate"]}
+wait 3
+cmd execute as @e[tag=mate] run ride @s mount @e[type=dinosaurs:brachiosaurus,limit=1]
+camera THIRD_PERSON_BACK
+wait 20
+turn 30 14
+shot tower_back
+keys forward
+wait 60
+where
+shot tower_walk
+keys forward sprint
+wait 60
+where
+keys none
+camera THIRD_PERSON_FRONT
+turn 30 10
+wait 40
+shot tower_front
+camera FIRST_PERSON
+wait 5
+shot tower_first
+turn 80 12
+wait 5
+shot tower_first2
+cmd execute as @e[type=dinosaurs:brachiosaurus] at @s run summon pig ~4 ~ ~3
+camera THIRD_PERSON_BACK
+keys jump
+wait 5
+keys none
+burst tower_stomp 10 5
+wait 70
+hud on
+gore
+wait 12
+shot tower_look
+hud off
+cmd execute as @a at @s run ride @s dismount
+wait 10
+orbit 70 13 4
+wait 10
+shot tower_side
+orbit 140 12 7
+wait 10
+shot tower_rear
+orbit off
+camera FIRST_PERSON
+cmd kill @e[type=!player]
+cmd tp @a 0 151 -20
+hatch 0 0:0
+wait 25
+orbit 55 4 0
+wait 10
+shot baby_brachio

@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.xdenside.dinosaurs.registry.ModBlocks;
 import com.xdenside.dinosaurs.world.delta.DeltaWorld;
+import com.xdenside.dinosaurs.world.site.Sites;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
@@ -48,6 +49,9 @@ public record WildernessFeature(Kind kind) implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        if (kind != Kind.WATERFALL && Sites.isClearing(DeltaWorld.terrain(level.getLevel()), origin.getX(), origin.getZ())) {
+            return false;
+        }
         return switch (kind) {
             case WATERFALL -> waterfall(level, random, origin);
             case BOULDERS -> boulders(level, random, origin);
@@ -281,8 +285,8 @@ public record WildernessFeature(Kind kind) implements Feature {
                 return false;
             }
         }
-        BlockState along = Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, way.getAxis());
-        BlockState up = Blocks.BONE_BLOCK.defaultBlockState();
+        BlockState along = ModBlocks.ANCIENT_BONE.get().defaultBlockState().setValue(RotatedPillarBlock.AXIS, way.getAxis());
+        BlockState up = ModBlocks.ANCIENT_BONE.get().defaultBlockState();
         BlockState across = up.setValue(RotatedPillarBlock.AXIS, side.getAxis());
         for (int d = -12; d <= 13; d++) {
             // the spine arches over the ribs and sinks into the ground at both ends

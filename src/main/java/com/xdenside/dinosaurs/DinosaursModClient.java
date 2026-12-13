@@ -2,9 +2,11 @@ package com.xdenside.dinosaurs;
 
 import com.xdenside.dinosaurs.client.AirParticle;
 import com.xdenside.dinosaurs.client.ModModelLayers;
+import com.xdenside.dinosaurs.client.NameScreen;
 import com.xdenside.dinosaurs.client.CameraShake;
 import com.xdenside.dinosaurs.client.Footsteps;
 import com.xdenside.dinosaurs.client.RideControls;
+import com.xdenside.dinosaurs.client.journal.JournalClient;
 import com.xdenside.dinosaurs.client.model.AnkylosaurusModel;
 import com.xdenside.dinosaurs.client.model.BrachiosaurusModel;
 import com.xdenside.dinosaurs.client.model.ParasaurolophusModel;
@@ -15,6 +17,7 @@ import com.xdenside.dinosaurs.client.model.VelociraptorModel;
 import com.xdenside.dinosaurs.client.dev.ShotRunner;
 import com.xdenside.dinosaurs.client.renderer.HeavyDinosaurRenderer;
 import com.xdenside.dinosaurs.client.renderer.HeavyRenderState;
+import com.xdenside.dinosaurs.entity.dinosaur.CompanionEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEntity;
 import com.xdenside.dinosaurs.registry.ModEntities;
 import com.xdenside.dinosaurs.registry.ModParticles;
@@ -47,6 +50,8 @@ public final class DinosaursModClient {
         CameraShake.register();
         Footsteps.register();
         RideControls.register();
+        JournalClient.register(modBus);
+        CompanionEntity.namer = NameScreen::open;
         if (!FMLEnvironment.isProduction() && System.getProperty("dinosaurs.shots") != null) {
             ShotRunner.start(System.getProperty("dinosaurs.shots"));
         }

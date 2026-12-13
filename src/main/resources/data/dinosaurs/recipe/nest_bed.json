@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "H": "dinosaurs:dinosaur_hide",
+    "L": "#dinosaurs:nest_lining",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "HHH",
+    "LLL",
+    "SSS"
+  ],
+  "result": {
+    "id": "dinosaurs:nest_bed"
+  }
+}

@@ -2,6 +2,7 @@ package com.xdenside.dinosaurs.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.xdenside.dinosaurs.client.model.VelociraptorModel;
+import com.xdenside.dinosaurs.entity.dinosaur.CompanionEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.HeavyDinosaurEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEntity;
 import net.minecraft.client.model.EntityModel;
@@ -23,6 +24,8 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         this.items = context.getItemModelResolver();
         if (model instanceof VelociraptorModel raptor) {
             addLayer(new MouthLayer<>(this, raptor));
+        } else {
+            addLayer(new ClothLayer<>(this, texture.withPath(path -> path.replace(".png", "_cloth.png"))));
         }
     }
 
@@ -43,6 +46,7 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         state.charge = Mth.lerp(partialTicks, dino.chargeOld, dino.charge);
         state.baby = Mth.clamp((1 - dino.getScale()) / 0.8F, 0, 1);
         state.saddled = dino.isSaddled();
+        state.cloth = dino instanceof CompanionEntity companion ? companion.cloth() : CompanionEntity.UNDYED;
         items.updateForLiving(state.carried, dino.getMainHandItem(), ItemDisplayContext.GROUND, dino);
         state.action = dino.action();
         state.actionTime = dino.actionAnimation.isStarted() ? dino.actionAnimation.getTimeInMillis(state.ageInTicks) / 50F : 0;

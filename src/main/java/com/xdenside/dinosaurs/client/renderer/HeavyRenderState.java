@@ -18,6 +18,8 @@ public class HeavyRenderState extends LivingEntityRenderState {
     /** 1 for a hatchling, 0 for an adult: how childlike the proportions are. */
     public float baby;
     public boolean saddled;
+    /** Colour of the saddle blanket, or -1. */
+    public int cloth = -1;
     /** Carried in its mouth. */
     public final ItemStackRenderState carried = new ItemStackRenderState();
     public Action action = Action.NONE;

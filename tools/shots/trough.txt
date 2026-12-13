@@ -1,0 +1,72 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode creative @a
+cmd setblock 30 151 30 dinosaurs:trough[axis=x,after=true]
+cmd setblock 31 151 30 dinosaurs:trough[axis=x,before=true]
+cmd item replace block 30 151 30 container.0 with dinosaurs:giant_fern 64
+cmd item replace block 31 151 30 container.0 with dinosaurs:dinosaur_meat 64
+cmd summon dinosaurs:triceratops 24 151 36
+cmd summon dinosaurs:velociraptor 38 151 34
+cmd summon dinosaurs:brachiosaurus 18 151 20
+cmd summon dinosaurs:pteranodon 36 151 24
+cmd summon dinosaurs:tyrannosaurus 46 151 26
+cmd tp @a 33 154 41 facing 31 152 30
+wait 5
+subject triceratops
+tame hungry 0.5
+subject velociraptor
+tame hungry 0.5
+subject brachiosaurus
+tame hungry 0.5
+subject pteranodon
+tame hungry 0.5
+subject tyrannosaurus
+tame hungry 0.5
+states
+wait 70
+shot d_eat_a
+wait 60
+shot d_eat_b
+wait 60
+shot d_eat_c
+wait 300
+states
+cmd data get block 30 151 30 Items
+cmd data get block 31 151 30 Items
+shot d_eat_d
+cmd kill @e[type=!player]
+cmd time set 12800
+cmd setblock 0 151 1 dinosaurs:nest_bed[facing=north,part=foot,right=true]
+cmd setblock 1 151 1 dinosaurs:nest_bed[facing=north,part=foot,left=true]
+cmd setblock 0 151 0 dinosaurs:nest_bed[facing=north,part=head,right=true] strict
+cmd setblock 1 151 0 dinosaurs:nest_bed[facing=north,part=head,left=true] strict
+cmd gamemode survival @a
+cmd tp @a 0 151 3
+cmd summon dinosaurs:triceratops -4 151 -3 {Rotation:[-40f,0f]}
+cmd summon dinosaurs:velociraptor 4 151 -2 {Rotation:[40f,0f]}
+cmd gamerule advance_time true
+wait 5
+subject triceratops
+tame hungry 0.4
+subject velociraptor
+tame hungry 0.4
+camera THIRD_PERSON_BACK
+wait 10
+states
+use 0 151 1
+wait 50
+shot d_sleep
+wait 90
+states
+shot d_morning
+cmd time query day

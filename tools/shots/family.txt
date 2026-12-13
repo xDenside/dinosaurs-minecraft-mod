@@ -1,0 +1,103 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode creative @a
+subject triceratops
+cmd summon dinosaurs:triceratops -24 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+wait 5
+tame hungry 1
+dye c74ebd
+subject parasaurolophus
+cmd summon dinosaurs:parasaurolophus -14 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+wait 5
+tame hungry 1
+dye 3ab3da
+subject ankylosaurus
+cmd summon dinosaurs:ankylosaurus -4 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+wait 5
+tame hungry 1
+dye f9801d
+subject tyrannosaurus
+cmd summon dinosaurs:tyrannosaurus 8 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+wait 5
+tame hungry 1
+dye 80c71f
+subject pteranodon
+cmd summon dinosaurs:pteranodon 18 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+wait 5
+tame hungry 1
+dye fed83d
+wait 10
+cmd gamemode spectator @a
+cmd tp @a -12 156 14 facing -12 152 0
+wait 15
+shot d_dye_a
+cmd tp @a 12 156 14 facing 12 152 0
+wait 15
+shot d_dye_b
+subject brachiosaurus
+cmd summon dinosaurs:brachiosaurus 0 151 -40 {NoAI:1b,Rotation:[-60f,0f]}
+wait 5
+tame hungry 1
+dye 8932b8
+cmd tp @a 14 165 -22 facing 0 157 -40
+wait 15
+shot d_dye_c
+subject triceratops
+cmd gamemode creative @a
+cmd tp @a -24 151 8 facing -24 153 0
+name Biscuit
+wait 10
+shot d_named
+hud on
+name
+wait 10
+shot d_screen
+name off
+journal 2
+shot d_journal
+journal off
+hud off
+cmd kill @e[type=!player]
+cmd setblock 30 151 30 dinosaurs:trough[axis=x,after=true]
+cmd setblock 31 151 30 dinosaurs:trough[axis=x,before=true]
+cmd item replace block 30 151 30 container.0 with dinosaurs:giant_fern 64
+cmd item replace block 31 151 30 container.0 with dinosaurs:dinosaur_meat 64
+cmd summon dinosaurs:triceratops 24 151 36
+cmd summon dinosaurs:velociraptor 38 151 34
+cmd summon dinosaurs:brachiosaurus 18 151 20
+cmd summon dinosaurs:pteranodon 36 151 24
+cmd summon dinosaurs:tyrannosaurus 44 151 40
+cmd tp @a 30 151 44 facing 30 152 30
+wait 5
+subject triceratops
+tame hungry 0.5
+subject velociraptor
+tame hungry 0.5
+subject brachiosaurus
+tame hungry 0.5
+subject pteranodon
+tame hungry 0.5
+subject tyrannosaurus
+tame hungry 0.5
+states
+wait 70
+shot d_eat_a
+wait 60
+shot d_eat_b
+wait 60
+shot d_eat_c
+wait 260
+states
+cmd data get block 30 151 30 Items
+cmd data get block 31 151 30 Items
+shot d_eat_d

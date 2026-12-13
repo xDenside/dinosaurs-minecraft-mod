@@ -96,6 +96,8 @@ write('material_rule/delta', seq(
             when(band(0.62, 9), block('moss_block')),
             block('grass_block'))),
         when(UNDER, seq(when(level('shore', -1e6, 0.16), block('sandstone')), block('dirt'))))),
+    # Tall walls reach below what the game takes for the surface; without this they show plain stone.
+    when(no(biome('volcano_slopes')), when(level('slope', 1.0), when(y_above(64), strata))),
     'minecraft:overworld/underground'))
 
 # ---- plants ----------------------------------------------------------------------------------------------------
@@ -203,11 +205,14 @@ make_biome('stone_towers', ['waterfall', 'boulders_many', 'tree_araucaria_sparse
            '#6aa13a', '#478b2d', '#8fbcd4', '#cfd8cc', '#3c8a7a', SMALL + [spawn(PTERA, 3, 5, 5), spawn(RAPTOR, 3, 4, 2), spawn(ANKY, 1, 2, 2)], 'jungle', [POLLEN, ('dinosaurs:mist', 0.0005)], haze=(8, 260))
 make_biome('cloud_highlands', ['waterfall', 'boulders_many', 'tree_redwood_sparse', 'tree_araucaria', 'tree_fern_sparse', 'cycads', 'big_ferns_few', 'meadow_cover', 'fallen_log'],
            '#7ba646', '#568f36', '#9cc4dc', '#d8dedb', '#4a94a0', SMALL + [spawn(BRACHIO, 2, 3, 4), spawn(PTERA, 3, 5, 3), spawn(ANKY, 2, 3, 2)], 'highlands', [('dinosaurs:mist', 0.0004)], temp=0.8, haze=(20, 380))
+make_biome('hidden_valley', ['boulders', 'tree_magnolia_sparse', 'tree_araucaria_sparse', 'tree_fern_sparse', 'tree_canopy_sparse', 'cycads', 'grove_flowers', 'meadow_flowers', 'big_ferns_few', 'meadow_cover',
+           'minecraft:patch_firefly_bush_near_water'], '#9cc653', '#6dab3c', '#93cdf0', '#e8e6c6', '#43a099', SMALL + [spawn(PARA, 3, 5, 5), spawn(TRIKE, 3, 4, 4), spawn(BRACHIO, 1, 2, 2)], 'delta',
+           [('dinosaurs:pollen', 0.008)], haze=(40, 420))
 
-ZONES = ['delta_river', 'cretaceous_delta', 'magnolia_grove', 'jungle_edge', 'volcano_slopes', 'stone_towers', 'cloud_highlands']
+ZONES = ['delta_river', 'cretaceous_delta', 'magnolia_grove', 'jungle_edge', 'volcano_slopes', 'stone_towers', 'cloud_highlands', 'hidden_valley']
 preset = vanilla('world_preset/normal')
 preset['dimensions']['minecraft:overworld']['generator'] = {'type': 'minecraft:noise', 'settings': 'dinosaurs:prehistoric', 'biome_source': {
     'type': 'minecraft:multi_noise', 'biomes': [{'biome': f'dinosaurs:{b}', 'parameters': {'temperature': 0.0, 'humidity': 0.0,
-        'continentalness': i * 0.5 - 1, 'erosion': 0.0, 'weirdness': 0.0, 'depth': 0.0, 'offset': 0.0}} for i, b in enumerate(ZONES)]}}
+        'continentalness': i * 0.25 - 1, 'erosion': 0.0, 'weirdness': 0.0, 'depth': 0.0, 'offset': 0.0}} for i, b in enumerate(ZONES)]}}
 write('world_preset/prehistoric', preset)
 print('ok')

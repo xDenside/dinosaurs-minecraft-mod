@@ -2,6 +2,7 @@ package com.xdenside.dinosaurs.client.model;
 
 import static com.xdenside.dinosaurs.client.model.Motion.curve;
 import static com.xdenside.dinosaurs.client.model.Motion.rad;
+import static com.xdenside.dinosaurs.client.model.Motion.size;
 
 import com.xdenside.dinosaurs.client.renderer.HeavyRenderState;
 import com.xdenside.dinosaurs.entity.dinosaur.ApexPredatorEntity;
@@ -28,6 +29,7 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
     private final ModelPart head;
     private final ModelPart jaw;
     private final ModelPart[] tail = new ModelPart[5];
+    private final ModelPart saddle;
     private final ModelPart leftArm;
     private final ModelPart rightArm;
     private final ModelPart leftForearm;
@@ -40,6 +42,7 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
         root = baked.getChild("root");
         hips = root.getChild("hips");
         torso = hips.getChild("torso");
+        saddle = torso.getChild("saddle");
         chest = torso.getChild("chest");
         neck = chest.getChild("neck");
         neck2 = neck.getChild("neck2");
@@ -68,6 +71,18 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
         float walk = s.stride;
         float step = s.gait * Mth.TWO_PI;
         float breath = Mth.sin(age * 0.07F);
+
+        saddle.visible = s.saddled;
+        if (s.saddled) {        // keeps its head out of the riders' view
+            neck.xRot += rad(13);
+            head.xRot -= rad(9);
+        }
+        if (s.baby > 0) {       // a big head on a short tail
+            size(head, 1 + 0.5F * s.baby);
+            size(tail[0], 1 - 0.28F * s.baby);
+            size(leftArm, 1 + 0.35F * s.baby);
+            size(rightArm, 1 + 0.35F * s.baby);
+        }
 
         // --- weight of the walk: drops after each footfall, rolls over the standing leg
         float bob = (-Mth.cos(step * 2 - 0.6F) * Mth.lerp(s.run, 1.3F, 2.2F) - 0.6F) * walk + s.stalk * -5 + breath * 0.25F;

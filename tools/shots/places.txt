@@ -1,0 +1,61 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 4000
+hud off
+cmd gamemode spectator @a
+site 0 60 40 VALLEY
+wait 400
+site 90 85 70 VALLEY
+wait 60
+shot p_valley_air
+site -60 14 -50 VALLEY
+wait 40
+shot p_valley_ground
+site 10 6 12 VALLEY
+wait 20
+shot p_valley_hut
+site -10 5 -10 VALLEY
+wait 20
+shot p_valley_hut2
+states
+crack 1.6
+wait 120
+crack 1.75
+wait 20
+shot p_crack_out
+crack 1.05
+wait 20
+shot p_crack_in
+site 40 30 40 CAMP
+wait 300
+site 13 17 -15 CAMP
+wait 60
+shot p_camp_air
+site 9 4 12 CAMP
+wait 20
+shot p_camp
+site -12 4 4 CAMP
+wait 20
+shot p_camp_b
+site 40 30 40 TAR_PIT
+wait 300
+site 15 12 13 TAR_PIT
+wait 40
+shot p_tar_air
+site 11 3 -9 TAR_PIT
+wait 20
+shot p_tar
+site 50 50 50 TITAN
+wait 350
+site 30 26 32 TITAN
+wait 60
+shot p_titan_air
+site 42 9 -38 TITAN
+wait 20
+shot p_titan_a
+site -44 6 12 TITAN
+wait 20
+shot p_titan_b
+site 3 3 5 TITAN
+wait 20
+shot p_titan_in

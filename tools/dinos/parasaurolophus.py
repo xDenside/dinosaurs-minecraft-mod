@@ -50,9 +50,10 @@ def face(bone, box, side, x, y, z, t, along, fine, n1, n2):
 def feathers(run, across):
     """Rust cloth with a cream zigzag between ochre lines."""
     band = (across - 28) % 9; zig = np.abs(run % 6 - 3); return np.where((band == 0) | (band == 7), 2, np.where(band - 2 == zig, 1, 0))
-CLOTH = saddlery.mats([(104, 40, 28), (136, 54, 36), (160, 74, 48)], [(228, 212, 170), (198, 176, 130)], [(206, 150, 58), (172, 118, 42)], feathers)
+GROUND = [(104, 40, 28), (136, 54, 36), (160, 74, 48)]
+CLOTH = saddlery.mats(GROUND, [(228, 212, 170), (198, 176, 130)], [(206, 150, 58), (172, 118, 42)], feathers)
 M.pack()
 M.paint(skin(HIDE, pattern, {**CLOTH, 'eye': eye(((160, 92, 26), (226, 170, 60))), 'socket': [(34, 36, 36), (46, 46, 42)], 'nostril': [(40, 32, 28), (56, 44, 36)], 'crest': crest,
     'bill': [(84, 70, 54), (116, 98, 74), (146, 126, 96), (172, 152, 120)], 'ridge': [(48, 36, 30), (70, 50, 38), (98, 70, 48)], 'nail': [(58, 50, 44), (92, 82, 70)]}, special=face))
-M.save_texture('parasaurolophus'); M.save_java('ParasaurolophusGeometry', 'tools/dinos/parasaurolophus.py')
+M.save_texture('parasaurolophus'); M.save_cloth('parasaurolophus', GROUND); M.save_java('ParasaurolophusGeometry', 'tools/dinos/parasaurolophus.py')
 if len(sys.argv) > 1: preview(M, sys.argv[1], (7.2, (0, 42, 8)), (7, (0, 42, 0)), (15, (0, 66, -46)))

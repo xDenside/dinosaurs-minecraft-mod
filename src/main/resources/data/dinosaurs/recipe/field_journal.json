@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "dinosaurs:cycad"
+  ],
+  "result": {
+    "id": "dinosaurs:field_journal"
+  }
+}

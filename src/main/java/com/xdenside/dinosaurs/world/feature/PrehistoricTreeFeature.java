@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.xdenside.dinosaurs.world.delta.DeltaWorld;
+import com.xdenside.dinosaurs.world.site.Sites;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -76,6 +77,9 @@ public record PrehistoricTreeFeature(Shape shape, int minHeight, int maxHeight, 
         int height = Mth.nextInt(random, minHeight, maxHeight);
         // Keep the first view of the valley open: nothing tall on the bluff or in front of it.
         if (height > 5 && DeltaWorld.terrain(level.getLevel()).sample(origin.getX(), origin.getZ()).view() > 0.35) {
+            return false;
+        }
+        if (Sites.isClearing(DeltaWorld.terrain(level.getLevel()), origin.getX(), origin.getZ())) {
             return false;
         }
         if (shape == Shape.REDWOOD && !hasRoom(level, origin, 4)) {

@@ -418,6 +418,63 @@ final class HerdLifeGoals {
         }
     }
 
+    /**
+     * Lightning close by: the herd runs from the strike as one, every kind of herd, the fighters too. Like a flock in {@link Flee}:
+     * one heading for all, taken from the leader, and everyone keeps its place.
+     */
+    static final class Stampede extends Goal {
+        private final HerdGrazerEntity dino;
+        private int repath;
+
+        Stampede(HerdGrazerEntity dino) {
+            this.dino = dino;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return dino.spooked() != null && !dino.isVehicle();
+        }
+
+        @Override
+        public void start() {
+            repath = dino.getRandom().nextInt(6);
+            dino.getNavigation().stop();
+            if (dino.action() != Action.WARN) {
+                dino.startAction(Action.NONE);
+            }
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            Vec3 from = dino.spooked();
+            if (from == null || --repath > 0) {
+                return;
+            }
+            repath = 14;
+            HerdGrazerEntity leader = dino.leader();
+            Vec3 away = leader.position().subtract(from).multiply(1, 0, 1);
+            away = away.lengthSqr() < 0.01 ? Vec3.directionFromRotation(0, leader.getYRot()) : away.normalize();
+            Vec3 place = dino.position().subtract(leader.position()).multiply(0.8, 0, 0.8);
+            Vec3 at = leader.position().add(place).add(away.scale(18));
+            int y = dino.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z));
+            Vec3 goal = Math.abs(y - dino.getY()) < 8 ? new Vec3(at.x, y, at.z) : DefaultRandomPos.getPosAway(dino, 24, 8, from);
+            if (goal != null) {
+                dino.getNavigation().moveTo(goal.x, goal.y, goal.z, dino.young() ? 2.0 : 1.8);
+            }
+        }
+
+        @Override
+        public void stop() {
+            dino.getNavigation().stop();
+        }
+    }
+
     /** A Diplodocus that has been hurt turns its back on whatever did it, and the tail does the rest. */
     static final class Whip extends Goal {
         private final HerdGrazerEntity dino;

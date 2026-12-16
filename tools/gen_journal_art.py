@@ -15,7 +15,8 @@ W, H = 256, 160                                             # drawn at half this
 POSES = {'tyrannosaurus': (62, 6), 'triceratops': (58, 9), 'brachiosaurus': (64, 5), 'parasaurolophus': (66, 6), 'ankylosaurus': (56, 14),
          'velociraptor': (62, 6), 'pteranodon': (32, 38), 'gallimimus': (64, 6),
          'stegosaurus': (64, 9), 'allosaurus': (62, 6), 'pachyrhinosaurus': (56, 9), 'nanuqsaurus': (60, 6), 'diplodocus': (66, 6),
-         'plesiosaurus': (58, 16), 'mosasaurus': (62, 12), 'compsognathus': (60, 8)}
+         'plesiosaurus': (58, 16), 'mosasaurus': (62, 12), 'compsognathus': (60, 8), 'spinosaurus': (62, 6), 'quetzalcoatlus': (40, 20), 'ichthyosaurus': (58, 12), 'archelon': (50, 20),
+         'sarcosuchus': (50, 22), 'baryonyx': (62, 7), 'protoceratops': (56, 10), 'oviraptor': (60, 8), 'dilophosaurus': (62, 7), 'pachycephalosaurus': (60, 8)}
 
 def model(name):
     old = sys.argv; sys.argv = [name]

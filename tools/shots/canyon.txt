@@ -1,0 +1,31 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 3000
+hud off
+wait 20
+cmd gamemode spectator @a
+land CANYON 1 12 10
+wait 240
+shot cy_view1
+land CANYON 2 4 4
+wait 240
+shot cy_floor
+land CANYON 3 50 30
+wait 240
+shot cy_high
+land CANYON 4 20 12
+wait 240
+shot cy_view2
+find dinosaurs:fossil_terracotta 5 1 5
+wait 80
+shot cy_fossils
+middle CANYON 0 0 70 45 35
+wait 240
+shot ca_mid1
+middle CANYON 0 0 70 225 35
+wait 200
+shot ca_mid2
+middle CANYON 120 -80 8 135 5
+wait 240
+shot ca_mid3

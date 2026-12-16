@@ -263,6 +263,16 @@ public final class ShotRunner {
             }));
             case "coast" -> server.execute(() -> coast(server, a[1], Integer.parseInt(a[2]), a[3]));
             case "land" -> server.execute(() -> land(server, DeltaTerrain.Zone.valueOf(a[1]), Integer.parseInt(a[2]), Double.parseDouble(a[3]), a[4]));
+            case "middle" -> server.execute(() -> {     // middle LAND dx dz up yaw pitch: the camera over the middle of a far land
+                DeltaTerrain t = DeltaWorld.terrain(server.overworld());
+                double[] at = t.firstLand(DeltaTerrain.Land.valueOf(a[1]));
+                double x = at[0] + Double.parseDouble(a[2]);
+                double z = at[1] + Double.parseDouble(a[3]);
+                double y = Math.max(63, t.sample((int) x, (int) z).height()) + Double.parseDouble(a[4]);
+                DinosaursMod.LOGGER.info("SHOTS state middle {} at {} {} {}", a[1], x, y, z);
+                run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %s %s", x, y, z, a[5], a[6]));
+            });
+            case "dig" -> server.execute(() -> com.xdenside.dinosaurs.journal.FieldJournal.fossil(server.getPlayerList().getPlayers().getFirst(), a[1]));   // dig first|SKULL_KIND: a fossil find in the book
             case "crack" -> server.execute(() -> crack(server, Double.parseDouble(a[1])));
             case "name" -> {        // name = open the screen, name off = close it, name Biscuit = name the subject
                 if (a.length == 1) {
@@ -533,7 +543,7 @@ public final class ShotRunner {
     /** Looks for spots with open ground in front and a lot of relief behind it. */
     private static void land(MinecraftServer server, DeltaTerrain.Zone zone, int rank, double up, String pitch) {
         DeltaTerrain t = DeltaWorld.terrain(server.overworld());
-        double[] pole = zone.sea() ? t.firstShore() : t.firstSnow();
+        double[] pole = zone.sea() ? t.firstShore() : zone.far() ? t.firstLand(DeltaTerrain.Land.valueOf(zone.name())) : t.firstSnow();
         record Spot(double x, double y, double z, double yaw, double score) {}
         var spots = new java.util.ArrayList<Spot>();
         var random = new java.util.Random(5);

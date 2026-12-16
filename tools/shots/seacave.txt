@@ -1,0 +1,17 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 3000
+hud off
+wait 20
+cmd gamemode spectator @a
+land COAST 1 6 6
+wait 300
+find minecraft:chest 3 1 2
+wait 100
+shot sc_chest
+land COAST 2 6 6
+wait 300
+find minecraft:chest 4 2 4
+wait 100
+shot sc_chest2

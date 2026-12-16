@@ -1,0 +1,35 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 3000
+hud off
+wait 20
+cmd gamemode spectator @a
+land BADLANDS 1 12 12
+wait 240
+shot bd_view1
+land BADLANDS 2 5 8
+wait 240
+shot bd_low
+land BADLANDS 3 45 30
+wait 240
+shot bd_high
+find dinosaurs:vent 4 3 4
+wait 80
+shot bd_vent
+find dinosaurs:fossil_tuff 6 7 6
+wait 80
+shot bd_fossils
+cmd time set 14000
+land BADLANDS 2 8 10
+wait 200
+shot bd_night
+middle BADLANDS 0 0 70 45 35
+wait 240
+shot ba_mid1
+middle BADLANDS 0 0 70 225 35
+wait 200
+shot ba_mid2
+middle BADLANDS 120 -80 8 135 5
+wait 240
+shot ba_mid3

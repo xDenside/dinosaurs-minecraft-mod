@@ -26,4 +26,7 @@ public class HeavyRenderState extends LivingEntityRenderState {
     public Action action = Action.NONE;
     /** Ticks since the action started. */
     public float actionTime;
+    /** ARGB tint of its coat; white for the usual colour. */
+    public int coat = -1;
+    public boolean armoured;
 }

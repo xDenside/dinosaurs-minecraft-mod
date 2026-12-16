@@ -67,6 +67,10 @@ public class PteranodonModel extends EntityModel<HeavyRenderState> {
         return PteranodonGeometry.create();
     }
 
+    public static LayerDefinition createQuetzalcoatlus() {
+        return QuetzalcoatlusGeometry.create();
+    }
+
     @Override
     public void setupAnim(HeavyRenderState s) {
         super.setupAnim(s);

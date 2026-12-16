@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dinosaurs:block/spinosaurus_skull"
+    },
+    "facing=east": {
+      "model": "dinosaurs:block/spinosaurus_skull",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dinosaurs:block/spinosaurus_skull",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dinosaurs:block/spinosaurus_skull",
+      "y": 270
+    }
+  }
+}

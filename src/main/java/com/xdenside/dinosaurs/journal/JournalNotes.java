@@ -85,13 +85,33 @@ public record JournalNotes(Map<String, Entry> entries, Optional<BlockPos> lair, 
     public static final String FOREST = "land.forest";
     public static final String SNOW = "land.snow";
     public static final String SEA = "land.sea";
+    public static final String SWAMP = "land.swamp";
+    public static final String BADLANDS = "land.badlands";
+    public static final String CANYON = "land.canyon";
+    /** Every far land the old map shows, in the order of the book. */
+    public static final List<String> LANDS = List.of(FOREST, SNOW, SEA, SWAMP, BADLANDS, CANYON);
+    /** The fossil skulls there are to find. */
+    public static final List<String> SKULLS = List.of("tyrannosaurus", "triceratops", "spinosaurus", "velociraptor", "mosasaurus");
+
+    public static String fossilKey(String what) {
+        return "fossil/" + what;
+    }
+
+    /** The first fossil, and how many kinds of skull have been found. */
+    public int fossils() {
+        return (entries.containsKey(fossilKey("first")) ? 1 : 0) + (int) SKULLS.stream().filter(skull -> entries.containsKey(fossilKey(skull))).count();
+    }
+
     /** The animals that live along the coast and out at sea. */
-    public static final java.util.Set<DinosaurSpecies> SEA_ANIMALS = java.util.Set.of(Species.PLESIOSAURUS, Species.MOSASAURUS);
+    public static final java.util.Set<DinosaurSpecies> SEA_ANIMALS = java.util.Set.of(Species.PLESIOSAURUS, Species.MOSASAURUS, Species.ICHTHYOSAURUS, Species.ARCHELON);
 
     /** Which far land an animal lives in, if it lives in one. */
     public static Optional<String> land(DinosaurSpecies species) {
         return Optional.ofNullable(species == Species.STEGOSAURUS || species == Species.ALLOSAURUS ? FOREST : Species.shaggy(species) ? SNOW
-                : SEA_ANIMALS.contains(species) ? SEA : null);
+                : SEA_ANIMALS.contains(species) ? SEA
+                : species == Species.SARCOSUCHUS || species == Species.BARYONYX ? SWAMP
+                : species == Species.PROTOCERATOPS || species == Species.OVIRAPTOR ? BADLANDS
+                : species == Species.DILOPHOSAURUS || species == Species.PACHYCEPHALOSAURUS ? CANYON : null);
     }
 
     /** How many of the species other than the T. rex have been seen. */

@@ -85,6 +85,9 @@ public final class Warmth {
             case GLACIER -> -1.4F;
             case COAST -> 0.15F;
             case SEA -> -0.1F;
+            case SWAMP -> 0.4F;
+            case BADLANDS -> 0.95F;
+            case CANYON -> 0.75F;
         };
         warm -= (float) Mth.clamp((height - 115) / 90, 0, 1.2) * (zone == DeltaTerrain.Zone.VOLCANO ? 0.4F : 1);
         warm -= night ? 0.55F : 0;

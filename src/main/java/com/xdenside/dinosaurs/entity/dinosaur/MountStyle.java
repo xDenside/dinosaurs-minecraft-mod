@@ -44,14 +44,18 @@ public record MountStyle(Gift gift, double[] seats, double aside, double high, d
     /** Two sit one behind the other far up its back; slow, steady and very hard to stop. */
     private static final MountStyle DIPLODOCUS = new MountStyle(Gift.WHIP, new double[] {0.72, -0.2}, 0, 5.85, 0.07, 0, 0.11F, 0.17F, 0.003F, 3.2F, 2.4F);
 
+    /** One rider, low on its back; the attack key and the jump key both put its head down and charge. */
+    private static final MountStyle PACHYCEPHALOSAURUS = new MountStyle(Gift.HORNS, new double[] {0.12}, 0, 2.32, 0.07, 0, 0.115F, 0.25F, 0.009F, 8, 5);
+
     public static MountStyle of(DinosaurSpecies species) {
-        return species == Species.DIPLODOCUS ? DIPLODOCUS : species == Species.STEGOSAURUS ? STEGOSAURUS : species == Species.PACHYRHINOSAURUS ? PACHYRHINOSAURUS : species == Species.PARASAUROLOPHUS ? PARASAUROLOPHUS : species == Species.ANKYLOSAURUS ? ANKYLOSAURUS
+        return species == Species.PACHYCEPHALOSAURUS ? PACHYCEPHALOSAURUS : species == Species.DIPLODOCUS ? DIPLODOCUS : species == Species.STEGOSAURUS ? STEGOSAURUS : species == Species.PACHYRHINOSAURUS ? PACHYRHINOSAURUS : species == Species.PARASAUROLOPHUS ? PARASAUROLOPHUS : species == Species.ANKYLOSAURUS ? ANKYLOSAURUS
                 : species == Species.BRACHIOSAURUS ? BRACHIOSAURUS : species == Species.GALLIMIMUS ? GALLIMIMUS : TRICERATOPS;
     }
 
     /** The plant eaters people can ride. */
     public static boolean carries(DinosaurSpecies species) {
         return species == Species.TRICERATOPS || species == Species.PARASAUROLOPHUS || species == Species.ANKYLOSAURUS || species == Species.BRACHIOSAURUS
-                || species == Species.GALLIMIMUS || species == Species.STEGOSAURUS || species == Species.PACHYRHINOSAURUS || species == Species.DIPLODOCUS;
+                || species == Species.GALLIMIMUS || species == Species.STEGOSAURUS || species == Species.PACHYRHINOSAURUS || species == Species.DIPLODOCUS
+                || species == Species.PACHYCEPHALOSAURUS;
     }
 }

@@ -50,10 +50,15 @@ public class CompsognathusEntity extends HerdGrazerEntity {
         if (item.getItem().isEmpty()) {
             item.discard();
         }
+        hold(one, 70 + random.nextInt(90));
+        playSound(SoundEvents.ITEM_PICKUP, 0.4F, 1.6F + random.nextFloat() * 0.3F);
+    }
+
+    /** Takes this in its mouth; a wild one eats it after so many ticks. */
+    protected void hold(ItemStack one, int eatIn) {
         setItemSlot(EquipmentSlot.MAINHAND, one);
         setGuaranteedDrop(EquipmentSlot.MAINHAND);
-        eatAt = tickCount + 70 + random.nextInt(90);
-        playSound(SoundEvents.ITEM_PICKUP, 0.4F, 1.6F + random.nextFloat() * 0.3F);
+        eatAt = tickCount + eatIn;
     }
 
     /** Lets go of what it carries. */

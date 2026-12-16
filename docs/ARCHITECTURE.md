@@ -123,7 +123,7 @@ The files in `data/dinosaurs/worldgen` are generated: edit `tools/gen_delta_data
 
 - `java tools/PreviewTerrain.java` style map: see the comment at the top of the file.
 - `python3 tools/dinos/tyrannosaurus.py preview.png` (or `triceratops.py`): rebuild a dinosaur and draw it.
-- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`, `tools`, `gallimimus`, `warmth`, `cold`, `coldherds`, `fourmore`, `spring`, `feel`, `aurora`, `gear`, `diplodocus`, `migrate`, `sea`, `sea_animals`, `sea_hunt`, `sea_life`, `compy`): the game builds a world, follows `tools/shots/<name>.txt`,
+- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`, `tools`, `gallimimus`, `warmth`, `cold`, `coldherds`, `fourmore`, `spring`, `feel`, `aurora`, `gear`, `diplodocus`, `migrate`, `sea`, `sea_animals`, `sea_hunt`, `sea_life`, `compy`, `beasts`, `swamp`, `badlands`, `canyon`, `fossils`, `seacave`, `four`, `kit`, `cart`): the game builds a world, follows `tools/shots/<name>.txt`,
   saves pictures in `run-shots/screenshots` and quits. Muted, and its window stays in the background.
 
 ## Sounds
@@ -142,3 +142,56 @@ herd's Follow goal brings them back together). Two hooks let a species change th
 player may come before the herd runs; compies only mind someone sprinting at them) and `CompanionEntity.mealTrust()` (trust from one meal while
 wild). What it carries is its main-hand item; `MouthLayer` draws it for any model that implements `Mouth` (Velociraptor, Compsognathus).
 `JournalScreen.PLACES` must be `FIRST` plus the number of animals in `ORDER`: a check at class load throws if a new species is added to one and not the other.
+
+## River swamp, badlands and canyon animals
+
+Six species keep to their own files and two hooks: `Beasts.create` (first thing in `ModEntities.create`) and `BeastGoals.add` (first thing in
+`BehaviorGoals.addGoals`). `SarcosuchusEntity` (a companion that is never won: ambush at banks, `Action.BITE` turns into `Action.ROLL`, holding
+its prey at the jaws), `BaryonyxEntity` and `DilophosaurusEntity` (pack hunters; `DiloSpit` is the blinding spit), `ProtoceratopsEntity` and
+`PachycephalosaurusEntity` (herd grazers; `HerdGrazerEntity.goreReach()` sets how close a defender must get, the Pachycephalosaurus is a
+`MountEntity` with the HORNS gift, its charge throws riders off), `OviraptorEntity` (a compy that raids other kinds' nests).
+`BipedModel` draws the four bipeds from one set of poses with a `Kind` per species; `ProtoceratopsModel` is a small `TriceratopsModel`.
+Model scripts: `tools/dinos/{sarcosuchus,baryonyx,protoceratops,oviraptor,dilophosaurus,pachycephalosaurus}.py` (bipeds share `biped.py`).
+
+## The warm far lands, fossils and storms
+
+`DeltaTerrain.Land` names the swamp, the badlands and the canyons. The first of each is a `Patch` placed in the constructor
+(swamp and badlands either side of the snow's direction, the canyons opposite, 1000 to 1250 blocks out); further ones come from `farLand()`,
+one chance per 4800-block cell past 2800 blocks. `into()` is how far inside a patch a place is; it keeps 260 blocks from the other lands,
+350 from the cold and 150 to 400 from the sea. `swamp()`, `badlands()` and `canyon()` give the height; `Sample.bed` (density channel `bed`)
+marks standing swamp water, old lava flows and dry riverbeds for the surface rules. The zones are `SWAMP`, `BADLANDS`, `CANYON`, at the end
+of `Zone`; `Zone.far()` is true for them. `ShotRunner`'s `land` step finds views in them, and `middle LAND dx dz up yaw pitch` goes to the middle.
+
+`FarLandFeatures` holds the `WildernessFeature` kinds `HOT_VENT`, `FOSSIL_BED`, `CANYON_FOSSILS`, `STONE_ARCH` and `SEA_CAVE`. Each
+stays inside the 3x3 chunks round its start (`within()` for the sea caves, which search furthest). The canyon rock bands are one list,
+`BANDS` in `FarLandFeatures` and `CANYON_BANDS` in `tools/gen_delta_data.py`; change both. `VentBlock` smokes on the client through its block entity ticker.
+
+Fossils: `FossilBlock` counts brush strokes in `DUSTED` (12) and settles back by scheduled ticks; `BoneBrushItem` is a vanilla brush that also
+strokes fossils every 10 ticks. Finds and the skull kind by land are in `FossilBlock.finds()`. `FossilSkullBlock` is one block per entry of
+`JournalNotes.SKULLS`. The journal keys are `fossil/first` and `fossil/<kind>`; the spread `FOSSILS` (4, before the animals) shows them on the left
+and the old map (every `JournalNotes.LANDS` lead) on the right. Art, models, loot, recipe and the sea cave chest come from `tools/gen_fossil_art.py`.
+
+`Storms` moves natural lightning in prehistoric worlds onto the tallest tree or highest natural ground within 12 blocks, never near block
+entities or tame animals, adds fire to struck crowns, and calls `HerdGrazerEntity.spook()` on wild herds within 48 blocks;
+`HerdLifeGoals.Stampede` runs them away from the strike together. `Flood` (saved data) turns soft bank blocks at water level next to
+river or swamp water into water while it rains near players (at most 600), and gives every one back once it stops and when the server stops.
+
+## Big mounts, sea friends, the cart, eggs and armour
+
+`SpinosaurusEntity` is an `ApexPredatorEntity` (`HunterStyle.SPINOSAURUS`) that swims: ridden in deep water it goes where the rider looks,
+riders get conduit power and stay on (`dismountsUnderwater()`), and a wild one goes after fish. `FlyerEntity.giant()` is the Quetzalcoatlus:
+bigger, flies higher, further and faster ridden, and wild ones land now and then to walk and snap up small prey. `SwimmerEntity.pod()`
+(Ichthyosaurus) swims beside boats that someone is rowing and leaps; `turtle()` (Archelon) can be stood on (`canBeCollidedWith`) and holds still
+under a player. The Ichthyosaurus uses the Mosasaurus bones, so `SeaModels.Mosasaurus` animates it; `SeaModels.Archelon` is its own.
+
+`cart/CartEntity` is a `VehicleEntity` and `ContainerEntity` (27 slots, the chest-boat pattern). The puller's UUID is saved and its id synced;
+each tick the cart sets itself `SHAFTS` behind the puller's hitch point and turns towards it. `CartItem` places it, or hitches it at once when
+used on a puller. `CartRenderer` draws `CartGeometry` (from `tools/dinos/cart.py`) at `SCALE` and turns the wheels by distance.
+
+Eggs: feeding a grown tame land animal sets `Bond.loveUntil`; `Bond.tick` pairs two of a kind within reach, and `EggBlockEntity.lay()` puts an
+egg beside one with both parents' coats. `Coat` is the colour: a tint `HeavyDinosaurRenderer.getModelTint` lays over the texture,
+synced on `CompanionEntity`, rolled by `Coat.wild()` at spawn and `Coat.hatch()` from an egg (rare coats only from tame parents).
+
+Armour: `CompanionEntity.isArmoured()`, put on with `ModItems.DINOSAUR_ARMOUR`, cuts damage to 55% (not damage that bypasses armour).
+`ArmourLayer` draws `<species>_armour.png` over the animal's own model; dinokit's `save_texture` writes it from the body, neck, tail and head
+boxes (`Model.ARMOURED`), so any species script run again gets one.

@@ -37,6 +37,9 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>In the saddle it glides where the rider looks: diving gathers speed, climbing spends it, forward beats the wings,
  * sprint beats them harder, jump climbs and back slows it down to land.
+ *
+ * <p>The Quetzalcoatlus is the same animal drawn far bigger: it circles higher and wider, flies faster and turns slower,
+ * and now and then lands on open ground to stalk about on its folded wings, snapping up small animals like a stork.
  */
 public class FlyerEntity extends CompanionEntity {
     private static final EntityDataAccessor<Boolean> AIR = SynchedEntityData.defineId(FlyerEntity.class, EntityDataSerializers.BOOLEAN);
@@ -54,6 +57,8 @@ public class FlyerEntity extends CompanionEntity {
     private int nextDive;
 
     private boolean air;
+    /** A wild Quetzalcoatlus on the ground walks about until this tick, then takes off again. */
+    private int strollUntil;
     private int airTicks;
     private int offGround;
     private double pace;
@@ -68,8 +73,8 @@ public class FlyerEntity extends CompanionEntity {
         getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(0.3);
         getAttribute(Attributes.CAMERA_DISTANCE).setBaseValue(8);
         setAir(true);
-        radius = 16 + random.nextInt(22);
-        height = 26 + random.nextInt(26);
+        radius = giant() ? 30 + random.nextInt(30) : 16 + random.nextInt(22);
+        height = giant() ? 44 + random.nextInt(30) : 26 + random.nextInt(26);
         way = random.nextBoolean() ? 1 : -1;
         nextDive = 500 + random.nextInt(900);
         xpReward = 4;
@@ -139,7 +144,7 @@ public class FlyerEntity extends CompanionEntity {
 
     @Override
     public double mouth() {
-        return 1.6;
+        return giant() ? 2.8 : 1.6;
     }
 
     @Override
@@ -149,7 +154,7 @@ public class FlyerEntity extends CompanionEntity {
 
     @Override
     public float adultSize() {
-        return 1.45F;
+        return giant() ? 2.5F : 1.45F;
     }
 
     @Override
@@ -179,6 +184,11 @@ public class FlyerEntity extends CompanionEntity {
         pullOut = tickCount + random.nextInt(50);
     }
 
+    /** The Quetzalcoatlus: bigger, higher, faster, and it likes to walk. */
+    public boolean giant() {
+        return species() == Species.QUETZALCOATLUS;
+    }
+
     // --- flying by itself -------------------------------------------------------------------------------------------
 
     @Override
@@ -192,6 +202,12 @@ public class FlyerEntity extends CompanionEntity {
             return;
         }
         if (!air) {
+            if (giant()) {
+                stroll(level);
+            }
+            return;
+        }
+        if (giant() && tickCount % 200 == 0 && random.nextInt(6) == 0 && !young() && land(level)) {
             return;
         }
         if (swoop(level)) {
@@ -353,6 +369,42 @@ public class FlyerEntity extends CompanionEntity {
         }
     }
 
+    /** Comes down on open dry ground below, if there is any, for a walk. */
+    private boolean land(ServerLevel level) {
+        BlockPos below = BlockPos.containing(getX(), groundAt(level, position()), getZ());
+        if (!level.getFluidState(below.below()).isEmpty() || !level.getBlockState(below.below()).isSolid() || level.getBlockState(below.below()).is(net.minecraft.tags.BlockTags.LEAVES)) {
+            return false;
+        }
+        centre = Vec3.atBottomCenterOf(below);
+        strollUntil = tickCount + 600 + random.nextInt(900);
+        setAir(false);
+        setDeltaMovement(getDeltaMovement().multiply(0.3, 0, 0.3).add(0, -0.25, 0));
+        return true;
+    }
+
+    /** Stalks about on its folded wings and snaps up anything small; then runs a few steps and is off. */
+    private void stroll(ServerLevel level) {
+        if (tickCount > strollUntil || isInWater() || getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 60) {
+            launch();
+            return;
+        }
+        if (tickCount % 40 == 0) {
+            net.minecraft.world.entity.LivingEntity prey = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, getBoundingBox().inflate(10, 3, 10),
+                    e -> e.isAlive() && e != this && e.getBbHeight() < 0.9F && !(e instanceof Player) && !(e instanceof CompanionEntity c && c.isTame())).stream().findFirst().orElse(null);
+            if (prey != null && distanceTo(prey) < mouth() + 1) {
+                doHurtTarget(level, prey);
+                playSound(SoundEvents.FOX_BITE, 0.6F, 0.6F);
+            } else if (prey != null) {
+                getNavigation().moveTo(prey, 1.0);
+            } else if (getNavigation().isDone()) {
+                Vec3 to = net.minecraft.world.entity.ai.util.LandRandomPos.getPos(this, 12, 4);
+                if (to != null) {
+                    getNavigation().moveTo(to.x, to.y, to.z, 0.8);
+                }
+            }
+        }
+    }
+
     private static int groundAt(Level level, Vec3 at) {
         BlockPos pos = BlockPos.containing(at);
         return level.hasChunkAt(pos) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) : 80;
@@ -376,7 +428,7 @@ public class FlyerEntity extends CompanionEntity {
     // --- in the saddle ----------------------------------------------------------------------------------------------
 
     @Override
-    protected int seats() {
+    public int seats() {
         return SEATS.length;
     }
 
@@ -394,7 +446,7 @@ public class FlyerEntity extends CompanionEntity {
     protected void tickRidden(Player rider, Vec3 input) {
         super.tickRidden(rider, input);
         float off = Mth.wrapDegrees(rider.getYRot() - getYRot());
-        float limit = air ? (float) Mth.clampedLerp(pace, 7, 4) : 9;
+        float limit = (air ? (float) Mth.clampedLerp(pace, 7, 4) : 9) * (giant() ? 0.75F : 1);
         yRotO = getYRot();
         setYRot(getYRot() + Mth.clamp(off * 0.16F, -limit, limit));
         yBodyRot = yHeadRot = getYRot();
@@ -435,10 +487,11 @@ public class FlyerEntity extends CompanionEntity {
         boolean brakes = rider.zza < 0;
         boolean climbs = rider.isJumping();
         float pitch = Mth.clamp(rider.getXRot(), -55, 75);
-        double wanted = brakes ? 0.1 : beats && rider.isSprinting() ? 0.95 : beats ? 0.62 : climbs ? 0.45 : 0.36;
+        double fast = giant() ? 1.3 : 1;
+        double wanted = (brakes ? 0.1 : beats && rider.isSprinting() ? 0.95 : beats ? 0.62 : climbs ? 0.45 : 0.36) * fast;
         pace += Math.sin(pitch * Mth.DEG_TO_RAD) * (pitch > 0 ? 0.032 : 0.012);
         pace = pace < wanted ? Math.min(wanted, pace + (beats ? 0.02 : 0.006)) : Math.max(wanted, pace - (brakes ? 0.035 : 0.0025 + (pace - wanted) * 0.012));
-        pace = Mth.clamp(pace, 0.06, 1.5);
+        pace = Mth.clamp(pace, 0.06, 1.5 * fast);
         if (horizontalCollision && airTicks > 5) {
             pace = Math.min(pace, 0.25);
         }
@@ -569,17 +622,17 @@ public class FlyerEntity extends CompanionEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return ModSounds.PTERANODON_AMBIENT.get();
+        return giant() ? ModSounds.QUETZALCOATLUS_AMBIENT.get() : ModSounds.PTERANODON_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return ModSounds.PTERANODON_HURT.get();
+        return giant() ? ModSounds.QUETZALCOATLUS_HURT.get() : ModSounds.PTERANODON_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return ModSounds.PTERANODON_HURT.get();
+        return giant() ? ModSounds.QUETZALCOATLUS_HURT.get() : ModSounds.PTERANODON_HURT.get();
     }
 
     @Override
@@ -594,6 +647,6 @@ public class FlyerEntity extends CompanionEntity {
 
     @Override
     public float getVoicePitch() {
-        return (young() ? 1.6F : 0.9F) + random.nextFloat() * 0.2F;
+        return (young() ? 1.6F : giant() ? 0.75F : 0.9F) + random.nextFloat() * 0.2F;
     }
 }

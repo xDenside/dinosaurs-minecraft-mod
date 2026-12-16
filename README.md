@@ -37,6 +37,19 @@ First run downloads Minecraft and NeoForge, so it takes a few minutes.
    straight at them, snatch any food left on the ground (meat first) and run off to eat it, and scatter when you run at them. Hold meat
    out and stand still and they come close, and now and then one nips you. About five meals win one over; a tame one fetches dropped food back to you.
 
+### River swamp, badlands and canyon
+
+- **Sarcosuchus**, a giant crocodile, lies at the river bank half in the water. Come close and it lunges, grabs and rolls you. Hit it hard
+  and it lets go. It is slow on land. Nobody tames it.
+- **Baryonyx** wades in the shallows and snatches fish. It bites back when hurt. Raise one from the egg on fish.
+- **Protoceratops** graze in small herds. The grown-ups stand up for their young and flare their frills. Win one over with plants.
+- **Oviraptor** steals eggs from other dinosaurs' nests and runs off with one in its beak. Hit it and it drops the egg. Raise one from the egg:
+  a tame one leaves your nests alone.
+- **Dilophosaurus** flares its frill and hisses, then spits. The spit stings and blinds you for a moment. It darts in, bites and backs off.
+  Raise one from the egg only.
+- **Pachycephalosaurus** herds butt heads. Get too close and one charges you: it hurts little but throws you back, even off your mount.
+  Tame one with plants and saddle it. Your attack key is a headbutt charge.
+
 Phase 1 gate: you stop and stare at spawn, and the T. rex is scary. Still to come in this phase: a test with two players.
 
 ## Try Phase 2
@@ -71,6 +84,8 @@ Use a new world: nests are placed when the land is made.
 | Nanuqsaurus, its feathers keep you warm | a long leap | bite |
 | Pteranodon, flies | takes off, climbs | claws |
 | Plesiosaurus, swims, under water too | comes up to the surface | snaps its jaws |
+| Quetzalcoatlus, flies further, higher and faster than the Pteranodon, two seats | takes off, climbs | beak |
+| Spinosaurus, walks and swims; under water it goes where you look and you can breathe | a roar on land; in water it rises | bite |
 | Tyrannosaurus | a roar: everything wild within 30 blocks runs | bite |
 
 On the Brachiosaurus you sit side by side, and the inventory key opens its 54 cargo slots.
@@ -101,9 +116,29 @@ There are eight loose pages. They always come in order, and pages 2, 3 and 5 say
 The snow is too cold without help. A full set of hide clothes is enough by day. At night wear a fur coat, add a fire, sit in a hot spring (pale stone
 pools that never freeze), or stay close to a tame Pachyrhinosaurus or Nanuqsaurus.
 
-**The sea animals.** Neither lays eggs: they are born at sea.
+**The swamp, the badlands and the canyons.** Three warm lands a long walk out, 700 to 1500 blocks; the old map in the journal says which way. They need a new world.
+
+| Land | What is there |
+| --- | --- |
+| River swamp | wide slow brown rivers, mangroves on their roots, reeds, lily pads and mud under a low haze. The water rises a little when it rains. Sarcosuchus, Baryonyx and Spinosaurus |
+| Volcanic badlands | grey ash, black sand, old basalt flows, rivers and pools of lava, small cinder cones and vents that smoke. Dead trees, and old digs with bones in the rock. Protoceratops herds, Oviraptors after their eggs, Quetzalcoatlus overhead |
+| Red canyons | mesas in bands of coloured rock, deep canyons with dry riverbeds, lone buttes and stone arches. Dry scrub, and bones in the canyon walls. Pachycephalosaurus, Dilophosaurus, Quetzalcoatlus |
+
+The sea now has caves too: in the rock under headlands and under the deep floor, with kelp, glow lichen and now and then a chest.
+
+**Fossils.** Bone shows in pale rock in the badlands digs, in the canyon walls and now and then in sea cave walls. Make a bone brush
+(string / hide / bone, one above the other) and hold use on a fossil. It takes a dozen strokes; stop too soon and the dust settles back.
+Out come bones, sometimes a tooth or a shell, and rarely a whole skull: T. rex, Triceratops, Spinosaurus, Velociraptor or Mosasaurus. Skulls
+can be put down like any block. The journal has a fossil page that fills in as you find them.
+
+**Storms.** In thunderstorms lightning goes for the tallest tree or the highest ground near by and can set a tree alight. Never anything you built.
+Wild herds within about 48 blocks of a strike run from it together.
+
+**The sea animals.** None of them lays eggs: they are born at sea.
 - **Plesiosaurus:** small groups that surface to breathe now and then. Win one over with fish, from a boat or the shore, and ride it, two at a time.
   It goes where you look, under water too, and you can breathe while you ride. Jump brings it up, attack snaps its jaws.
+- **Ichthyosaurus:** pods that swim beside a boat with someone rowing and leap clear of the water now and then. Not for riding.
+- **Archelon:** a turtle the size of a boat, near the surface and along the coast. Climb onto its shell and it holds still under you.
 - **Mosasaurus:** keeps to deep water, never the shallows. It circles below whoever swims or rows out there, then comes up fast and bites,
   boats included; after a bite it backs off for a moment, which is the time to make for shallow water. It cannot be won over.
 
@@ -115,6 +150,15 @@ pools that never freeze), or stay close to a tame Pachyrhinosaurus or Nanuqsauru
 | Saddle colours | Click a saddled one with any dye, or dye the saddle on a crafting table. A cauldron washes it |
 | Feeding trough | Logs: log, gap, log / log, log, log. Fill it with plants or meat; tame ones within 18 blocks come when they get hungry. Troughs in a row join up |
 | Nest bed | hide, hide, hide / three leafy plants / three sticks. Two side by side make one nest for two. Tame ones within 20 blocks heal overnight |
+
+**The cart, eggs of your own and armour.** These also work in worlds you already have.
+
+| What | How |
+| --- | --- |
+| Dinosaur cart | lead, gap, chest / planks, planks, planks / stick, gap, stick. Use it on a grown tame Triceratops or Pachyrhinosaurus and it is hitched behind it. Two sit in the cart, and whoever rides the animal steers. Sneak and click the cart for its 27-slot chest; a lead on the cart hitches or unhitches it |
+| Eggs | feed two grown tame ones of the same kind (not the sea animals) within half a minute of each other, close together. One lays an egg beside it; keep it warm. Each pair can lay again after 8 minutes |
+| Coat colours | wild ones are now and then sandy, dusky, russet or mossy. A hatchling from two tame parents often takes after one of them, and about one in twenty gets a rare coat: golden, ghost or coal |
+| Dinosaur armour | bone block, iron, bone block / hide, hide, hide / bone block, iron, bone block. One armour fits every kind and takes that animal's shape: bone plates over its back, neck and tail. It takes almost half of every hit. Shears take it off (before the saddle) |
 
 **Tools from bone, claw and hide.**
 

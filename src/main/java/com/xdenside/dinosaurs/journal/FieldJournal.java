@@ -114,6 +114,17 @@ public final class FieldJournal extends SavedData {
         changed(key, false);
     }
 
+    /** The first fossil anyone brushes out, and the first skull of each kind. */
+    public static void fossil(Player player, String what) {
+        if (player.level() instanceof ServerLevel level) {
+            FieldJournal journal = of(level);
+            String key = JournalNotes.fossilKey(what);
+            if (!journal.notes.entries().containsKey(key)) {
+                journal.write(level, player, key, null, null);
+            }
+        }
+    }
+
     /** Puts the next loose page into the book. Some of them say where another place is. Returns false when none are left. */
     public static boolean addPage(Player player) {
         if (!(player.level() instanceof ServerLevel level)) {
@@ -133,14 +144,18 @@ public final class FieldJournal extends SavedData {
         return true;
     }
 
-    /** An old map in the cover shows the camp from the start, and which way the cold lands and the sea lie. */
+    /** An old map in the cover shows the camp from the start, and which way the far lands lie. Lands added later are drawn in too. */
     private void unfoldMap(ServerLevel level) {
-        if (!notes.leads().containsKey(JournalNotes.SEA) && DeltaWorld.isPrehistoric(level)) {
+        if (!notes.leads().keySet().containsAll(JournalNotes.LANDS) && DeltaWorld.isPrehistoric(level)) {
             DeltaTerrain terrain = DeltaWorld.terrain(level);
             Map<String, BlockPos> leads = new LinkedHashMap<>(notes.leads());
-            leads.put(JournalNotes.FOREST, BlockPos.containing(terrain.firstForest()[0], 70, terrain.firstForest()[1]));
-            leads.put(JournalNotes.SNOW, BlockPos.containing(terrain.firstSnow()[0], 70, terrain.firstSnow()[1]));
-            leads.put(JournalNotes.SEA, BlockPos.containing(terrain.firstShore()[0], 63, terrain.firstShore()[1]));
+            leads.putIfAbsent(JournalNotes.FOREST, BlockPos.containing(terrain.firstForest()[0], 70, terrain.firstForest()[1]));
+            leads.putIfAbsent(JournalNotes.SNOW, BlockPos.containing(terrain.firstSnow()[0], 70, terrain.firstSnow()[1]));
+            leads.putIfAbsent(JournalNotes.SEA, BlockPos.containing(terrain.firstShore()[0], 63, terrain.firstShore()[1]));
+            for (DeltaTerrain.Land land : DeltaTerrain.Land.values()) {
+                double[] at = terrain.firstLandEdge(land);
+                leads.putIfAbsent("land." + land.name().toLowerCase(java.util.Locale.ROOT), BlockPos.containing(at[0], 70, at[1]));
+            }
             notes = new JournalNotes(notes.entries(), notes.lair(), Map.copyOf(leads));
             setDirty();
         }

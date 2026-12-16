@@ -164,7 +164,7 @@ public class ApexPredatorEntity extends CompanionEntity implements PlayerRideabl
     // --- in the saddle ----------------------------------------------------------------------------------------------
 
     @Override
-    protected int seats() {
+    public int seats() {
         return style.seats().length;
     }
 

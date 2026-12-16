@@ -9,6 +9,8 @@ import com.xdenside.dinosaurs.client.RideControls;
 import com.xdenside.dinosaurs.client.WarmthOverlay;
 import com.xdenside.dinosaurs.client.journal.JournalClient;
 import com.xdenside.dinosaurs.client.model.AnkylosaurusModel;
+import com.xdenside.dinosaurs.client.model.BipedModel;
+import com.xdenside.dinosaurs.entity.dinosaur.Species;
 import com.xdenside.dinosaurs.client.model.StegosaurusModel;
 import com.xdenside.dinosaurs.client.model.BrachiosaurusModel;
 import com.xdenside.dinosaurs.client.model.CompsognathusModel;
@@ -81,10 +83,23 @@ public final class DinosaursModClient {
         event.registerLayerDefinition(ModModelLayers.COMPSOGNATHUS, com.xdenside.dinosaurs.client.model.CompsognathusModel::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.PLESIOSAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Plesiosaurus::createBodyLayer);
         event.registerLayerDefinition(ModModelLayers.MOSASAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Mosasaurus::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.SPINOSAURUS, TyrannosaurusModel::createSpinosaurus);
+        event.registerLayerDefinition(ModModelLayers.QUETZALCOATLUS, PteranodonModel::createQuetzalcoatlus);
+        event.registerLayerDefinition(ModModelLayers.ICHTHYOSAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Mosasaurus::createIchthyosaurus);
+        event.registerLayerDefinition(ModModelLayers.ARCHELON, com.xdenside.dinosaurs.client.model.SeaModels.Archelon::createBodyLayer);
+        // the river swamp, the badlands and the canyon
+        event.registerLayerDefinition(ModModelLayers.SARCOSUCHUS, com.xdenside.dinosaurs.client.model.SarcosuchusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.PROTOCERATOPS, com.xdenside.dinosaurs.client.model.ProtoceratopsModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.BARYONYX, () -> BipedModel.create(BipedModel.Kind.BARYONYX));
+        event.registerLayerDefinition(ModModelLayers.OVIRAPTOR, () -> BipedModel.create(BipedModel.Kind.OVIRAPTOR));
+        event.registerLayerDefinition(ModModelLayers.DILOPHOSAURUS, () -> BipedModel.create(BipedModel.Kind.DILOPHOSAURUS));
+        event.registerLayerDefinition(ModModelLayers.PACHYCEPHALOSAURUS, () -> BipedModel.create(BipedModel.Kind.PACHYCEPHALOSAURUS));
+        event.registerLayerDefinition(ModModelLayers.CART, com.xdenside.dinosaurs.client.model.CartGeometry::create);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.SLING_SHOT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        event.registerEntityRenderer(ModEntities.CART.get(), com.xdenside.dinosaurs.cart.CartRenderer::new);
         dinosaur(event, ModEntities.ANKYLOSAURUS.get(), ModModelLayers.ANKYLOSAURUS, AnkylosaurusModel::new, 1.6F);
         dinosaur(event, ModEntities.BRACHIOSAURUS.get(), ModModelLayers.BRACHIOSAURUS, BrachiosaurusModel::new, 3.2F);
         dinosaur(event, ModEntities.GALLIMIMUS.get(), ModModelLayers.GALLIMIMUS, GallimimusModel::new, 0.8F);
@@ -100,7 +115,19 @@ public final class DinosaursModClient {
         dinosaur(event, ModEntities.COMPSOGNATHUS.get(), ModModelLayers.COMPSOGNATHUS, com.xdenside.dinosaurs.client.model.CompsognathusModel::new, 0.25F);
         dinosaur(event, ModEntities.PLESIOSAURUS.get(), ModModelLayers.PLESIOSAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Plesiosaurus::new, 1.4F);
         dinosaur(event, ModEntities.MOSASAURUS.get(), ModModelLayers.MOSASAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Mosasaurus::new, 2.0F);
+        dinosaur(event, ModEntities.SPINOSAURUS.get(), ModModelLayers.SPINOSAURUS, part -> new TyrannosaurusModel(part, TyrannosaurusModel.Build.SPINOSAURUS), 1.8F);
+        dinosaur(event, ModEntities.QUETZALCOATLUS.get(), ModModelLayers.QUETZALCOATLUS, PteranodonModel::new, 1.6F);
+        dinosaur(event, ModEntities.ICHTHYOSAURUS.get(), ModModelLayers.ICHTHYOSAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Mosasaurus::new, 0.8F);
+        dinosaur(event, ModEntities.ARCHELON.get(), ModModelLayers.ARCHELON, com.xdenside.dinosaurs.client.model.SeaModels.Archelon::new, 1.8F);
         dinosaur(event, ModEntities.NANUQSAURUS.get(), ModModelLayers.NANUQSAURUS, part -> new TyrannosaurusModel(part, TyrannosaurusModel.Build.NANUQSAURUS), 1.6F);
+        // the river swamp, the badlands and the canyon
+        event.registerEntityRenderer(ModEntities.DILO_SPIT.get(), net.minecraft.client.renderer.entity.ThrownItemRenderer::new);
+        dinosaur(event, ModEntities.DINOSAURS.get(Species.SARCOSUCHUS).get(), ModModelLayers.SARCOSUCHUS, com.xdenside.dinosaurs.client.model.SarcosuchusModel::new, 1.4F);
+        dinosaur(event, ModEntities.DINOSAURS.get(Species.PROTOCERATOPS).get(), ModModelLayers.PROTOCERATOPS, com.xdenside.dinosaurs.client.model.ProtoceratopsModel::new, 0.5F);
+        dinosaur(event, ModEntities.DINOSAURS.get(Species.BARYONYX).get(), ModModelLayers.BARYONYX, part -> new BipedModel(part, BipedModel.Kind.BARYONYX), 0.9F);
+        dinosaur(event, ModEntities.DINOSAURS.get(Species.OVIRAPTOR).get(), ModModelLayers.OVIRAPTOR, part -> new BipedModel.Mouthed(part, BipedModel.Kind.OVIRAPTOR), 0.35F);
+        dinosaur(event, ModEntities.DINOSAURS.get(Species.DILOPHOSAURUS).get(), ModModelLayers.DILOPHOSAURUS, part -> new BipedModel(part, BipedModel.Kind.DILOPHOSAURUS), 0.7F);
+        dinosaur(event, ModEntities.DINOSAURS.get(Species.PACHYCEPHALOSAURUS).get(), ModModelLayers.PACHYCEPHALOSAURUS, part -> new BipedModel(part, BipedModel.Kind.PACHYCEPHALOSAURUS), 0.7F);
     }
 
     /** The texture is named like the layer. */

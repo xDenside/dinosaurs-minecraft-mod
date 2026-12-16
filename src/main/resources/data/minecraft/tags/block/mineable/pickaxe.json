@@ -5,6 +5,15 @@
     "dinosaurs:mossy_limestone",
     "dinosaurs:sinter",
     "dinosaurs:wet_limestone",
-    "dinosaurs:ancient_bone"
+    "dinosaurs:ancient_bone",
+    "dinosaurs:vent",
+    "dinosaurs:fossil_stone",
+    "dinosaurs:fossil_tuff",
+    "dinosaurs:fossil_terracotta",
+    "dinosaurs:tyrannosaurus_skull",
+    "dinosaurs:triceratops_skull",
+    "dinosaurs:spinosaurus_skull",
+    "dinosaurs:velociraptor_skull",
+    "dinosaurs:mosasaurus_skull"
   ]
 }

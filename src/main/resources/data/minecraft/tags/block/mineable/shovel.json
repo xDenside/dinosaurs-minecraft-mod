@@ -16,6 +16,14 @@
     "dinosaurs:pachyrhinosaurus_nest",
     "dinosaurs:nanuqsaurus_nest",
     "dinosaurs:diplodocus_nest",
-    "dinosaurs:compsognathus_nest"
+    "dinosaurs:compsognathus_nest",
+    "dinosaurs:spinosaurus_nest",
+    "dinosaurs:quetzalcoatlus_nest",
+    "dinosaurs:baryonyx_nest",
+    "dinosaurs:protoceratops_nest",
+    "dinosaurs:oviraptor_nest",
+    "dinosaurs:dilophosaurus_nest",
+    "dinosaurs:pachycephalosaurus_nest",
+    "dinosaurs:black_sand"
   ]
 }

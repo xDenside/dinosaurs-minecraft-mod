@@ -71,6 +71,9 @@ public final class DinosaursMod {
         NeoForge.EVENT_BUS.addListener(Warmth::onPlayerTick);
         NeoForge.EVENT_BUS.addListener(FieldJournal::onLogin);
         NeoForge.EVENT_BUS.addListener(FieldJournal::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.xdenside.dinosaurs.world.Storms::onJoin);
+        NeoForge.EVENT_BUS.addListener(com.xdenside.dinosaurs.world.Flood::onLevelTick);
+        NeoForge.EVENT_BUS.addListener(com.xdenside.dinosaurs.world.Flood::onStopping);
 
         // Synced: the world host's toggles apply to both players.
         container.registerConfig(ModConfig.Type.SYNCED, DinoConfig.SPEC);

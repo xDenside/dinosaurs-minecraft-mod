@@ -411,6 +411,40 @@ def sounds():
     yield 'pteranodon.hurt', 'Pteranodon screeches', [
         mix(clip('eagle', a, a + 0.5, 0.55, 1.0, low=200, fade=(0.01, 0.2)), clip('geese', 4.0, 4.35, 0.9, 0.4, fade=(0.01, 0.2)), drive=1.3, peak=0.7) for a in (48.2, 49.3)
     ]
+    yield 'spinosaurus.roar', 'Spinosaurus bellows', [          # an alligator's bellow under a lion, lower and wetter than the king
+        mix(clip('gators', 15.55, 17.3, 0.5, 1.0, 0.0, high=500, fade=(0.1, 0.8)), clip('lion', 7.9, 10.0, 0.55, 0.8, 0.15, fade=(0.3, 1.0)),
+            clip('mudpots', 2.0, 4.0, 0.7, 0.3, 0.2, high=900, fade=(0.3, 1.0)), drive=1.2, air=0.3, peak=0.8),
+    ]
+    yield 'spinosaurus.ambient', 'Spinosaurus rumbles', [
+        mix(clip('gators', 27.4, 29.1, 0.52, 1.0, high=500, fade=(0.4, 1.0)), clip('snort', 0.2, 0.75, 0.5, 0.4, 0.6, high=1200, fade=(0.05, 0.4)), peak=0.55),
+        mix(clip('alligator', 13.4, 16.2, 0.55, 0.9, high=600, fade=(0.4, 1.0)), peak=0.55),
+    ]
+    yield 'spinosaurus.hurt', 'Spinosaurus snarls', [
+        mix(clip('alligator', 1.7, 2.6, 0.55, 1.0, fade=(0.02, 0.4)), clip('tiger', 3.05, 3.8, 0.62, 0.6, 0.03, fade=(0.02, 0.3)), drive=1.25, peak=0.75),
+    ]
+    yield 'spinosaurus.death', 'Spinosaurus falls', [
+        mix(clip('gators', 9.8, 11.2, 0.45, 1.0, high=500, fade=(0.2, 1.4)), clip('body', 0.05, 1.5, 0.55, 1.1, 0.9, high=1500), air=0.3, peak=0.75),
+    ]
+    yield 'quetzalcoatlus.ambient', 'Quetzalcoatlus croaks', [      # a crane's call slowed right down, with a raven's croak in it
+        mix(clip('crane', 4.7, 5.6, 0.6, 0.9, low=150, fade=(0.1, 0.5)), clip('raven', 5.8, 6.1, 0.7, 0.5, 0.1, low=150, fade=(0.02, 0.2)), air=0.45, peak=0.5),
+        mix(clip('crane', 6.1, 7.1, 0.62, 0.9, low=150, fade=(0.1, 0.6)), air=0.45, peak=0.5),
+    ]
+    yield 'quetzalcoatlus.hurt', 'Quetzalcoatlus screeches', [
+        mix(clip('raven', 3.99, 4.3, 0.75, 1.0, low=200, fade=(0.01, 0.15)), clip('geese', 4.0, 4.35, 0.7, 0.4, fade=(0.01, 0.2)), drive=1.2, peak=0.6),
+    ]
+    yield 'ichthyosaurus.ambient', 'Ichthyosaurus blows', [        # a quick breath as it breaks the surface
+        mix(clip('snort', 0.2, 0.75, 0.95, 0.9, 0.0, high=2400, fade=(0.02, 0.3)), air=0.5, peak=0.35),
+        mix(clip('snort', 4.85, 5.55, 1.0, 0.9, 0.0, high=2400, fade=(0.02, 0.35)), air=0.5, peak=0.32),
+    ]
+    yield 'ichthyosaurus.hurt', 'Ichthyosaurus squeals', [
+        mix(clip('snort', 7.7, 8.4, 1.2, 0.8, fade=(0.01, 0.25)), clip('eagle', 48.2, 48.5, 0.8, 0.3, 0.02, low=400, fade=(0.01, 0.15)), peak=0.5),
+    ]
+    yield 'archelon.ambient', 'Archelon sighs', [                  # a slow hiss through a big shell
+        mix(clip('alligator', 13.4, 16.2, 0.7, 0.6, high=1500, fade=(0.5, 1.0)), clip('snort', 0.2, 0.75, 0.45, 0.4, 0.3, high=900, fade=(0.1, 0.5)), air=0.5, peak=0.35),
+    ]
+    yield 'archelon.hurt', 'Archelon hisses', [
+        mix(clip('alligator', 1.7, 2.6, 0.75, 1.0, fade=(0.02, 0.4)), peak=0.5),
+    ]
     yield 'giant.step', 'Heavy footsteps', [
         mix(clip('log', a, a + 0.5, 0.7, 1.0, low=60, high=1200), clip('bag', b, b + 0.3, 0.75, 1.1, low=90, high=2500), clip('log', a, a + 0.5, 0.35, 0.7, high=200), drive=1.2, peak=0.85)
         for a, b in ((3.87, 17.87), (7.27, 21.22), (8.52, 1.22), (11.02, 28.82))
@@ -418,6 +452,87 @@ def sounds():
     yield 'giant.crash', 'Something heavy crashes', [
         mix(clip('log', 3.87, 4.5, 0.6, 1.0), clip('pods', a, b, 0.45, 0.6, 0.02), clip('body', 0.05, 1.4, 0.7, 0.8, 0.05, high=2500), drive=1.4, air=0.1)
         for a, b in ((12.2, 13.0), (22.2, 23.3))
+    ]
+    # --- the river swamp, the badlands and the canyon: quiet, like the compy, so a valley full of them is not a din
+    yield 'sarcosuchus.ambient', 'Sarcosuchus rumbles', [         # a gator's bellow, slowed into the water
+        mix(clip('gators', 27.4, 29.1, 0.5, 1.0, high=320, fade=(0.5, 1.0)), clip('mudpots', 2.0, 4.0, 0.7, 0.4, 0.3, high=700, fade=(0.4, 0.8)), air=0.3, peak=0.3),
+        mix(clip('gators', 9.8, 11.2, 0.48, 1.0, high=320, fade=(0.4, 1.0)), air=0.3, peak=0.3),
+    ]
+    yield 'sarcosuchus.bite', 'Sarcosuchus snaps', [
+        mix(clip('teeth', t, t + 0.25, 0.5, 1.1), clip('bag', d, d + 0.3, 0.6, 0.9, high=700), clip('mudpots', 2.0, 2.8, 1.2, 0.4, 0.05, high=1500, fade=(0.01, 0.4)), drive=1.2, peak=0.62)
+        for t, d in ((1.13, 1.22), (2.93, 12.77))
+    ]
+    yield 'sarcosuchus.hurt', 'Sarcosuchus hisses', [
+        mix(clip('alligator', 1.7, 2.6, 0.7, 1.0, fade=(0.02, 0.4)), peak=0.35),
+        mix(clip('alligator', 13.4, 14.8, 0.72, 1.0, fade=(0.02, 0.4)), peak=0.35),
+    ]
+    yield 'sarcosuchus.death', 'Sarcosuchus dies', [
+        mix(clip('gators', 33.1, 34.9, 0.45, 1.0, high=400, fade=(0.2, 1.4)), clip('body', 0.05, 1.4, 0.6, 0.7, 0.5, high=1500), air=0.2, peak=0.38),
+    ]
+    yield 'baryonyx.ambient', 'Baryonyx croons', [               # a crane's call down low, through a long snout
+        mix(clip('crane', 4.7, 5.6, 0.5, 0.9, high=1100, fade=(0.15, 0.6)), clip('gators', 15.55, 16.5, 0.7, 0.4, 0.1, high=400, fade=(0.2, 0.5)), air=0.3, peak=0.3),
+        mix(clip('cranes', 9.0, 10.2, 0.5, 0.9, high=1100, fade=(0.2, 0.7)), air=0.3, peak=0.3),
+    ]
+    yield 'baryonyx.warn', 'Baryonyx growls', [
+        mix(clip('gators', 1.4, 2.85, 0.75, 1.0, high=900, fade=(0.05, 0.5)), clip('tiger', 26.1, 27.2, 0.9, 0.5, 0.1, fade=(0.05, 0.4)), drive=1.2, peak=0.3),
+    ]
+    yield 'baryonyx.hurt', 'Baryonyx yelps', [
+        mix(clip('crane', a, a + 0.4, 0.62, 1.0, fade=(0.01, 0.2)), clip('tiger', 3.05, 3.5, 0.9, 0.5, fade=(0.02, 0.2)), drive=1.2, peak=0.3) for a in (9.2, 13.4)
+    ]
+    yield 'baryonyx.death', 'Baryonyx falls', [
+        mix(clip('crane', 9.1, 10.4, 0.45, 1.0, fade=(0.05, 1.0)), clip('body', 0.05, 1.4, 0.75, 0.8, 0.7, high=2000), air=0.2, peak=0.4),
+    ]
+    yield 'protoceratops.ambient', 'Protoceratops grunts', [      # a pig, a little higher
+        mix(clip('pig', 0.08, 0.52, 0.8, 1.0, high=1600, fade=(0.02, 0.2)), peak=0.3),
+        mix(clip('pig', 0.95, 1.5, 0.8, 1.0, high=1600, fade=(0.05, 0.3)), peak=0.3),
+    ]
+    yield 'protoceratops.warn', 'Protoceratops squeals', [
+        mix(clip('pig', 0.08, 0.52, 0.95, 1.0, fade=(0.01, 0.2)), clip('snort', 0.2, 0.75, 1.1, 0.7, 0.3), drive=1.2, peak=0.38),
+    ]
+    yield 'protoceratops.hurt', 'Protoceratops squeals', [
+        mix(clip('pig', 0.08, 0.52, 1.1, 1.0, fade=(0.01, 0.2)), clip('cows', 20.45, 21.0, 1.1, 0.4, fade=(0.02, 0.2)), drive=1.2, peak=0.38),
+    ]
+    yield 'protoceratops.death', 'Protoceratops falls', [
+        mix(clip('pig', 0.95, 1.5, 0.7, 1.0, fade=(0.05, 0.6)), clip('bag', 12.77, 13.1, 1.2, 0.6, 0.4, high=2500), peak=0.36),
+    ]
+    yield 'oviraptor.ambient', 'Oviraptor coos', [                # a goose talking to itself, low and soft
+        mix(clip('geese', 3.1, 3.3, 0.7, 1.0, high=1800, fade=(0.02, 0.1)), clip('geese', 3.1, 3.3, 0.66, 0.8, 0.3, high=1800, fade=(0.02, 0.1)), peak=0.26),
+        mix(clip('cranes', 9.1, 9.32, 0.8, 1.0, high=2000, fade=(0.02, 0.1)), peak=0.26),
+    ]
+    yield 'oviraptor.warn', 'Oviraptor honks', [
+        mix(clip('geese', 2.2, 2.55, 0.85, 1.0, fade=(0.005, 0.15)), clip('raven', 3.9, 4.25, 1.2, 0.4, 0.02, fade=(0.01, 0.15)), drive=1.2, peak=0.36),
+    ]
+    yield 'oviraptor.hurt', 'Oviraptor squawks', [
+        mix(clip('geese', a, a + 0.3, 1.0, 1.0, fade=(0.005, 0.15)), drive=1.2, peak=0.36) for a in (5.2, 7.4)
+    ]
+    yield 'oviraptor.death', 'Oviraptor falls', [
+        mix(clip('geese', 2.2, 2.9, 0.7, 1.0, fade=(0.01, 0.5)), clip('bag', 12.77, 13.0, 1.4, 0.4, 0.4, high=3000), peak=0.34),
+    ]
+    yield 'dilophosaurus.ambient', 'Dilophosaurus trills', [      # a raven's croak drawn out, with a hiss under it
+        mix(clip('raven', 5.8, 6.1, 0.6, 1.0, high=2200, fade=(0.02, 0.2)), clip('raven', 7.9, 8.2, 0.62, 0.8, 0.35, high=2200, fade=(0.02, 0.2)), peak=0.28),
+        mix(clip('raven', 3.9, 4.25, 0.58, 1.0, high=2200, fade=(0.02, 0.2)), clip('alligator', 1.7, 2.3, 1.1, 0.25, 0.1, low=1500), peak=0.28),
+    ]
+    yield 'dilophosaurus.warn', 'Dilophosaurus hisses', [         # frill up: a long hiss and a rattle
+        mix(clip('alligator', 1.7, 4.4, 0.95, 1.0, fade=(0.05, 0.5)), clip('raven', 5.7, 6.0, 0.7, 0.5, 0.15, fade=(0.02, 0.2)), peak=0.4),
+    ]
+    yield 'dilophosaurus.hurt', 'Dilophosaurus shrieks', [
+        mix(clip('raven', a, a + 0.3, 0.8, 1.0, fade=(0.005, 0.15)), clip('eagle', 48.18, 48.5, 0.7, 0.4, fade=(0.01, 0.15)), drive=1.2, peak=0.38) for a in (5.8, 7.9)
+    ]
+    yield 'dilophosaurus.death', 'Dilophosaurus falls', [
+        mix(clip('raven', 5.7, 6.1, 0.5, 1.0, fade=(0.01, 0.4)), clip('body', 0.05, 1.4, 0.9, 0.6, 0.3, high=2500), peak=0.36),
+    ]
+    yield 'pachycephalosaurus.ambient', 'Pachycephalosaurus grumbles', [   # a camel's grunt, softened
+        mix(clip('camel', 1.5, 2.1, 0.9, 1.0, high=1500, fade=(0.02, 0.3)), peak=0.2),
+        mix(clip('camel', 4.1, 4.7, 0.9, 1.0, high=1500, fade=(0.02, 0.3)), peak=0.2),
+    ]
+    yield 'pachycephalosaurus.warn', 'Pachycephalosaurus snorts', [
+        mix(clip('snort', 4.85, 5.55, 0.85, 1.0), clip('camel', 2.2, 2.9, 0.8, 0.6, 0.15, fade=(0.02, 0.3)), drive=1.2, peak=0.4),
+    ]
+    yield 'pachycephalosaurus.hurt', 'Pachycephalosaurus bleats', [
+        mix(clip('camel', a, b, 1.0, 1.0, fade=(0.01, 0.2)), clip('pig', 0.08, 0.4, 0.8, 0.4, fade=(0.01, 0.2)), drive=1.2, peak=0.26) for a, b in ((1.5, 2.0), (4.1, 4.6))
+    ]
+    yield 'pachycephalosaurus.death', 'Pachycephalosaurus falls', [
+        mix(clip('camel', 1.4, 3.1, 0.7, 1.0, fade=(0.05, 1.0)), clip('body', 0.05, 1.4, 0.8, 0.7, 0.8, high=2200), peak=0.38),
     ]
 
 

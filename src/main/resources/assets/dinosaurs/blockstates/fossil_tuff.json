@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "dusted=0": {
+      "model": "dinosaurs:block/fossil_tuff_0"
+    },
+    "dusted=1": {
+      "model": "dinosaurs:block/fossil_tuff_0"
+    },
+    "dusted=2": {
+      "model": "dinosaurs:block/fossil_tuff_0"
+    },
+    "dusted=3": {
+      "model": "dinosaurs:block/fossil_tuff_1"
+    },
+    "dusted=4": {
+      "model": "dinosaurs:block/fossil_tuff_1"
+    },
+    "dusted=5": {
+      "model": "dinosaurs:block/fossil_tuff_1"
+    },
+    "dusted=6": {
+      "model": "dinosaurs:block/fossil_tuff_2"
+    },
+    "dusted=7": {
+      "model": "dinosaurs:block/fossil_tuff_2"
+    },
+    "dusted=8": {
+      "model": "dinosaurs:block/fossil_tuff_2"
+    },
+    "dusted=9": {
+      "model": "dinosaurs:block/fossil_tuff_3"
+    },
+    "dusted=10": {
+      "model": "dinosaurs:block/fossil_tuff_3"
+    },
+    "dusted=11": {
+      "model": "dinosaurs:block/fossil_tuff_3"
+    }
+  }
+}

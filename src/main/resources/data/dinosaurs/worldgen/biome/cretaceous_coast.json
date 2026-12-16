@@ -114,6 +114,7 @@
       "minecraft:spring_water"
     ],
     [
+      "dinosaurs:sea_caves",
       "dinosaurs:bones",
       "dinosaurs:boulders",
       "dinosaurs:tree_araucaria_sparse",

@@ -93,6 +93,24 @@ public class HerdGrazerEntity extends CompanionEntity {
         }
     }
 
+    private net.minecraft.world.phys.@Nullable Vec3 spookedBy;
+    private int spookedUntil;
+
+    /** Thunder struck close by: the whole herd, wild ones only, runs from that spot together for a while. */
+    public void spook(net.minecraft.world.phys.Vec3 from) {
+        for (HerdGrazerEntity other : herd()) {
+            if (!other.isTame() && !other.isVehicle()) {
+                other.spookedBy = from;
+                other.spookedUntil = other.tickCount + 160 + other.random.nextInt(60);
+            }
+        }
+    }
+
+    /** Where the lightning was, while the herd still runs from it; null when calm. */
+    public net.minecraft.world.phys.@Nullable Vec3 spooked() {
+        return spookedBy != null && tickCount < spookedUntil ? spookedBy : null;
+    }
+
     /** What the herd is running from, or null. */
     public @Nullable LivingEntity alarm() {
         return alarm != null && alarm.isAlive() && tickCount < alarmUntil ? alarm : null;
@@ -105,6 +123,11 @@ public class HerdGrazerEntity extends CompanionEntity {
 
     /** Told whether the way on is open; a wandering herd turns aside when it is not. */
     public void journeyGoes(boolean open) {}
+
+    /** Blocks from its middle that its horns (or its head) reach in a fight. */
+    public double goreReach() {
+        return 3.9;
+    }
 
     /** How close a player may come before the herd runs; 0 = not at all. */
     public double frightRange(Player player) {

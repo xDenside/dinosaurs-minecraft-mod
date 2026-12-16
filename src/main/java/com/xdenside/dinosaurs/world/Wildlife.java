@@ -52,11 +52,12 @@ public final class Wildlife {
 
     private static final Map<DeltaTerrain.Zone, List<Group>> GROUPS = new EnumMap<>(Map.ofEntries(
             Map.entry(DeltaTerrain.Zone.RIVER, List.of(
-                    new Group(Species.PTERANODON, 2, 2, 3), new Group(Species.PARASAUROLOPHUS, 3, 3, 5), new Group(Species.BRACHIOSAURUS, 1, 1, 2))),
+                    new Group(Species.PTERANODON, 2, 2, 3), new Group(Species.PARASAUROLOPHUS, 3, 3, 5), new Group(Species.BRACHIOSAURUS, 1, 1, 2),
+                    new Group(Species.SPINOSAURUS, 1, 1, 1))),
             Map.entry(DeltaTerrain.Zone.FLATS, List.of(
                     new Group(Species.TRICERATOPS, 4, 4, 6), new Group(Species.PARASAUROLOPHUS, 4, 5, 8), new Group(Species.BRACHIOSAURUS, 3, 2, 4),
                     new Group(Species.TYRANNOSAURUS, 1, 1, 1), new Group(Species.PTERANODON, 1, 2, 3), new Group(Species.GALLIMIMUS, 4, 8, 12),
-                    new Group(Species.DIPLODOCUS, 2, 3, 5), new Group(Species.COMPSOGNATHUS, 3, 4, 7))),
+                    new Group(Species.DIPLODOCUS, 2, 3, 5), new Group(Species.COMPSOGNATHUS, 3, 4, 7), new Group(Species.QUETZALCOATLUS, 1, 1, 2))),
             Map.entry(DeltaTerrain.Zone.GROVE, List.of(
                     new Group(Species.PARASAUROLOPHUS, 5, 4, 7), new Group(Species.TRICERATOPS, 3, 3, 5), new Group(Species.VELOCIRAPTOR, 1, 3, 3), new Group(Species.GALLIMIMUS, 2, 6, 9),
                     new Group(Species.DIPLODOCUS, 1, 3, 4), new Group(Species.COMPSOGNATHUS, 4, 4, 8))),
@@ -69,7 +70,7 @@ public final class Wildlife {
                     new Group(Species.PTERANODON, 4, 3, 5), new Group(Species.VELOCIRAPTOR, 2, 3, 4), new Group(Species.ANKYLOSAURUS, 2, 1, 2))),
             Map.entry(DeltaTerrain.Zone.HIGHLANDS, List.of(
                     new Group(Species.BRACHIOSAURUS, 4, 2, 4), new Group(Species.PTERANODON, 2, 2, 4), new Group(Species.ANKYLOSAURUS, 2, 2, 3),
-                    new Group(Species.TRICERATOPS, 1, 3, 4), new Group(Species.DIPLODOCUS, 1, 3, 4))),
+                    new Group(Species.TRICERATOPS, 1, 3, 4), new Group(Species.DIPLODOCUS, 1, 3, 4), new Group(Species.QUETZALCOATLUS, 1, 1, 2))),
             Map.entry(DeltaTerrain.Zone.VALLEY, List.of(      // nothing with sharp teeth ever found the way in
                     new Group(Species.PARASAUROLOPHUS, 3, 4, 6), new Group(Species.TRICERATOPS, 3, 3, 5), new Group(Species.BRACHIOSAURUS, 2, 2, 3), new Group(Species.GALLIMIMUS, 2, 6, 9))),
             // the Conifer Valleys
@@ -89,9 +90,19 @@ public final class Wildlife {
                     new Group(Species.NANUQSAURUS, 1, 1, 2), nobody(4))),
             // Plesiosaurs in the shallows, Pteranodons fishing, parasaurs grazing the dune grass.
             Map.entry(DeltaTerrain.Zone.COAST, List.of(new Group(Species.PLESIOSAURUS, 3, 2, 3), new Group(Species.PTERANODON, 3, 2, 4),
-                    new Group(Species.PARASAUROLOPHUS, 2, 3, 5), nobody(2))),
+                    new Group(Species.PARASAUROLOPHUS, 2, 3, 5), new Group(Species.ARCHELON, 1, 1, 1), nobody(2))),
             // Out at sea, and the one reason to think twice before swimming out there.
-            Map.entry(DeltaTerrain.Zone.SEA, List.of(new Group(Species.PLESIOSAURUS, 4, 2, 4), new Group(Species.MOSASAURUS, 1, 1, 1), nobody(3)))));
+            Map.entry(DeltaTerrain.Zone.SEA, List.of(new Group(Species.PLESIOSAURUS, 3, 2, 3), new Group(Species.MOSASAURUS, 1, 1, 1),
+                    new Group(Species.ICHTHYOSAURUS, 3, 3, 5), new Group(Species.ARCHELON, 2, 1, 2), nobody(4))),
+            // The river swamp: fishers and the crocodile in the shallows, wading plant eaters between them.
+            Map.entry(DeltaTerrain.Zone.SWAMP, List.of(new Group(Species.SARCOSUCHUS, 2, 1, 1), new Group(Species.BARYONYX, 3, 1, 2), new Group(Species.SPINOSAURUS, 2, 1, 1),
+                    new Group(Species.PARASAUROLOPHUS, 3, 3, 5), new Group(Species.PTERANODON, 1, 2, 3), new Group(Species.COMPSOGNATHUS, 1, 3, 5), nobody(2))),
+            // The volcanic badlands: Protoceratops herds, the egg thieves that follow them, tough armour and fliers riding the heat.
+            Map.entry(DeltaTerrain.Zone.BADLANDS, List.of(new Group(Species.PROTOCERATOPS, 6, 3, 5), new Group(Species.OVIRAPTOR, 3, 1, 2),
+                    new Group(Species.ANKYLOSAURUS, 2, 2, 3), new Group(Species.QUETZALCOATLUS, 1, 1, 2), new Group(Species.VELOCIRAPTOR, 1, 2, 3), nobody(3))),
+            // The red canyons: domeheads and runners on the open floor, spitters among the rocks, the giant flier overhead.
+            Map.entry(DeltaTerrain.Zone.CANYON, List.of(new Group(Species.PACHYCEPHALOSAURUS, 5, 2, 4), new Group(Species.DILOPHOSAURUS, 4, 2, 3),
+                    new Group(Species.GALLIMIMUS, 3, 6, 9), new Group(Species.QUETZALCOATLUS, 2, 1, 2), new Group(Species.PTERANODON, 1, 2, 3), nobody(2)))));
 
     private static final ArrayDeque<ChunkPos> WAITING = new ArrayDeque<>();
     private static final int TERRITORY = 200;

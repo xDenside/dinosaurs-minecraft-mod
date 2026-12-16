@@ -36,7 +36,17 @@ public record WildernessFeature(Kind kind) implements Feature {
         /** Terraced pools of warm water, the one friendly spot in the snow. */
         HOT_SPRING,
         /** Slabs of old ice, broken off and stranded. */
-        ICE_BLOCKS;
+        ICE_BLOCKS,
+        /** A low mound of dark rock round a crack that smokes. */
+        HOT_VENT,
+        /** A shallow dig in pale rock with a skeleton showing in its floor. */
+        FOSSIL_BED,
+        /** A few fossils showing in the foot of a canyon wall. */
+        CANYON_FOSSILS,
+        /** A natural arch of banded rock standing on the canyon floor. */
+        STONE_ARCH,
+        /** A cave in the rock under the sea, or at the waterline under a headland, with a chest at the back. */
+        SEA_CAVE;
 
         static final Codec<Kind> CODEC = StringRepresentable.fromEnum(Kind::values);
 
@@ -63,6 +73,11 @@ public record WildernessFeature(Kind kind) implements Feature {
             case BONES -> bones(level, random, origin);
             case HOT_SPRING -> hotSpring(level, random, origin);
             case ICE_BLOCKS -> iceBlocks(level, random, origin);
+            case HOT_VENT -> FarLandFeatures.vent(level, random, origin);
+            case FOSSIL_BED -> FarLandFeatures.fossilBed(level, random, origin);
+            case CANYON_FOSSILS -> FarLandFeatures.canyonFossils(level, random, origin);
+            case STONE_ARCH -> FarLandFeatures.arch(level, random, origin);
+            case SEA_CAVE -> FarLandFeatures.seaCave(level, random, origin);
         };
     }
 

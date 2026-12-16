@@ -103,7 +103,9 @@ public final class ModBlocks {
     static {
         for (DinosaurSpecies species : List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.VELOCIRAPTOR,
                 Species.BRACHIOSAURUS, Species.PTERANODON, Species.TYRANNOSAURUS, Species.GALLIMIMUS,
-                Species.STEGOSAURUS, Species.ALLOSAURUS, Species.PACHYRHINOSAURUS, Species.NANUQSAURUS, Species.DIPLODOCUS, Species.COMPSOGNATHUS)) {
+                Species.STEGOSAURUS, Species.ALLOSAURUS, Species.PACHYRHINOSAURUS, Species.NANUQSAURUS, Species.DIPLODOCUS, Species.COMPSOGNATHUS,
+                Species.BARYONYX, Species.PROTOCERATOPS, Species.OVIRAPTOR, Species.DILOPHOSAURUS, Species.PACHYCEPHALOSAURUS,
+                Species.SPINOSAURUS, Species.QUETZALCOATLUS)) {
             ALL_NESTS.put(species, BLOCKS.registerBlock(species.id() + "_nest", props -> new NestBlock(species, props),
                     () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.ROOTED_DIRT).noOcclusion()));
             ALL_EGGS.put(species, BLOCKS.registerBlock(species.id() + "_egg", props -> new EggBlock(species, props),
@@ -121,6 +123,33 @@ public final class ModBlocks {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TroughBlockEntity>> TROUGH_ENTITY = BLOCK_ENTITIES.register("trough",
             () -> new BlockEntityType<>(TroughBlockEntity::new, TROUGH.get()));
+
+    // The far lands: black sand and smoking vents in the badlands, fossils in the rock, skulls to put on show
+    public static final DeferredBlock<ColoredFallingBlock> BLACK_SAND = BLOCKS.registerBlock("black_sand",
+            p -> new ColoredFallingBlock(new ColorRGBA(0xFF2B2A2D), p),
+            () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.5F).sound(SoundType.SAND));
+    public static final DeferredBlock<com.xdenside.dinosaurs.world.VentBlock> VENT = BLOCKS.registerBlock("vent", com.xdenside.dinosaurs.world.VentBlock::new,
+            () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BASALT).lightLevel(state -> 5).requiresCorrectToolForDrops());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.xdenside.dinosaurs.world.VentBlock.Vent>> VENT_ENTITY = BLOCK_ENTITIES.register("vent",
+            () -> new BlockEntityType<>(com.xdenside.dinosaurs.world.VentBlock.Vent::new, VENT.get()));
+    public static final DeferredBlock<com.xdenside.dinosaurs.fossil.FossilBlock> FOSSIL_STONE = fossil("fossil_stone", () -> Blocks.COBBLESTONE, 0.04F, Blocks.STONE);
+    public static final DeferredBlock<com.xdenside.dinosaurs.fossil.FossilBlock> FOSSIL_TUFF = fossil("fossil_tuff", () -> Blocks.TUFF, 0.05F, Blocks.TUFF);
+    public static final DeferredBlock<com.xdenside.dinosaurs.fossil.FossilBlock> FOSSIL_TERRACOTTA = fossil("fossil_terracotta", () -> Blocks.TERRACOTTA, 0.04F, Blocks.TERRACOTTA);
+    private static final Map<String, DeferredBlock<com.xdenside.dinosaurs.fossil.FossilSkullBlock>> ALL_SKULLS = new LinkedHashMap<>();
+    /** Fossil skulls by species id, in the order of the journal. */
+    public static final Map<String, DeferredBlock<com.xdenside.dinosaurs.fossil.FossilSkullBlock>> SKULLS = Collections.unmodifiableMap(ALL_SKULLS);
+
+    static {
+        for (String kind : com.xdenside.dinosaurs.journal.JournalNotes.SKULLS) {
+            ALL_SKULLS.put(kind, BLOCKS.registerBlock(kind + "_skull", props -> new com.xdenside.dinosaurs.fossil.FossilSkullBlock(kind, props),
+                    () -> BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).strength(1.2F).noOcclusion()));
+        }
+    }
+
+    private static DeferredBlock<com.xdenside.dinosaurs.fossil.FossilBlock> fossil(String name, java.util.function.Supplier<Block> plain, float skulls, Block like) {
+        return BLOCKS.registerBlock(name, props -> new com.xdenside.dinosaurs.fossil.FossilBlock(plain, skulls, props),
+                () -> BlockBehaviour.Properties.ofFullCopy(like).strength(2.5F, 6).requiresCorrectToolForDrops());
+    }
 
     private static DeferredBlock<RotatedPillarBlock> log(String name, MapColor color) {
         return BLOCKS.registerBlock(name, RotatedPillarBlock::new, () -> BlockBehaviour.Properties.ofFullCopy(Blocks.DARK_OAK_LOG).mapColor(color));

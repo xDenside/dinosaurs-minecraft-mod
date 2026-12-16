@@ -36,6 +36,9 @@ public final class BehaviorGoals {
             }
         });
 
+        if (BeastGoals.add(dino)) {
+            return;
+        }
         switch (species.behaviorClass()) {
             case HERD_GRAZER, ARMORED_TANK, GIANT -> {
                 addHerdGoals((HerdGrazerEntity) dino);
@@ -149,7 +152,7 @@ public final class BehaviorGoals {
                 (prey, level) -> prey.getBbHeight() < 1.5 && (!dino.isTame() || dino.order() == Bond.Order.WANDER && !dino.bond().hungry())));
     }
 
-    private static void addHerdGoals(HerdGrazerEntity dino) {
+    static void addHerdGoals(HerdGrazerEntity dino) {
         HerdStyle.Temper temper = dino.style().temper();
         dino.goalSelector.addGoal(1, new PanicGoal(dino, 1.7) {
             @Override
@@ -163,6 +166,7 @@ public final class BehaviorGoals {
             case WHIPS -> dino.goalSelector.addGoal(2, new HerdLifeGoals.Whip(dino));
             default -> dino.goalSelector.addGoal(2, new HerdDefendGoal(dino));
         }
+        dino.goalSelector.addGoal(1, new HerdLifeGoals.Stampede(dino));
         dino.goalSelector.addGoal(3, new TroughGoal(dino));
         dino.goalSelector.addGoal(3, new CompanionGoals.Follow(dino));
         dino.goalSelector.addGoal(3, new HerdLifeGoals.Drink(dino));

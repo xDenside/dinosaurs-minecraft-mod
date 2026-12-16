@@ -1,0 +1,36 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 3000
+wait 40
+journal 4
+shot fo_empty
+journal off
+dig first
+wait 30
+shot fo_toast
+dig tyrannosaurus
+dig triceratops
+wait 10
+journal 4
+shot fo_page
+journal off
+land COAST 1 6 6
+wait 200
+cmd gamemode spectator @a
+hud off
+find minecraft:chest 3 2 3
+wait 100
+shot fo_seacave
+land BADLANDS 1 12 12
+wait 240
+find dinosaurs:fossil_tuff 2 3 2
+wait 80
+cmd execute as @p at @s run setblock ~ ~-1 ~ dinosaurs:tyrannosaurus_skull[facing=south]
+cmd execute as @p at @s run setblock ~1 ~-1 ~ dinosaurs:triceratops_skull[facing=south]
+cmd execute as @p at @s run setblock ~2 ~-1 ~ dinosaurs:spinosaurus_skull[facing=south]
+cmd execute as @p at @s run setblock ~-1 ~-1 ~ dinosaurs:velociraptor_skull[facing=south]
+cmd execute as @p at @s run setblock ~-2 ~-1 ~ dinosaurs:mosasaurus_skull[facing=south]
+cmd execute as @p at @s run tp @s ~2 ~0.6 ~3 145 30
+wait 40
+shot fo_skulls

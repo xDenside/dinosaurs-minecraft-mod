@@ -32,7 +32,11 @@ public record HunterStyle(boolean pair, boolean leaps, double[] seats, double hi
             1.8F, 3.3, 4.3, 1.6F, 18, 1.3F, 1.1F, 1.6F,
             ModSounds.NANUQSAURUS_AMBIENT, ModSounds.NANUQSAURUS_ROAR, ModSounds.NANUQSAURUS_HURT, ModSounds.NANUQSAURUS_DEATH);
 
+    private static final HunterStyle SPINOSAURUS = new HunterStyle(false, false, new double[] {1.45, 0.95}, 54 / 16.0, 1.0, 4 / 16.0, 0.105F, 0.19F,
+            2.1F, 4.6, 5.4, 1.8F, 24, 1.4F, 1.0F, 1.8F,
+            ModSounds.SPINOSAURUS_AMBIENT, ModSounds.SPINOSAURUS_ROAR, ModSounds.SPINOSAURUS_HURT, ModSounds.SPINOSAURUS_DEATH);
+
     public static HunterStyle of(DinosaurSpecies species) {
-        return species == Species.ALLOSAURUS ? ALLOSAURUS : species == Species.NANUQSAURUS ? NANUQSAURUS : TYRANNOSAURUS;
+        return species == Species.ALLOSAURUS ? ALLOSAURUS : species == Species.NANUQSAURUS ? NANUQSAURUS : species == Species.SPINOSAURUS ? SPINOSAURUS : TYRANNOSAURUS;
     }
 }

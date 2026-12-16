@@ -22,6 +22,7 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
         static final Build TYRANNOSAURUS = new Build(63, 25, 24, 18, 5, 20);
         public static final Build ALLOSAURUS = new Build(48, 20, 19, 13, 4, 16);
         public static final Build NANUQSAURUS = new Build(43, 18, 17, 11, 4, 14.4F);
+        public static final Build SPINOSAURUS = new Build(54, 21, 20, 14, 5, 17);
     }
 
     private final Build build;
@@ -83,6 +84,10 @@ public class TyrannosaurusModel extends EntityModel<HeavyRenderState> {
 
     public static LayerDefinition createAllosaurus() {
         return AllosaurusGeometry.create();
+    }
+
+    public static LayerDefinition createSpinosaurus() {
+        return SpinosaurusGeometry.create();
     }
 
     public static LayerDefinition createNanuqsaurus() {

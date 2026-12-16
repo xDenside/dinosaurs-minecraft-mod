@@ -73,8 +73,53 @@ public final class Species {
             "mosasaurus", Era.CRETACEOUS, BehaviorClass.SWIMMER,
             3.0F, 2.2F, 180.0, 0.3, 12.0, 40.0);
 
+    // the river hunter: as much at home in the water as on land
+    public static final DinosaurSpecies SPINOSAURUS = new DinosaurSpecies(
+            "spinosaurus", Era.CRETACEOUS, BehaviorClass.APEX_PREDATOR,
+            2.8F, 4.4F, 150.0, 0.22, 12.0, 40.0);
+
+    // the giraffe-tall flyer that walks on its folded wings
+    public static final DinosaurSpecies QUETZALCOATLUS = new DinosaurSpecies(
+            "quetzalcoatlus", Era.CRETACEOUS, BehaviorClass.FLYER,
+            1.6F, 1.1F, 60.0, 0.26, 7.0, 32.0);
+
+    public static final DinosaurSpecies ICHTHYOSAURUS = new DinosaurSpecies(
+            "ichthyosaurus", Era.JURASSIC, BehaviorClass.SWIMMER,
+            1.4F, 1.0F, 30.0, 0.35, 3.0, 24.0);
+
+    public static final DinosaurSpecies ARCHELON = new DinosaurSpecies(
+            "archelon", Era.CRETACEOUS, BehaviorClass.SWIMMER,
+            3.0F, 1.1F, 120.0, 0.15, 4.0, 20.0);
+
+    // the river swamp, the badlands and the canyon
+    /** A crocodile as long as a house; it waits at the water's edge. Not a dinosaur either. */
+    public static final DinosaurSpecies SARCOSUCHUS = new DinosaurSpecies(
+            "sarcosuchus", Era.CRETACEOUS, BehaviorClass.APEX_PREDATOR,
+            2.4F, 1.2F, 120.0, 0.14, 12.0, 24.0);
+
+    public static final DinosaurSpecies BARYONYX = new DinosaurSpecies(
+            "baryonyx", Era.CRETACEOUS, BehaviorClass.SKIRMISHER,
+            1.5F, 2.8F, 60.0, 0.26, 7.0, 24.0);
+
+    public static final DinosaurSpecies PROTOCERATOPS = new DinosaurSpecies(
+            "protoceratops", Era.CRETACEOUS, BehaviorClass.HERD_GRAZER,
+            0.9F, 0.95F, 22.0, 0.24, 3.0, 20.0);
+
+    public static final DinosaurSpecies OVIRAPTOR = new DinosaurSpecies(
+            "oviraptor", Era.CRETACEOUS, BehaviorClass.SMALL_CRITTER,
+            0.6F, 1.0F, 14.0, 0.3, 2.0, 24.0);
+
+    public static final DinosaurSpecies DILOPHOSAURUS = new DinosaurSpecies(
+            "dilophosaurus", Era.JURASSIC, BehaviorClass.SKIRMISHER,
+            1.1F, 2.3F, 36.0, 0.3, 5.0, 28.0);
+
+    public static final DinosaurSpecies PACHYCEPHALOSAURUS = new DinosaurSpecies(
+            "pachycephalosaurus", Era.CRETACEOUS, BehaviorClass.HERD_GRAZER,
+            1.2F, 2.1F, 45.0, 0.26, 3.0, 24.0);
+
     public static final List<DinosaurSpecies> ALL = List.of(TYRANNOSAURUS, TRICERATOPS, BRACHIOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS,
-            VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS, DIPLODOCUS, COMPSOGNATHUS, PLESIOSAURUS, MOSASAURUS);
+            VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS, DIPLODOCUS, COMPSOGNATHUS, PLESIOSAURUS, MOSASAURUS,
+            SPINOSAURUS, QUETZALCOATLUS, ICHTHYOSAURUS, ARCHELON, SARCOSUCHUS, BARYONYX, PROTOCERATOPS, OVIRAPTOR, DILOPHOSAURUS, PACHYCEPHALOSAURUS);
 
     /** Thick fur or feathers: nothing keeps a friend warmer. */
     public static boolean shaggy(DinosaurSpecies species) {

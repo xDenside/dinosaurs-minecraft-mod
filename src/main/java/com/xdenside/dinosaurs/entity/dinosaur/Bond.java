@@ -6,6 +6,7 @@ import com.xdenside.dinosaurs.journal.FieldJournal;
 import com.xdenside.dinosaurs.journal.Note;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
@@ -46,6 +47,8 @@ public final class Bond {
     private final CompanionEntity dino;
     private float grown = 1;
     private long fedAt = Long.MIN_VALUE / 2;
+    private long loveUntil;
+    private long nextEgg;
     private @Nullable UUID friend;
 
     Bond(CompanionEntity dino) {
@@ -136,6 +139,10 @@ public final class Bond {
         chew(level, stack);
         stack.consume(1, player);
         dino.heal(dino.getMaxHealth() * 0.08F);
+        if (ready && dino.isTame() && adult() && dino.species().behaviorClass() != BehaviorClass.SWIMMER && now > nextEgg) {
+            loveUntil = now + 600;      // ready to pair with another fed, grown, tame one of its kind for half a minute
+            burst(level, ParticleTypes.HEART, dino.getX(), dino.getY() + dino.getBbHeight(), dino.getZ(), 8, dino.getBbWidth() * 0.5);
+        }
         if (ready) {
             fedAt = now;
             dino.setTrust(dino.trust() + (dino.isTame() ? 8 : dino.mealTrust()));
@@ -207,18 +214,48 @@ public final class Bond {
     public void status(Player player) {
         int trust = Math.round(dino.trust());
         Component state = Component.translatable(hungry() ? "bond.dinosaurs.hungry" : "bond.dinosaurs.content");
-        player.sendOverlayMessage(dino.isTame() && grown < 1
+        Component line = dino.isTame() && grown < 1
                 ? Component.translatable("bond.dinosaurs.young", dino.getDisplayName(), trust, Math.round(grown * 100), state)
                 : dino.isTame() ? Component.translatable("bond.dinosaurs.tame", dino.getDisplayName(), trust, state)
-                : Component.translatable("bond.dinosaurs.wild", dino.getDisplayName(), trust));
+                : Component.translatable("bond.dinosaurs.wild", dino.getDisplayName(), trust);
+        if (dino.coat() != Coat.USUAL) {
+            line = line.copy().append(" · ").append(Component.translatable(dino.coat().key()));
+        }
+        player.sendOverlayMessage(line);
     }
 
     public void tell(Player player, String key, ChatFormatting colour) {
         player.sendOverlayMessage(Component.translatable("bond.dinosaurs." + key, dino.getDisplayName()).withStyle(colour));
     }
 
+    public boolean inLove() {
+        return loveUntil > dino.level().getGameTime();
+    }
+
+    /** Two fed, grown, tame ones of a kind close together: they pair, and one lays an egg on the ground beside it. */
+    private void pair(ServerLevel level) {
+        CompanionEntity mate = level.getEntitiesOfClass(CompanionEntity.class, dino.getBoundingBox().inflate(10 + dino.getBbWidth()),
+                other -> other != dino && other.species() == dino.species() && other.isTame() && other.bond().inLove()).stream().findFirst().orElse(null);
+        if (mate == null) {
+            return;
+        }
+        long now = level.getGameTime();
+        loveUntil = mate.bond().loveUntil = 0;
+        nextEgg = mate.bond().nextEgg = now + 20L * 60 * 8;
+        hearts(level, 14);
+        mate.bond().hearts(level, 14);
+        BlockPos at = com.xdenside.dinosaurs.nest.EggBlockEntity.lay(level, dino.blockPosition(), dino.getBbWidth(), dino.species(), dino.coat(), mate.coat());
+        Player owner = friend() != null ? friend() : mate.bond().friend();
+        if (at != null && owner != null) {
+            tell(owner, "laid", ChatFormatting.GREEN);
+        }
+    }
+
     /** Once a second. */
     void tick() {
+        if (inLove() && dino.level() instanceof ServerLevel level) {
+            pair(level);
+        }
         if (grown < 1) {
             grow((float) (1 / (DinoConfig.GROW_MINUTES.get() * 60)) * (hungry() ? 0.4F : 1) / (dino instanceof ApexPredatorEntity hunter ? hunter.style.growth() : 1));
         }
@@ -277,6 +314,7 @@ public final class Bond {
         output.putInt("Order", dino.order().ordinal());
         output.putFloat("Grown", grown);
         output.putLong("FedAt", fedAt);
+        output.putLong("NextEgg", nextEgg);
         output.storeNullable("Friend", UUIDUtil.CODEC, friend);
     }
 
@@ -288,6 +326,7 @@ public final class Bond {
         dino.setOrder(Order.values()[Mth.clamp(input.getIntOr("Order", 0), 0, Order.values().length - 1)]);
         grown = input.getFloatOr("Grown", 1);
         fedAt = input.getLongOr("FedAt", Long.MIN_VALUE / 2);
+        nextEgg = input.getLongOr("NextEgg", 0);
         friend = input.read("Friend", UUIDUtil.CODEC).orElse(null);
     }
 }

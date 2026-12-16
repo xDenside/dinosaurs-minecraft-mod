@@ -75,7 +75,8 @@ public record PrehistoricTreeFeature(Shape shape, int minHeight, int maxHeight, 
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        if (!level.getBlockState(origin.below()).is(BlockTags.SUPPORTS_VEGETATION) && !level.getBlockState(origin.below()).is(BlockTags.SAND)) {
+        if (!level.getBlockState(origin.below()).is(BlockTags.SUPPORTS_VEGETATION) && !level.getBlockState(origin.below()).is(BlockTags.SAND)
+                && !(shape == Shape.SNAG && level.getBlockState(origin.below()).is(com.xdenside.dinosaurs.registry.ModBlocks.BLACK_SAND.get()))) {
             return false;
         }
         int height = Mth.nextInt(random, minHeight, maxHeight);

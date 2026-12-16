@@ -1,0 +1,14 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+wait 60
+learn all SEEN
+learn triceratops FRIEND
+wait 10
+journal 0
+wait 5
+shot jc_contents
+journal 4
+wait 5
+shot jc_fossils
+journal off

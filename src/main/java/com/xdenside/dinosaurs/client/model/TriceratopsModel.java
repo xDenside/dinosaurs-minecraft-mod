@@ -17,6 +17,8 @@ public class TriceratopsModel extends EntityModel<HeavyRenderState> {
     public record Build(float shoulder, float frontUpper, float frontLower, float hip, float backUpper, float backLower, float reachWalk, float reachRun) {
         static final Build TRICERATOPS = new Build(30, 15, 13, 35, 18, 16, 11, 16);
         public static final Build PACHYRHINOSAURUS = new Build(27, 13, 12, 31, 16, 14, 10, 14);
+        /** Built at twice its size, see {@link ProtoceratopsModel}. */
+        public static final Build PROTOCERATOPS = new Build(18, 8, 7, 22, 10, 9, 5, 7);
     }
 
     private final Build build;

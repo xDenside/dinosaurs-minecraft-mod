@@ -63,7 +63,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
     }
 
     @Override
-    protected int seats() {
+    public int seats() {
         return style.seats().length;
     }
 

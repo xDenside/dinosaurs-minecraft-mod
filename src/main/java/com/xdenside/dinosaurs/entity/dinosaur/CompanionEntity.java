@@ -37,6 +37,8 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     /** Colour its saddle blanket was dyed, or {@link #UNDYED}. */
     private static final EntityDataAccessor<Integer> CLOTH = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ORDER = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> ARMOURED = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
 
     public static final int UNDYED = -1;
     public static final int LONGEST_NAME = 32;
@@ -57,6 +59,8 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         builder.define(SADDLED, false);
         builder.define(CLOTH, UNDYED);
         builder.define(ORDER, 0);
+        builder.define(COAT, 0);
+        builder.define(ARMOURED, false);
     }
 
     public Bond bond() {
@@ -123,6 +127,57 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     }
 
     /** Size of a grown tame one, next to a wild adult. */
+    public boolean isArmoured() {
+        return entityData.get(ARMOURED);
+    }
+
+    public void setArmoured(boolean armoured) {
+        entityData.set(ARMOURED, armoured);
+    }
+
+    /** One armour for every kind: put on a grown tame one, taken off with shears (before the saddle). */
+    private boolean armoury(Player player, ItemStack held) {
+        if (held.is(ModItems.DINOSAUR_ARMOUR.get()) && !isArmoured() && species() != com.xdenside.dinosaurs.entity.dinosaur.Species.MOSASAURUS) {
+            if (!level().isClientSide()) {
+                if (bond.adult()) {
+                    setArmoured(true);
+                    held.consume(1, player);
+                    playSound(SoundEvents.ARMOR_EQUIP_WOLF.value(), 0.8F, 0.7F);
+                } else {
+                    bond.tell(player, "too_young", ChatFormatting.GRAY);
+                }
+            }
+            return true;
+        }
+        if (held.is(Items.SHEARS) && isArmoured() && !isVehicle()) {
+            if (level() instanceof ServerLevel level) {
+                setArmoured(false);
+                spawnAtLocation(level, new ItemStack(ModItems.DINOSAUR_ARMOUR.get()));
+                playSound(SoundEvents.ARMOR_UNEQUIP_WOLF, 0.8F, 0.7F);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    public Coat coat() {
+        return Coat.of(entityData.get(COAT));
+    }
+
+    public void setCoat(Coat coat) {
+        entityData.set(COAT, coat.ordinal());
+    }
+
+    /** Wild ones come in a few colours too. */
+    @Override
+    public net.minecraft.world.entity.@Nullable SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor level, net.minecraft.world.DifficultyInstance difficulty,
+                                                                       net.minecraft.world.entity.EntitySpawnReason reason, net.minecraft.world.entity.@Nullable SpawnGroupData group) {
+        if (reason != net.minecraft.world.entity.EntitySpawnReason.BREEDING) {
+            setCoat(Coat.wild(random));
+        }
+        return super.finalizeSpawn(level, difficulty, reason, group);
+    }
+
     public float adultSize() {
         return 1;
     }
@@ -160,6 +215,9 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (held.getItem() instanceof com.xdenside.dinosaurs.cart.CartItem) {       // the cart hitches itself
+            return InteractionResult.PASS;
+        }
         boolean food = bond.likes(held) && (isTame() || canBeWon());
         if (!food && (!isTame() || hand == InteractionHand.OFF_HAND)) {
             return super.mobInteract(player, hand);
@@ -168,6 +226,9 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
             if (level().isClientSide()) {
                 namer.accept(this);
             }
+            return InteractionResult.SUCCESS;
+        }
+        if (!food && armoury(player, held)) {
             return InteractionResult.SUCCESS;
         }
         if (!food && seats() > 0 && saddlery(player, held)) {
@@ -213,7 +274,7 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     // --- saddle and riders ------------------------------------------------------------------------------------------
 
     /** How many players it carries; 0 = it is not for riding. */
-    protected int seats() {
+    public int seats() {
         return 0;
     }
 
@@ -331,10 +392,16 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         if (isSaddled()) {
             unsaddle(level);
         }
+        if (isArmoured()) {
+            spawnAtLocation(level, new ItemStack(ModItems.DINOSAUR_ARMOUR.get()));
+        }
     }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (isArmoured() && !source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_ARMOR)) {
+            damage *= 0.55F;        // the plates take almost half of every bite, arrow and blow
+        }
         boolean hurt = super.hurtServer(level, source, damage);
         if (hurt && source.getEntity() instanceof Player player) {
             bond.hurtBy(player);
@@ -354,12 +421,16 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         bond.save(output);
+        output.putInt("Coat", coat().ordinal());
+        output.putBoolean("Armoured", isArmoured());
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         bond.load(input);
+        setCoat(Coat.of(input.getIntOr("Coat", 0)));
+        setArmoured(input.getBooleanOr("Armoured", false));
     }
 
     protected void fling(LivingEntity other, double speed, double up) {

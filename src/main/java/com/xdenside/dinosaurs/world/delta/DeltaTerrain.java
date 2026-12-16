@@ -15,6 +15,9 @@ package com.xdenside.dinosaurs.world.delta;
  *
  * <p>Seas lie round sea poles the same way, on the far side from the cold: dunes and beaches, headlands that end in white
  * cliffs, sea stacks in the shallows, and past them open water 25 to 40 deep. {@link #brine} says how far out a place is.
+ *
+ * <p>Three warm far lands lie round middles of their own, 700 to 1500 blocks out: a river swamp towards the sea, volcanic badlands
+ * past the first volcano and red canyons behind the start ({@link Land}). {@link #into} says how deep in a place is.
  */
 public final class DeltaTerrain {
     public static final int SEA_LEVEL = 63;
@@ -22,7 +25,7 @@ public final class DeltaTerrain {
     private static final double FIRST_VOLCANO_DISTANCE = 236;
     private static final double VOLCANO_CELL = 1150;
 
-    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS, VALLEY, CONIFER, PEAKS, LAKE, SNOWFIELD, SNOW_WOOD, GLACIER, COAST, SEA;
+    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS, VALLEY, CONIFER, PEAKS, LAKE, SNOWFIELD, SNOW_WOOD, GLACIER, COAST, SEA, SWAMP, BADLANDS, CANYON;
 
         public boolean snowy() {
             return this == SNOWFIELD || this == SNOW_WOOD || this == GLACIER;
@@ -36,15 +39,37 @@ public final class DeltaTerrain {
         public boolean sea() {
             return this == COAST || this == SEA;
         }
+
+        /** The river swamp, the volcanic badlands and the red canyons. */
+        public boolean far() {
+            return this == SWAMP || this == BADLANDS || this == CANYON;
+        }
     }
+
+    /** The warm far lands, each round a middle of its own. */
+    public enum Land {
+        SWAMP, BADLANDS, CANYON;
+
+        public Zone zone() {
+            return switch (this) {
+                case SWAMP -> Zone.SWAMP;
+                case BADLANDS -> Zone.BADLANDS;
+                case CANYON -> Zone.CANYON;
+            };
+        }
+    }
+
+    /** One far land: its middle and how far it reaches. */
+    private record Patch(Land land, double x, double z, double radius, int salt) {}
 
     /** @param lava    above 0 where lava lies on the surface
      *  @param shore   0 in the water, 1 well away from it
      *  @param volcano 0 outside, rising to 1 at the crater
      *  @param cliff   blocks from the nearest table mountain's edge: negative below it, positive on top
      *  @param chill   blocks past the border of the Conifer Valleys; the snow starts at {@link #SNOW_LINE}
-     *  @param view    1 inside the spawn view, where tall trees would block it */
-    public record Sample(double height, Zone zone, double lava, double shore, double volcano, double view, double cliff, double chill) {}
+     *  @param view    1 inside the spawn view, where tall trees would block it
+     *  @param bed     in the far lands: standing water in the swamp, old lava flows in the badlands, the dry riverbed in the canyons */
+    public record Sample(double height, Zone zone, double lava, double shore, double volcano, double view, double cliff, double chill, double bed) {}
 
     private record Volcano(double x, double z, double radius, double peak, double flowAngle, int salt) {}
 
@@ -72,6 +97,10 @@ public final class DeltaTerrain {
     private final Pole firstPole;
     private final Pole firstSea;
     private static final double SEA_CELL = 9000;
+    /** The first swamp, badlands and canyons, in the order of {@link Land}. */
+    private final Patch[] firstLands;
+    private static final double LAND_CELL = 4800;
+    private final java.util.Map<Long, java.util.Optional<Patch>> farLands = new java.util.concurrent.ConcurrentHashMap<>();
     private final ThreadLocal<Memo> memo = ThreadLocal.withInitial(Memo::new);
 
     private static final class Memo {
@@ -92,6 +121,14 @@ public final class DeltaTerrain {
         // The sea lies on the other side of the view from the cold.
         double west = angle - side * (1.5 + 0.35 * unit(hash(7, 8, 99)));
         this.firstSea = new Pole(Math.cos(west) * 4700, Math.sin(west) * 4700, 3850);
+        // The swamp between the start and the sea, the badlands past the first volcano, the canyons behind the start.
+        double[][] lands = {{angle - side * 0.6, 1000, 360}, {angle + side * 0.35, 1150, 400}, {angle + Math.PI - side * 0.25, 1250, 400}};
+        this.firstLands = new Patch[3];
+        for (int i = 0; i < 3; i++) {
+            double a = lands[i][0] + (unit(hash(i, 11, 99)) - 0.5) * 0.2;
+            double far = lands[i][1] + (unit(hash(i, 12, 99)) - 0.5) * 120;
+            firstLands[i] = new Patch(Land.values()[i], Math.cos(a) * far, Math.sin(a) * far, lands[i][2], 1210 + i * 20);
+        }
         this.firstValley = firstValley(angle + Math.PI + side * 0.5);
     }
 
@@ -132,7 +169,8 @@ public final class DeltaTerrain {
     }
 
     private boolean clearOfVolcanoes(Valley valley) {
-        return chill(valley.x, valley.z) < -valley.radius * 2.6 - 120 && brine(valley.x, valley.z) < -valley.radius * 2.6 - 300 && cratersNear(valley.x, valley.z, valley.radius * 1.9 + 320).isEmpty();
+        return chill(valley.x, valley.z) < -valley.radius * 2.6 - 120 && brine(valley.x, valley.z) < -valley.radius * 2.6 - 300 && cratersNear(valley.x, valley.z, valley.radius * 1.9 + 320).isEmpty()
+                && reach(valley.x, valley.z, true) < -valley.radius * 2.6 - 150;
     }
 
     /** The valley whose ring covers this column, or null. */
@@ -260,6 +298,80 @@ public final class DeltaTerrain {
     public double[] firstForest() {
         double share = (Math.hypot(firstPole.x, firstPole.z) - firstPole.radius + 130) / Math.hypot(firstPole.x, firstPole.z);
         return new double[]{firstPole.x * share, firstPole.z * share};
+    }
+
+    /** The middle of the first land of that kind, {x, z}. */
+    public double[] firstLand(Land land) {
+        Patch p = firstLands[land.ordinal()];
+        return new double[]{p.x, p.z};
+    }
+
+    /** Where the first land of that kind begins, seen from the start: {x, z} a little way past its border. */
+    public double[] firstLandEdge(Land land) {
+        Patch p = firstLands[land.ordinal()];
+        double share = (Math.hypot(p.x, p.z) - p.radius + 90) / Math.hypot(p.x, p.z);
+        return new double[]{p.x * share, p.z * share};
+    }
+
+    /** The far land closest to this column (the first three, or one further out in its own cell), or null. */
+    private Patch patchNear(double x, double z) {
+        Patch best = null;
+        double most = -1e9;
+        for (Patch p : firstLands) {
+            double d = p.radius - Math.hypot(x - p.x, z - p.z);
+            if (d > most) {
+                most = d;
+                best = p;
+            }
+        }
+        Patch far = farLand((int) Math.floor(x / LAND_CELL), (int) Math.floor(z / LAND_CELL));
+        return far != null && far.radius - Math.hypot(x - far.x, z - far.z) > most ? far : best;
+    }
+
+    /** Blocks past the border of the next closest of the first lands, so that two of them never meet. */
+    private double other(Patch near, double x, double z) {
+        double most = -1e9;
+        for (Patch p : firstLands) {
+            if (p != near) {
+                most = Math.max(most, p.radius - Math.hypot(x - p.x, z - p.z));
+            }
+        }
+        return most;
+    }
+
+    /** Blocks past the border of the nearest far land, without its wander; with badlands false the badlands do not count. */
+    private double reach(double x, double z, boolean badlands) {
+        double most = -1e9;
+        for (Patch p : firstLands) {
+            if (badlands || p.land != Land.BADLANDS) {
+                most = Math.max(most, p.radius - Math.hypot(x - p.x, z - p.z));
+            }
+        }
+        return most;
+    }
+
+    /** Further far lands, one at most in each big cell, well away from the start, the cold, the sea and the first three. */
+    private Patch farLand(int cellX, int cellZ) {
+        return farLands.computeIfAbsent(((long) cellX << 32) ^ (cellZ & 0xFFFFFFFFL), key -> {
+            long h = hash(cellX, cellZ, 1270);
+            double x = (cellX + 0.3 + 0.4 * unit(mix(h + 1))) * LAND_CELL;
+            double z = (cellZ + 0.3 + 0.4 * unit(mix(h + 2))) * LAND_CELL;
+            double radius = 360 + 160 * unit(mix(h + 3));
+            if (unit(h) > 0.5 || Math.hypot(x, z) < 2800 || reach(x, z, true) > -radius - 700 || chill(x, z) > -radius - 700 || brine(x, z) > -radius - 600) {
+                return java.util.Optional.empty();
+            }
+            return java.util.Optional.of(new Patch(Land.values()[(int) (unit(mix(h + 4)) * 3)], x, z, radius, 1300 + (int) (h & 63) * 7));
+        }).orElse(null);
+    }
+
+    /** Blocks past the border of that land, wandering. The cold and the sea come first: the swamp runs almost to the dunes, the others keep further off. */
+    private double into(Patch p, double x, double z, double chill, double brine) {
+        double d = p.radius - Math.hypot(x - p.x, z - p.z);
+        if (d < -600) {
+            return d;
+        }
+        d += 130 * noise(x / 430, z / 430, p.salt) + 60 * noise(x / 170, z / 170, p.salt + 1) + 24 * noise(x / 60, z / 60, p.salt + 2) + 8 * noise(x / 21, z / 21, p.salt + 3);
+        return Math.min(Math.min(d, -other(p, x, z) - 260), Math.min(-chill - 350, p.land == Land.SWAMP ? -brine - 150 : -brine - 400));
     }
 
     /** Direction from the spawn bluff towards the volcano. */
@@ -414,6 +526,36 @@ public final class DeltaTerrain {
             cliff = lerp(coast, cliff, -200);
         }
 
+        // The warm far lands replace the delta over a wide border, like the cold.
+        Patch patch = patchNear(x, z);
+        Land farLand = null;
+        double into = -9999;
+        double far = 0;
+        double flat = 0;
+        double landLava = 0;
+        if (patch != null) {
+            into = into(patch, x, z, chill, brine);
+            far = smooth(-110, 60, into);
+            if (far > 0) {
+                farLand = patch.land;
+                double[] out = new double[2];
+                double there = switch (farLand) {
+                    case SWAMP -> swamp(x, z, out);
+                    case BADLANDS -> badlands(x, z, into, out);
+                    case CANYON -> canyon(x, z, into, out);
+                };
+                h = lerp(far, h, there);
+                flat = out[0] * smooth(-40, 20, into);
+                landLava = out[1] * smooth(0.6, 0.95, far);
+                towers *= 1 - far;
+                tower *= 1 - far;
+                highland *= 1 - far;
+                cliff = lerp(far, cliff, -200);
+            } else if (into > -110) {
+                farLand = patch.land;
+            }
+        }
+
         // Volcano: the strongest one wins.
         Volcano volcano = nearestVolcano(x, z);
         double t = 9;
@@ -529,7 +671,8 @@ public final class DeltaTerrain {
         double bed = 57.5 + 1.5 * noise(x / 19, z / 19, 55);
         double channel = lerp(smooth(mainWidth * 0.35, mainWidth + 2, main), bed, 62.2);
         double sideBed = lerp(smooth(sideWidth * 0.3, sideWidth + 1.5, side), 60, 62.4);
-        double riverFade = spring * smooth(1.0, 1.15, t) * (1 - 0.9 * smooth(6, 30, tower)) * smooth(1.45, 1.75, ring);
+        double riverFade = spring * smooth(1.0, 1.15, t) * (1 - 0.9 * smooth(6, 30, tower)) * smooth(1.45, 1.75, ring) * (farLand == Land.SWAMP ? 1 : 1 - far);
+        lava = Math.max(lava, landLava);
         h = lerp(cutMain * riverFade, h, Math.min(h, channel));
         h = lerp(cutSide * riverFade, h, Math.min(h, sideBed));
 
@@ -554,6 +697,8 @@ public final class DeltaTerrain {
             zone = Zone.SEA;
         } else if (out > -75 && chill < 0) {
             zone = Zone.COAST;
+        } else if (farLand != null && into + 14 * noise(x / 29, z / 29, 988) > 0) {
+            zone = farLand.zone();
         } else if (h < 62.9) {
             zone = chill > SNOW_LINE ? Zone.SNOWFIELD : chill > 0 ? Zone.LAKE : Zone.RIVER;
         } else if (chill + 40 * noise(x / 37, z / 37, 904) + 22 * noise(x / 9, z / 9, 905) > 0) {
@@ -581,7 +726,163 @@ public final class DeltaTerrain {
 
         double sight = smooth(-14, 2, u) * (1 - smooth(22 + 0.30 * Math.max(0, u), 40 + 0.42 * Math.max(0, u), Math.abs(v)))
                 * (1 - smooth(120, 170, u));
-        return new Sample(h, zone, lava, shore, volcanoness, Math.max(sight, bluff > 0.6 ? 1 : 0), cliff, chill);
+        return new Sample(h, zone, lava, shore, volcanoness, Math.max(sight, bluff > 0.6 ? 1 : 0), cliff, chill, flat);
+    }
+
+    // ---- the warm far lands ------------------------------------------------------------------------------------
+
+    /** Low wet ground just above the water, sloughs and pools between the hummocks, and wide slow rivers winding through. out[0] = standing water. */
+    private double swamp(double x, double z, double[] out) {
+        double hummock = 63.75 + 0.8 * fbm(x, z, 80, 3, 1211) + 0.35 * noise(x / 9, z / 9, 1212);
+        double wet = fbm(x, z, 64, 3, 1213) + 0.35 * noise(x / 23, z / 23, 1214);
+        double pool = smooth(0.02, 0.16, wet);
+        double h = lerp(pool, hummock, 61.4 + 0.6 * noise(x / 13, z / 13, 1215));
+        double wx = x + 60 * noise(x / 170, z / 170, 1216);
+        double wz = z + 60 * noise(x / 170, z / 170, 1217);
+        double river = Math.abs(edge(wx, wz, 420, 1218, 0));
+        double wide = 11 + 6 * noise(x / 210, z / 210, 1219);
+        h = Math.min(h, lerp(smooth(wide * 0.3, wide + 5, river), 58.6 + noise(x / 17, z / 17, 1220), 63.5));
+        double creek = Math.abs(edge(wx, wz, 150, 1221, 0));
+        double narrow = 3.5 + 1.5 * noise(x / 90, z / 90, 1222);
+        h = Math.min(h, lerp(smooth(narrow * 0.4, narrow + 3, creek), 60.3, 63.6));
+        out[0] = pool;
+        return h;
+    }
+
+    /**
+     * Ash plains crossed by old lava flows with steep fronts, cinder cones, and deeper in, rivers and pools of lava.
+     * out[0] = old flow rock, out[1] = lava.
+     */
+    private double badlands(double x, double z, double into, double[] out) {
+        double base = 69.5 + 3.5 * fbm(x, z, 180, 3, 1231);
+        double h = base + 1.1 * noise(x / 24, z / 24, 1232) + 0.4 * noise(x / 7, z / 7, 1233);
+        double wx = x + 30 * noise(x / 90, z / 90, 1234);
+        double wz = z + 30 * noise(x / 90, z / 90, 1235);
+        double flow = fbm(wx, wz, 140, 3, 1236);
+        double sheet = smooth(0.06, 0.11, flow);
+        double upper = smooth(0.27, 0.31, flow + 0.12 * noise(x / 60, z / 60, 1237));
+        h += sheet * (3.5 + 2 * noise(x / 70, z / 70, 1238)) + upper * (2.5 + 1.5 * noise(x / 50, z / 50, 1239)) + sheet * 0.7 * noise(x / 5, z / 5, 1240);
+        h += coneHeight(x, z);
+        double inner = smooth(60, 170, into);
+        double lava = 0;
+        if (inner > 0) {
+            // lava rivers wind between the flows, sunk a little, with a rim of cooled rock
+            double rx = x + 45 * noise(x / 130, z / 130, 1241);
+            double rz = z + 45 * noise(x / 130, z / 130, 1242);
+            double run = Math.abs(edge(rx, rz, 360, 1243, 0));
+            double wide = (2.2 + 1.4 * noise(x / 120, z / 120, 1244)) * inner;
+            if (run < wide + 5) {
+                double floor = base - 1.2;
+                h = run < wide ? floor : Math.max(Math.min(h, base + 1.6), floor + 1.6);
+                lava = run < wide ? 1 : 0.7 * (1 - smooth(0, 5, run - wide));
+            }
+            // pools in the low ash, flat, away from the flows
+            double pool = smooth(0.34, 0.38, fbm(x, z, 52, 2, 1245)) * inner * (1 - sheet) * (1 - upper);
+            if (pool > 0.02 && lava < 1) {
+                double level = Math.floor(base - 0.6) + 0.5;
+                h = pool > 0.5 ? Math.min(h, level) : Math.max(h, level + 1.2);
+                lava = pool > 0.5 ? 1 : Math.max(lava, 0.6 * pool);
+            }
+        }
+        out[0] = Math.max(sheet, upper);
+        out[1] = lava;
+        return h;
+    }
+
+    private static final double CONE_CELL = 190;
+
+    /** Cinder cones: steep heaps of ash with a little crater, a few to a badland. */
+    private double coneHeight(double x, double z) {
+        int cx = (int) Math.floor(x / CONE_CELL);
+        int cz = (int) Math.floor(z / CONE_CELL);
+        double best = 0;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                long k = hash(cx + i, cz + j, 1250);
+                if (unit(k) > 0.32) {
+                    continue;
+                }
+                double tx = (cx + i + 0.25 + 0.5 * unit(mix(k + 1))) * CONE_CELL;
+                double tz = (cz + j + 0.25 + 0.5 * unit(mix(k + 2))) * CONE_CELL;
+                double size = 16 + 14 * unit(mix(k + 3));
+                // lumpy outline and gullies down the sides, so it does not stand like a stepped pyramid
+                double radius = size * (1 + 0.24 * noise(x / 13, z / 13, 1252) + 0.1 * noise(x / 5, z / 5, 1253));
+                double d = Math.hypot(x - tx, z - tz) / radius;
+                if (d < 1) {
+                    double tall = size * (0.7 + 0.25 * unit(mix(k + 4)));
+                    double gully = Math.abs(Math.sin(Math.atan2(z - tz, x - tx) * (5 + (k & 3)) + 2 * noise(x / 9, z / 9, 1254)));
+                    double cone = tall * Math.pow(1 - d, 1.2) - 2.2 * (1 - gully) * Math.min(1, d * 3) + 2.0 * noise(x / 6, z / 6, 1251) * (1 - d);
+                    best = Math.max(best, d < 0.22 ? cone - (0.22 - d) * tall * 1.5 : cone);
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * A red desert floor with mesas that rise in two steep steps, lone buttes in front of them, and winding canyons cut
+     * through it all with a dry riverbed down the middle. out[0] = the riverbed.
+     */
+    private double canyon(double x, double z, double into, double[] out) {
+        double floor = 70.5 + 2.2 * fbm(x, z, 150, 2, 1261) + 0.5 * noise(x / 13, z / 13, 1262);
+        double inner = smooth(0, 220, into);
+        double wx = x + 40 * noise(x / 120, z / 120, 1263);
+        double wz = z + 40 * noise(x / 120, z / 120, 1264);
+        double e = edge(wx, wz, 300, 1265, 0.3 - 0.32 * inner);
+        double top = 100 + 10 * inner + 10 * fbm(x, z, 260, 2, 1266);
+        double ledge = 9 + 5 * noise(x / 80, z / 80, 1267);
+        double step = 0.42 * smooth(0, 2.5, e) + 0.58 * smooth(ledge, ledge + 3, e);
+        double h = floor + (top - floor) * step + 2.5 * fbm(x, z, 40, 2, 1268) * smooth(ledge + 3, ledge + 30, e);
+        if (e < 0) {
+            h = Math.max(h, floor + butteHeight(x, z, top - floor) * smooth(-30, -8, -e) * inner);
+        }
+        // canyons: steep walls that step back every eight blocks or so, wider at the floor where the river ran
+        double cx = x + 55 * noise(x / 150, z / 150, 1269);
+        double cz = z + 55 * noise(x / 150, z / 150, 1270);
+        double cut = Math.abs(edge(cx, cz, 520, 1271, 0));
+        double wide = 13 + 7 * noise(x / 160, z / 160, 1272);
+        if (cut < wide + 40) {
+            h = Math.min(h, floor + terrace(Math.max(0, cut - wide) * 3.2, 8, 0.55));
+        }
+        // side canyons, narrower, that branch off and end in the mesas
+        double side = Math.abs(edge(cx, cz, 190, 1274, 0)) + 30 * smooth(0.1, 0.35, noise(x / 200, z / 200, 1275));
+        double narrow = 5 + 3 * noise(x / 90, z / 90, 1276);
+        if (side < narrow + 40) {
+            h = Math.min(h, floor + 2 + terrace(Math.max(0, side - narrow) * 3.6, 8, 0.55));
+        }
+        double bedWide = 2.5 + 1.2 * noise(x / 70, z / 70, 1273);
+        double dry = 1 - smooth(bedWide, bedWide + 2.5, cut);
+        h -= 1.1 * dry;
+        out[0] = dry;
+        return h;
+    }
+
+    private static final double BUTTE_CELL = 80;
+
+    /** Lone towers of the mesa rock with flat tops and a skirt of fallen stone. */
+    private double butteHeight(double x, double z, double tallest) {
+        int cx = (int) Math.floor(x / BUTTE_CELL);
+        int cz = (int) Math.floor(z / BUTTE_CELL);
+        double best = 0;
+        double wx = x + 4 * noise(x / 15, z / 15, 1281);
+        double wz = z + 4 * noise(x / 15, z / 15, 1282);
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                long k = hash(cx + i, cz + j, 1280);
+                if (unit(k) > 0.3) {
+                    continue;
+                }
+                double tx = (cx + i + 0.25 + 0.5 * unit(mix(k + 1))) * BUTTE_CELL;
+                double tz = (cz + j + 0.25 + 0.5 * unit(mix(k + 2))) * BUTTE_CELL;
+                double radius = 6 + 9 * unit(mix(k + 3));
+                double d = Math.hypot(wx - tx, wz - tz) / radius;
+                if (d < 1.7) {
+                    double tall = tallest * (0.55 + 0.4 * unit(mix(k + 4)));
+                    best = Math.max(best, smooth(1, 0.82, d) * tall + 4 * smooth(1.7, 0.9, d));
+                }
+            }
+        }
+        return best;
     }
 
     /** 1 along winding crest lines, falling to 0 in the land between them. */
@@ -749,7 +1050,7 @@ public final class DeltaTerrain {
         long h = hash(cellX, cellZ, 301);
         double x = (cellX + 0.2 + 0.6 * unit(mix(h + 1))) * VOLCANO_CELL;
         double z = (cellZ + 0.2 + 0.6 * unit(mix(h + 2))) * VOLCANO_CELL;
-        if (unit(h) > 0.42 || Math.hypot(x, z) < 700 || chill(x, z) > -420 || brine(x, z) > -520) {
+        if (unit(h) > 0.42 || Math.hypot(x, z) < 700 || chill(x, z) > -420 || brine(x, z) > -520 || reach(x, z, false) > -570) {
             return null;
         }
         double radius = 140 + 80 * unit(mix(h + 3));

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": "minecraft:chest",
+    "P": "#minecraft:planks",
+    "T": "minecraft:stick",
+    "R": "minecraft:lead"
+  },
+  "pattern": [
+    "R C",
+    "PPP",
+    "T T"
+  ],
+  "result": {
+    "id": "dinosaurs:dinosaur_cart"
+  }
+}

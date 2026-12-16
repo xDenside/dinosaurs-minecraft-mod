@@ -199,6 +199,42 @@
                 "depth": 0.0,
                 "offset": 0.0
               }
+            },
+            {
+              "biome": "dinosaurs:river_swamp",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 1.0,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:volcanic_badlands",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 1.125,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
+            },
+            {
+              "biome": "dinosaurs:red_canyons",
+              "parameters": {
+                "temperature": 0.0,
+                "humidity": 0.0,
+                "continentalness": 1.25,
+                "erosion": 0.0,
+                "weirdness": 0.0,
+                "depth": 0.0,
+                "offset": 0.0
+              }
             }
           ]
         }

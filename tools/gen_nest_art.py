@@ -58,7 +58,15 @@ SHELLS = {'triceratops': ([(184, 168, 124), (205, 190, 146), (223, 210, 168), (2
           'pachyrhinosaurus': ([(150, 136, 124), (174, 160, 146), (196, 184, 168), (216, 206, 192)], [(96, 74, 62), (118, 92, 76), (78, 60, 52)], 'blots'),
           'nanuqsaurus': ([(158, 176, 190), (184, 200, 211), (207, 219, 227), (228, 236, 241)], [(70, 82, 100), (96, 110, 130), (52, 62, 78)], 'specks'),
           'diplodocus': ([(160, 158, 136), (182, 180, 156), (202, 199, 174), (220, 217, 194)], [(104, 100, 84), (124, 118, 98), (136, 74, 48)], 'blots'),
-          'compsognathus': ([(178, 172, 138), (198, 192, 158), (216, 211, 178), (232, 228, 198)], [(84, 78, 44), (104, 96, 56), (70, 64, 38)], 'specks')}
+          'compsognathus': ([(178, 172, 138), (198, 192, 158), (216, 211, 178), (232, 228, 198)], [(84, 78, 44), (104, 96, 56), (70, 64, 38)], 'specks'),
+          'spinosaurus': ([(150, 136, 106), (172, 158, 126), (194, 180, 148), (214, 202, 172)], [(120, 48, 32), (150, 66, 40), (84, 70, 52)], 'streaks'),
+          'quetzalcoatlus': ([(190, 192, 188), (210, 212, 206), (226, 226, 220), (240, 238, 232)], [(118, 36, 36), (90, 30, 32), (60, 62, 70)], 'specks'),
+          # the river swamp, the badlands and the canyon
+          'baryonyx': ([(176, 172, 150), (196, 192, 170), (214, 210, 190), (230, 227, 210)], [(86, 92, 70), (104, 110, 84), (70, 74, 58)], 'blots'),
+          'protoceratops': ([(170, 150, 126), (192, 172, 146), (212, 194, 168), (228, 214, 192)], [(120, 84, 56), (140, 100, 66), (98, 68, 48)], 'specks'),
+          'oviraptor': ([(62, 76, 86), (78, 94, 104), (96, 112, 120), (116, 130, 136)], [(40, 48, 56), (50, 60, 68), (130, 140, 140)], 'streaks'),
+          'dilophosaurus': ([(196, 186, 150), (214, 204, 170), (228, 220, 190), (240, 234, 210)], [(150, 86, 40), (176, 112, 52), (120, 70, 36)], 'specks'),
+          'pachycephalosaurus': ([(204, 190, 160), (220, 208, 180), (232, 222, 198), (242, 236, 218)], [(140, 92, 52), (112, 72, 42), (160, 110, 64)], 'bands')}
 
 def egg(kind, cracks):
     r = random.Random(17); f = smooth(r, reach=2); i = blank(); shell, spots, look = SHELLS[kind]
@@ -206,7 +214,14 @@ MUDS = {'triceratops': mud(), 'parasaurolophus': mud(((52, 48, 32), (66, 60, 40)
         'stegosaurus': mud(((46, 40, 28), (60, 52, 36), (76, 66, 46), (92, 81, 58), (110, 98, 72))), 'allosaurus': mud(((36, 32, 28), (48, 43, 36), (62, 55, 46), (76, 68, 56), (94, 84, 70))),
         'pachyrhinosaurus': mud(((92, 100, 112), (126, 136, 148), (168, 178, 190), (204, 213, 222), (232, 238, 243))), 'nanuqsaurus': mud(((104, 114, 128), (140, 151, 165), (180, 191, 203), (212, 221, 229), (238, 243, 247))),
         'diplodocus': mud(((62, 48, 34), (80, 62, 44), (98, 78, 56), (118, 96, 70), (138, 116, 88))),
-        'compsognathus': mud(((58, 48, 32), (74, 62, 40), (90, 76, 50), (108, 92, 62), (126, 108, 74)))}
+        'compsognathus': mud(((58, 48, 32), (74, 62, 40), (90, 76, 50), (108, 92, 62), (126, 108, 74))),
+        'spinosaurus': mud(((42, 40, 30), (54, 52, 38), (68, 66, 46), (84, 80, 56), (100, 96, 68))),
+        'quetzalcoatlus': mud(((100, 96, 88), (120, 116, 106), (140, 136, 124), (160, 156, 142), (180, 176, 160))),
+        'baryonyx': mud(((40, 40, 30), (52, 52, 38), (64, 64, 46), (78, 78, 56), (94, 92, 66))),
+        'protoceratops': mud(((122, 70, 42), (144, 86, 52), (164, 104, 64), (184, 124, 80), (204, 148, 100))),
+        'oviraptor': mud(((128, 80, 50), (150, 98, 62), (170, 118, 76), (190, 140, 94), (208, 162, 116))),
+        'dilophosaurus': mud(((104, 52, 36), (126, 66, 44), (146, 82, 54), (166, 100, 66), (186, 122, 84))),
+        'pachycephalosaurus': mud(((112, 62, 40), (134, 78, 50), (154, 96, 62), (174, 116, 78), (194, 138, 98)))}
 LITTERS = {'triceratops': litter(), 'parasaurolophus': litter(((50, 64, 32), (62, 78, 38), (76, 92, 46)), ((84, 118, 54), (106, 140, 64), (132, 160, 80), (72, 100, 48))),
            'ankylosaurus': litter(((60, 54, 46), (74, 66, 54), (88, 78, 62)), ((128, 112, 78), (104, 92, 66), (142, 126, 92), (84, 92, 60))),
            'velociraptor': litter(((48, 38, 28), (60, 47, 33), (74, 58, 40)), ((206, 194, 160), (120, 82, 50), (92, 60, 40), (150, 106, 62))),
@@ -219,14 +234,28 @@ LITTERS = {'triceratops': litter(), 'parasaurolophus': litter(((50, 64, 32), (62
            'pachyrhinosaurus': litter(((60, 45, 35), (78, 59, 45), (96, 74, 56)), ((126, 99, 73), (150, 122, 92), (66, 50, 40), (176, 152, 122))),
            'nanuqsaurus': litter(((168, 178, 190), (190, 199, 209), (210, 218, 225)), ((236, 240, 243), (250, 250, 248), (128, 136, 150), (92, 98, 112))),
            'diplodocus': litter(((54, 60, 36), (68, 76, 44), (84, 92, 54)), ((112, 132, 62), (136, 154, 76), (124, 96, 58), (92, 112, 56))),
-           'compsognathus': litter(((60, 54, 34), (74, 66, 42), (90, 80, 50)), ((196, 186, 150), (150, 138, 84), (112, 100, 60), (176, 120, 70)))}
+           'compsognathus': litter(((60, 54, 34), (74, 66, 42), (90, 80, 50)), ((196, 186, 150), (150, 138, 84), (112, 100, 60), (176, 120, 70))),
+           'spinosaurus': litter(((44, 52, 34), (56, 66, 40), (70, 82, 48)), ((206, 196, 166), (96, 120, 64), (134, 150, 80), (150, 140, 110))),
+           'quetzalcoatlus': litter(((108, 102, 88), (126, 120, 104), (144, 138, 120)), ((214, 210, 196), (176, 162, 130), (150, 140, 112), (232, 230, 220))),
+           'baryonyx': litter(((44, 52, 32), (56, 66, 40), (70, 80, 48)), ((96, 122, 66), (120, 140, 76), (206, 200, 178), (140, 120, 72))),
+           'protoceratops': litter(((140, 90, 56), (160, 106, 66), (178, 124, 80)), ((190, 172, 120), (158, 140, 90), (210, 200, 170), (120, 112, 70))),
+           'oviraptor': litter(((146, 96, 60), (166, 114, 72), (184, 132, 88)), ((60, 50, 44), (40, 34, 30), (208, 196, 168), (176, 120, 70))),
+           'dilophosaurus': litter(((118, 62, 42), (138, 78, 52), (158, 96, 64)), ((214, 200, 168), (132, 120, 80), (96, 104, 62), (180, 140, 90))),
+           'pachycephalosaurus': litter(((126, 72, 46), (146, 90, 58), (166, 108, 72)), ((190, 170, 120), (150, 132, 86), (110, 116, 70), (214, 202, 172)))}
 TWIGS = {'triceratops': twig(), 'parasaurolophus': twig(((62, 78, 38), (82, 100, 48), (104, 124, 60), (126, 146, 76))), 'ankylosaurus': twig(((82, 74, 66), (104, 95, 84), (126, 116, 102), (148, 138, 122))),
          'velociraptor': twig(((148, 134, 104), (176, 162, 130), (202, 190, 156), (222, 212, 180))),
          'brachiosaurus': twig(((72, 50, 34), (94, 66, 44), (118, 86, 58), (140, 106, 74))), 'pteranodon': twig(((142, 134, 118), (166, 158, 140), (188, 181, 162), (208, 202, 184))), 'tyrannosaurus': twig(((154, 140, 110), (182, 168, 136), (208, 196, 162), (228, 218, 188))), 'gallimimus': twig(((136, 114, 64), (164, 140, 82), (188, 166, 104), (208, 190, 130))),
          'stegosaurus': twig(((70, 52, 36), (92, 69, 47), (114, 88, 60), (136, 108, 76))), 'allosaurus': twig(((142, 130, 102), (170, 158, 126), (196, 185, 152), (216, 207, 176))),
          'pachyrhinosaurus': twig(((62, 52, 46), (82, 70, 61), (104, 90, 78), (126, 111, 97))), 'nanuqsaurus': twig(((150, 144, 128), (178, 172, 154), (202, 197, 180), (222, 218, 204))),
          'diplodocus': twig(((76, 56, 38), (98, 74, 50), (122, 94, 64), (144, 114, 80))),
-         'compsognathus': twig(((94, 78, 52), (116, 98, 66), (138, 120, 84), (160, 142, 104)))}
+         'compsognathus': twig(((94, 78, 52), (116, 98, 66), (138, 120, 84), (160, 142, 104))),
+         'spinosaurus': twig(((70, 82, 46), (92, 104, 58), (114, 126, 72), (136, 148, 88))),
+         'quetzalcoatlus': twig(((150, 142, 124), (172, 164, 146), (194, 186, 168), (214, 208, 190))),
+         'baryonyx': twig(((150, 140, 118), (176, 166, 142), (200, 192, 168), (220, 214, 194))),
+         'protoceratops': twig(((92, 70, 48), (114, 88, 60), (136, 108, 76), (158, 130, 94))),
+         'oviraptor': twig(((84, 64, 44), (106, 82, 56), (128, 102, 72), (150, 124, 90))),
+         'dilophosaurus': twig(((164, 150, 124), (188, 176, 150), (210, 200, 176), (228, 220, 200))),
+         'pachycephalosaurus': twig(((96, 74, 50), (118, 92, 64), (140, 112, 80), (162, 134, 98)))}
 # The eggs of the creative menu: hide and markings of the animal. Older ones were drawn by hand.
 def spawn_egg(hide, mark, seed):
     i = blank(); r = random.Random(seed); widths = [4, 6, 8, 10, 10, 10, 10, 10, 10, 10, 10, 8, 6, 4]
@@ -237,7 +266,9 @@ def spawn_egg(hide, mark, seed):
         for dx, dy in ((0, 0), r.choice(((1, 0), (0, 1))), r.choice(((1, 1), (0, 0), (-1, 1)))):
             if i.getpixel((x + dx, y + dy))[3]: i.putpixel((x + dx, y + dy), mark + (255,))
     return i
-for k, (hide, mark) in enumerate((('stegosaurus', ((97, 82, 51), (196, 108, 58))), ('allosaurus', ((76, 87, 65), (176, 60, 42))), ('pachyrhinosaurus', ((80, 60, 45), (146, 131, 122))), ('nanuqsaurus', ((222, 227, 232), (54, 58, 68))), ('diplodocus', ((96, 96, 82), (140, 66, 42))), ('plesiosaurus', ((48, 66, 74), (214, 210, 186))), ('mosasaurus', ((32, 38, 44), (214, 182, 60))), ('compsognathus', ((150, 140, 88), (66, 60, 34))))):
+for k, (hide, mark) in enumerate((('stegosaurus', ((97, 82, 51), (196, 108, 58))), ('allosaurus', ((76, 87, 65), (176, 60, 42))), ('pachyrhinosaurus', ((80, 60, 45), (146, 131, 122))), ('nanuqsaurus', ((222, 227, 232), (54, 58, 68))), ('diplodocus', ((96, 96, 82), (140, 66, 42))), ('plesiosaurus', ((48, 66, 74), (214, 210, 186))), ('mosasaurus', ((32, 38, 44), (214, 182, 60))), ('compsognathus', ((150, 140, 88), (66, 60, 34))), ('spinosaurus', ((132, 116, 88), (168, 66, 40))), ('quetzalcoatlus', ((210, 210, 204), (126, 38, 36))), ('ichthyosaurus', ((60, 78, 96), (214, 208, 188))), ('archelon', ((44, 54, 48), (190, 182, 152))),
+                                 ('sarcosuchus', ((70, 74, 44), (24, 26, 18))), ('baryonyx', ((96, 104, 74), (196, 190, 160))), ('protoceratops', ((176, 146, 104), (90, 66, 44))),
+                                 ('oviraptor', ((42, 34, 28), (100, 122, 150))), ('dilophosaurus', ((96, 86, 56), (222, 150, 50))), ('pachycephalosaurus', ((146, 98, 58), (214, 204, 176))))):
     save(spawn_egg(*mark, 40 + k), f'item/{hide}_spawn_egg')
     (A / f'models/item/{hide}_spawn_egg.json').write_text(json.dumps({'parent': 'minecraft:item/generated', 'textures': {'layer0': f'dinosaurs:item/{hide}_spawn_egg'}}, indent=2) + '\n')
     (A / f'items/{hide}_spawn_egg.json').write_text(json.dumps({'model': {'type': 'minecraft:model', 'model': f'dinosaurs:item/{hide}_spawn_egg'}}, indent=2) + '\n')
@@ -250,7 +281,7 @@ for left in (0, 8):
             d = abs(x - 3.5 - (y // 4) % 2); reach = 1.2 + (y - 5) % 4
             if 0.5 < d < reach and y < 15: i.putpixel((left + x, y), NEEDLE[3 if r.random() < 0.16 else min(2, int(r.random() * 1.4 + d * 0.5))] + (255,))
 save(i, 'block/nest_fir')
-KINDS = tuple(SHELLS); SLIM = ('velociraptor', 'pteranodon', 'compsognathus'); STAGES = ('', '_cracked', '_hatching')
+KINDS = tuple(SHELLS); SLIM = ('velociraptor', 'pteranodon', 'compsognathus', 'oviraptor', 'dilophosaurus'); STAGES = ('', '_cracked', '_hatching')
 def part(kind, what): return f'nest_{what}' if kind == 'triceratops' else f'{kind}_nest_{what}'
 for kind in KINDS:
     save(MUDS[kind], 'block/' + part(kind, 'mud')); save(LITTERS[kind], 'block/' + part(kind, 'litter')); save(TWIGS[kind], 'block/' + part(kind, 'twig'))
@@ -311,7 +342,8 @@ def nest(eggs, kind):
             if 'rotation' in e: e['rotation']['origin'] = wide(e['rotation']['origin'])
     return parts
 
-FRONDS = {'triceratops': 'giant_fern', 'parasaurolophus': 'giant_fern', 'ankylosaurus': 'cycad', 'velociraptor': 'giant_fern', 'brachiosaurus': 'giant_leaf', 'pteranodon': 'cycad', 'tyrannosaurus': 'giant_fern', 'gallimimus': 'cycad', 'stegosaurus': 'giant_fern', 'allosaurus': 'giant_fern', 'pachyrhinosaurus': 'nest_fir', 'nanuqsaurus': 'nest_fir', 'diplodocus': 'giant_fern', 'compsognathus': 'giant_fern'}
+FRONDS = {'spinosaurus': 'giant_fern', 'quetzalcoatlus': 'cycad', 'triceratops': 'giant_fern', 'parasaurolophus': 'giant_fern', 'ankylosaurus': 'cycad', 'velociraptor': 'giant_fern', 'brachiosaurus': 'giant_leaf', 'pteranodon': 'cycad', 'tyrannosaurus': 'giant_fern', 'gallimimus': 'cycad', 'stegosaurus': 'giant_fern', 'allosaurus': 'giant_fern', 'pachyrhinosaurus': 'nest_fir', 'nanuqsaurus': 'nest_fir', 'diplodocus': 'giant_fern', 'compsognathus': 'giant_fern',
+          'baryonyx': 'giant_leaf', 'protoceratops': 'cycad', 'oviraptor': 'cycad', 'dilophosaurus': 'giant_fern', 'pachycephalosaurus': 'cycad'}
 def nest_textures(kind): return {'mud': B + part(kind, 'mud'), 'litter': B + part(kind, 'litter'), 'twig': B + part(kind, 'twig'), 'frond': B + FRONDS[kind], 'egg': f'{B}{kind}_egg', 'particle': B + part(kind, 'mud')}
 SMALL = {'gui': {'rotation': [30, 225, 0], 'scale': [0.42, 0.42, 0.42]}, 'ground': {'translation': [0, 2, 0], 'scale': [0.2, 0.2, 0.2]},
          'fixed': {'scale': [0.35, 0.35, 0.35]}, 'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [0.25, 0.25, 0.25]},
@@ -359,11 +391,14 @@ for kind in KINDS:
 def some(name, least, most):
     return {'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': name, 'modifier': [{'type': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': least, 'max': most}},
             {'type': 'minecraft:enchanted_count_increase', 'count': {'type': 'minecraft:uniform', 'min': 0.0, 'max': 1.0}, 'enchantment': 'minecraft:looting'}]}]}
-CLAWS = {'tyrannosaurus': (2, 4), 'velociraptor': (0, 2), 'pteranodon': (0, 1), 'gallimimus': (0, 1), 'allosaurus': (1, 3), 'nanuqsaurus': (1, 2)}
+CLAWS = {'spinosaurus': (2, 3), 'quetzalcoatlus': (0, 1), 'tyrannosaurus': (2, 4), 'velociraptor': (0, 2), 'pteranodon': (0, 1), 'gallimimus': (0, 1), 'allosaurus': (1, 3), 'nanuqsaurus': (1, 2), 'baryonyx': (1, 2), 'dilophosaurus': (0, 1)}
 for n, hide, bone, meat in (('tyrannosaurus', (4, 7), (3, 6), (4, 8)), ('triceratops', (3, 5), (1, 3), (4, 7)), ('brachiosaurus', (7, 11), (4, 8), (9, 14)), ('parasaurolophus', (2, 4), (1, 2), (3, 5)),
                             ('ankylosaurus', (3, 5), (2, 4), (3, 6)), ('velociraptor', (0, 2), (0, 2), (1, 2)), ('pteranodon', (0, 1), (0, 2), (1, 2)), ('gallimimus', (1, 2), (1, 2), (1, 3)),
                             ('stegosaurus', (3, 6), (2, 4), (4, 7)), ('allosaurus', (3, 5), (2, 4), (3, 6)), ('pachyrhinosaurus', (4, 6), (1, 3), (4, 7)), ('nanuqsaurus', (2, 4), (2, 3), (2, 5)), ('diplodocus', (6, 10), (4, 7), (8, 12)),
-                            ('plesiosaurus', (2, 4), (2, 4), (3, 6)), ('mosasaurus', (5, 8), (4, 7), (6, 10))):
+                            ('plesiosaurus', (2, 4), (2, 4), (3, 6)), ('mosasaurus', (5, 8), (4, 7), (6, 10)),
+                            ('spinosaurus', (4, 6), (3, 5), (4, 7)), ('quetzalcoatlus', (1, 3), (1, 3), (2, 4)), ('ichthyosaurus', (1, 2), (1, 2), (2, 3)), ('archelon', (3, 5), (2, 4), (3, 6)),
+                            ('sarcosuchus', (3, 5), (2, 4), (3, 6)), ('baryonyx', (2, 3), (1, 3), (2, 4)), ('protoceratops', (0, 1), (0, 1), (1, 2)),
+                            ('dilophosaurus', (1, 2), (1, 2), (1, 3)), ('pachycephalosaurus', (1, 3), (1, 2), (2, 4))):
     js(D / f'loot_table/entities/{n}.json', {'type': 'minecraft:entity', 'pools': [some('dinosaurs:dinosaur_hide', *hide), some('minecraft:bone', *bone), some('dinosaurs:dinosaur_meat', *meat), *([some('dinosaurs:dinosaur_claw', *CLAWS[n])] if n in CLAWS else [])], 'random_sequence': f'dinosaurs:entities/{n}'})
 # One saddle for every kind that can be ridden; it takes that kind's shape once it is on.
 js(D / 'recipe/dinosaur_saddle.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'key': {'H': 'dinosaurs:dinosaur_hide', 'P': '#minecraft:planks', 'B': 'minecraft:bone'},
@@ -388,6 +423,17 @@ js(D / 'tags/item/stegosaurus_food.json', {'values': PLANTS + ['#minecraft:leave
 js(D / 'tags/item/pachyrhinosaurus_food.json', {'values': PLANTS + ['minecraft:sweet_berries', 'minecraft:wheat', 'minecraft:hay_block', 'minecraft:carrot', 'minecraft:potato', 'minecraft:beetroot', 'dinosaurs:fir_leaves', 'minecraft:spruce_leaves']})
 js(D / 'tags/item/allosaurus_food.json', {'values': ['#minecraft:meat', 'dinosaurs:dinosaur_meat', 'dinosaurs:cooked_dinosaur_meat']})
 js(D / 'tags/item/plesiosaurus_food.json', {'values': ['#minecraft:fishes']})
+js(D / 'tags/item/spinosaurus_food.json', {'values': ['#minecraft:fishes', '#minecraft:meat', 'dinosaurs:dinosaur_meat', 'dinosaurs:cooked_dinosaur_meat']})
+js(D / 'tags/item/quetzalcoatlus_food.json', {'values': ['#minecraft:fishes', '#minecraft:meat', 'dinosaurs:dinosaur_meat', 'dinosaurs:cooked_dinosaur_meat']})
+js(D / 'tags/item/ichthyosaurus_food.json', {'values': ['#minecraft:fishes']})
+# the river swamp, the badlands and the canyon; the Sarcosuchus cannot be won, so it has no food
+js(D / 'loot_table/entities/oviraptor.json', {'type': 'minecraft:entity', 'pools': [some('dinosaurs:dinosaur_meat', 0, 1), some('minecraft:feather', 0, 2)], 'random_sequence': 'dinosaurs:entities/oviraptor'})
+js(D / 'tags/item/baryonyx_food.json', {'values': ['#minecraft:fishes']})
+js(D / 'tags/item/protoceratops_food.json', {'values': PLANTS + ['minecraft:sweet_berries', 'minecraft:dead_bush', 'minecraft:cactus', 'minecraft:carrot', 'minecraft:beetroot']})
+js(D / 'tags/item/oviraptor_food.json', {'values': ['#minecraft:eggs', 'minecraft:sweet_berries', 'minecraft:glow_berries', '#minecraft:villager_plantable_seeds']})
+js(D / 'tags/item/dilophosaurus_food.json', {'values': ['#minecraft:meat', '#minecraft:fishes', 'dinosaurs:dinosaur_meat', 'dinosaurs:cooked_dinosaur_meat']})
+js(D / 'tags/item/pachycephalosaurus_food.json', {'values': PLANTS + ['minecraft:sweet_berries', 'minecraft:apple', 'minecraft:melon_slice', 'minecraft:carrot', 'minecraft:wheat']})
+js(D / 'tags/item/archelon_food.json', {'values': ['minecraft:kelp', 'minecraft:dried_kelp', 'minecraft:seagrass', '#minecraft:fishes']})
 js(D / 'tags/item/diplodocus_food.json', {'values': PLANTS + ['minecraft:short_grass', 'minecraft:tall_grass', 'minecraft:wheat', 'minecraft:hay_block', 'minecraft:sweet_berries', 'minecraft:kelp']})
 js(D / 'tags/item/nanuqsaurus_food.json', {'values': ['#minecraft:meat', '#minecraft:fishes', 'dinosaurs:dinosaur_meat', 'dinosaurs:cooked_dinosaur_meat']})
 js(D / 'tags/block/warms_eggs.json', {'values': ['#minecraft:campfires', '#minecraft:fire', 'minecraft:lava', 'minecraft:magma_block', 'minecraft:furnace', 'minecraft:blast_furnace', 'minecraft:smoker']})

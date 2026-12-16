@@ -42,7 +42,8 @@ public final class ModItems {
     static {
         ModBlocks.BLOCKS.getEntries().forEach(block ->
                 ITEMS.registerSimpleBlockItem(block.getId().getPath(), block, props -> ModBlocks.EGGS.containsValue(block) ? hint(props, "egg", 2)
-                        : block == ModBlocks.TROUGH || block == ModBlocks.NEST_BED ? hint(props, block.getId().getPath(), 2) : props));
+                        : block == ModBlocks.TROUGH || block == ModBlocks.NEST_BED ? hint(props, block.getId().getPath(), 2)
+                        : block.getId().getPath().startsWith("fossil_") ? hint(props, "fossil", 1) : props));
     }
 
     public static final DeferredItem<Item> DINOSAUR_HIDE = ITEMS.registerSimpleItem("dinosaur_hide");
@@ -63,6 +64,8 @@ public final class ModItems {
     public static final DeferredItem<Item> BONE_SPEAR = ITEMS.registerSimpleItem("bone_spear",
             props -> hint(props, "bone_spear", 2).spear(ToolKit.BONE, 0.8F, 0.95F, 0.65F, 4.5F, 13, 9, 5.1F, 13.75F, 4.6F));
     public static final DeferredItem<Item> CLAW_KNIFE = ITEMS.registerSimpleItem("claw_knife", props -> hint(props, "claw_knife", 2).sword(ToolKit.BONE, 1.5F, -1.6F));
+    public static final DeferredItem<Item> DINOSAUR_ARMOUR = ITEMS.registerItem("dinosaur_armour", props -> new Item(hint(props, "dinosaur_armour", 3).stacksTo(1)));
+    public static final DeferredItem<com.xdenside.dinosaurs.cart.CartItem> DINOSAUR_CART = ITEMS.registerItem("dinosaur_cart", props -> new com.xdenside.dinosaurs.cart.CartItem(hint(props, "dinosaur_cart", 3).stacksTo(1)));
     public static final DeferredItem<SlingItem> SLING = ITEMS.registerItem("sling", props -> new SlingItem(hint(props, "sling", 3).durability(160)));
     public static final DeferredItem<WhistleItem> BONE_WHISTLE = ITEMS.registerItem("bone_whistle", props -> new WhistleItem(hint(props, "bone_whistle", 2).stacksTo(1)));
 
@@ -96,17 +99,23 @@ public final class ModItems {
 
     /** The kinds that can wear a saddle. */
     public static boolean rideable(DinosaurSpecies species) {
-        return MountStyle.carries(species) || species == Species.PTERANODON || species == Species.PLESIOSAURUS || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR;
+        return MountStyle.carries(species) || species == Species.PTERANODON || species == Species.QUETZALCOATLUS || species == Species.PLESIOSAURUS
+                || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR && species != Species.SARCOSUCHUS;      // nobody rides a crocodile
     }
 
     static {
-        ModEntities.DINOSAURS.keySet().stream().filter(species -> rideable(species) && species != Species.DIPLODOCUS && species != Species.PLESIOSAURUS).forEach(species -> {
+        ModEntities.DINOSAURS.keySet().stream().filter(species -> rideable(species) && species != Species.DIPLODOCUS && species != Species.PLESIOSAURUS
+                && species != Species.SPINOSAURUS && species != Species.QUETZALCOATLUS && species != Species.PACHYCEPHALOSAURUS).forEach(species -> {
             String name = species.id() + "_saddle";
             ALL_SADDLES.put(species, ITEMS.registerItem(name, props -> new Item(hint(props, name, 3).stacksTo(1))));
         });
     }
 
     public static final DeferredItem<Item> TRICERATOPS_SADDLE = SADDLES.get(Species.TRICERATOPS);
+
+    /** Brushes fossils out of the rock, and anything the game's own brush brushes. */
+    public static final DeferredItem<com.xdenside.dinosaurs.fossil.BoneBrushItem> BONE_BRUSH = ITEMS.registerItem("bone_brush",
+            props -> new com.xdenside.dinosaurs.fossil.BoneBrushItem(hint(props, "bone_brush", 2).durability(96)));
 
     /** Grey lines under the name that say what to do with it. */
     private static Item.Properties hint(Item.Properties props, String name, int lines) {

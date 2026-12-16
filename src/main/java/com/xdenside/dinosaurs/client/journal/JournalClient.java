@@ -62,6 +62,11 @@ public final class JournalClient {
                 toast(Component.translatable("journal.dinosaurs.page", page), page == 2 || page == 3 || page == 5 ? "page.lead" : "page.new");
             }
         }
+        if (payload.fresh().startsWith("fossil/")) {
+            String what = payload.fresh().substring("fossil/".length());
+            JournalScreen.turnToFossils();
+            toast(what.equals("first") ? Component.translatable("journal.dinosaurs.fossils") : Component.translatable("block.dinosaurs." + what + "_skull"), "fossils.new");
+        }
         if (payload.lead()) {
             JournalScreen.turnTo(Species.TYRANNOSAURUS);
             Minecraft.getInstance().gui.toastManager().addToast(new JournalToast(Component.translatable("entity.dinosaurs.tyrannosaurus"), Component.translatable("journal.dinosaurs.lead")));

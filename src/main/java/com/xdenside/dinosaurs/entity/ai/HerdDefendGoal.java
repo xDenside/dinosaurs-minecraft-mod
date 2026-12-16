@@ -203,7 +203,7 @@ final class HerdDefendGoal extends Goal {
             dino.startAction(Action.GORE);
             rest = 35;
         } else if ((angry || pressure > PATIENCE) && rest <= 0 && distance > 4 && Math.abs(threat.getY() - dino.getY()) < 4 && facing(22)) {
-            run = new ChargeRun(dino, threat, CHARGE_SPEED, 3.2);
+            run = new ChargeRun(dino, threat, CHARGE_SPEED, dino.goreReach() - 0.7);
             dino.startAction(Action.NONE);
             dino.setMood(Mood.CHARGE);
         } else if (--nextWarning <= 0) {
@@ -222,7 +222,7 @@ final class HerdDefendGoal extends Goal {
     }
 
     private boolean inReach() {
-        return dino.distanceTo(threat) - threat.getBbWidth() / 2 < 3.9 && facing(45);
+        return dino.distanceTo(threat) - threat.getBbWidth() / 2 < dino.goreReach() && facing(45);
     }
 
     private float yawTo() {

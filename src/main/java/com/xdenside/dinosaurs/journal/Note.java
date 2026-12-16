@@ -15,13 +15,23 @@ public enum Note {
         return species.id() + "/" + id();
     }
 
-    /** Nobody rides a raptor or a compy; the sea animals have no nests, and nobody befriends a Mosasaurus. */
+    private static final java.util.Set<DinosaurSpecies> BEASTS_ON_FOOT = java.util.Set.of(com.xdenside.dinosaurs.entity.dinosaur.Species.BARYONYX,
+            com.xdenside.dinosaurs.entity.dinosaur.Species.PROTOCERATOPS, com.xdenside.dinosaurs.entity.dinosaur.Species.OVIRAPTOR, com.xdenside.dinosaurs.entity.dinosaur.Species.DILOPHOSAURUS);
+
+    /** Nobody rides a raptor, a compy, an Ichthyosaurus or an Archelon; the sea animals have no nests, and nobody befriends a Mosasaurus. */
     public boolean fits(DinosaurSpecies species) {
         var swims = species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.SWIMMER;
+        if (BEASTS_ON_FOOT.contains(species)) {      // of the swamp, badlands and canyon only the Pachycephalosaurus is ridden
+            return this != RIDDEN;
+        }
+        if (species == com.xdenside.dinosaurs.entity.dinosaur.Species.SARCOSUCHUS) {     // never won, never a nest anyone finds
+            return this == SEEN;
+        }
         return switch (this) {
             case SEEN -> true;
             case NEST -> !swims;
-            case RIDDEN -> species != com.xdenside.dinosaurs.entity.dinosaur.Species.VELOCIRAPTOR && species != com.xdenside.dinosaurs.entity.dinosaur.Species.COMPSOGNATHUS && species != com.xdenside.dinosaurs.entity.dinosaur.Species.MOSASAURUS;
+            case RIDDEN -> species != com.xdenside.dinosaurs.entity.dinosaur.Species.VELOCIRAPTOR && species != com.xdenside.dinosaurs.entity.dinosaur.Species.COMPSOGNATHUS && species != com.xdenside.dinosaurs.entity.dinosaur.Species.MOSASAURUS
+                    && species != com.xdenside.dinosaurs.entity.dinosaur.Species.ICHTHYOSAURUS && species != com.xdenside.dinosaurs.entity.dinosaur.Species.ARCHELON;
             default -> species != com.xdenside.dinosaurs.entity.dinosaur.Species.MOSASAURUS;
         };
     }

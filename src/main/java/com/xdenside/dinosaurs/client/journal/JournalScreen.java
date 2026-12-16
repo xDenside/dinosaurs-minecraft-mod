@@ -28,8 +28,9 @@ import net.minecraft.util.Mth;
  */
 public final class JournalScreen extends Screen {
     private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS, Species.DIPLODOCUS, Species.GALLIMIMUS,
-            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.PLESIOSAURUS, Species.VELOCIRAPTOR, Species.COMPSOGNATHUS, Species.PTERANODON, Species.ALLOSAURUS, Species.NANUQSAURUS, Species.MOSASAURUS,
-            Species.TYRANNOSAURUS);
+            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.PROTOCERATOPS, Species.PACHYCEPHALOSAURUS, Species.ARCHELON, Species.PLESIOSAURUS, Species.ICHTHYOSAURUS,
+            Species.COMPSOGNATHUS, Species.OVIRAPTOR, Species.VELOCIRAPTOR, Species.DILOPHOSAURUS, Species.PTERANODON, Species.QUETZALCOATLUS, Species.BARYONYX, Species.ALLOSAURUS,
+            Species.NANUQSAURUS, Species.SARCOSUCHUS, Species.MOSASAURUS, Species.SPINOSAURUS, Species.TYRANNOSAURUS);
     private static final Identifier BOOK = DinosaursMod.id("textures/gui/journal/book.png");
     private static final int WIDTH = 320;
     private static final int HEIGHT = 208;
@@ -42,11 +43,15 @@ public final class JournalScreen extends Screen {
     private static final int RED = 0xFF8C3420;
     private static final int FADED = 0xFF8D7150;
     private static final int RULE = 0x66805F3C;
-    private static final int FIRST = 4;          // spreads before the animals
+    private static final int FIRST = 5;          // spreads before the animals
     private static final int PLACES = FIRST + ORDER.size();    // after the animals
     private static final int LOOSE = PLACES + 2;
     private static final int LAST = LOOSE + 1;
-    private static final int ROW = 8;       // sixteen animals and two more rows fit on the page this way
+    private static final int ROW = 8;
+    private static final int FOSSILS = 4;   // fossils and the old map
+    private static final int LIST = TOP + 108;      // where the contents start on the left page; they go on at the top of the right one
+    private static final int LIST_LEFT = (HEIGHT - 14 - LIST) / ROW;
+    private static final int LIST_RIGHT = TOP + 2;
 
     private static int spread;
 
@@ -65,6 +70,10 @@ public final class JournalScreen extends Screen {
 
     static void turnTo(Site place) {
         spread = PLACES + JournalNotes.PLACES.indexOf(place) / 2;
+    }
+
+    static void turnToFossils() {
+        spread = FOSSILS;
     }
 
     static void turnToPage(int number) {
@@ -131,8 +140,22 @@ public final class JournalScreen extends Screen {
 
     /** The line of the contents under the mouse, or -1. */
     private int row(double x, double y) {
-        int row = Mth.floor((y - y0 - TOP - 18) / ROW);
-        return x >= x0 + RIGHT && x < x0 + RIGHT + PAGE && row >= 0 && row < ORDER.size() + 2 ? row : -1;
+        boolean left = x >= x0 + LEFT && x < x0 + LEFT + PAGE;
+        if (!left && !(x >= x0 + RIGHT && x < x0 + RIGHT + PAGE)) {
+            return -1;
+        }
+        int row = left ? Mth.floor((y - y0 - LIST) / ROW) : LIST_LEFT + Mth.floor((y - y0 - LIST_RIGHT) / ROW);
+        boolean inside = left ? row >= 0 && row < LIST_LEFT : row >= LIST_LEFT;
+        return inside && row < ORDER.size() + 2 ? row : -1;
+    }
+
+    /** Page and height of a line of the contents. */
+    private int rowX(int row) {
+        return x0 + (row < LIST_LEFT ? LEFT : RIGHT);
+    }
+
+    private int rowY(int row) {
+        return y0 + (row < LIST_LEFT ? LIST + row * ROW : LIST_RIGHT + (row - LIST_LEFT) * ROW);
     }
 
     @Override
@@ -179,6 +202,10 @@ public final class JournalScreen extends Screen {
                     y = part(graphics, RIGHT, y, part);
                 }
             }
+            case FOSSILS -> {
+                fossils(graphics, notes, mouseX, mouseY);
+                oldMap(graphics, notes);
+            }
             default -> {
                 if (spread >= LOOSE) {
                     loose(graphics, notes);
@@ -198,22 +225,20 @@ public final class JournalScreen extends Screen {
 
     private void contents(GuiGraphicsExtractor graphics, JournalNotes notes, int mouseX, int mouseY) {
         int y = title(graphics, LEFT, getTitle());
-        picture(graphics, "triceratops", "painted", LEFT + 1, y);
-        y += 84;
-        int found = ORDER.stream().mapToInt(notes::count).sum() + notes.places() + notes.pages();
-        int most = ORDER.stream().mapToInt(JournalNotes::most).sum() + JournalNotes.PLACES.size() + JournalNotes.PAGES;
+        int found = ORDER.stream().mapToInt(notes::count).sum() + notes.places() + notes.pages() + notes.fossils();
+        int most = ORDER.stream().mapToInt(JournalNotes::most).sum() + JournalNotes.PLACES.size() + JournalNotes.PAGES + 1 + JournalNotes.SKULLS.size();
         y = write(graphics, LEFT, y, say("progress", found, most), FADED) + 5;
         heading(graphics, LEFT, y, say("next"));
         write(graphics, LEFT, y + 11, say("next." + next(notes), notes.othersSeen()), INK);
 
-        y = title(graphics, RIGHT, say("contents"));
+        heading(graphics, LEFT, LIST - 12, say("contents"));
         int over = row(mouseX, mouseY);
         for (int i = 0; i < ORDER.size(); i++) {
             DinosaurSpecies species = ORDER.get(i);
-            int at = y0 + TOP + 18 + i * ROW;
+            int at = rowY(i);
             boolean seen = notes.has(species, Note.SEEN);
-            graphics.text(font, seen ? name(species) : say("unknown"), x0 + RIGHT, at, over == i ? RED : seen ? INK : FADED, false);
-            int x = x0 + RIGHT + PAGE - JournalNotes.most(species) * 6;
+            graphics.text(font, seen ? name(species) : say("unknown"), rowX(i), at, over == i ? RED : seen ? INK : FADED, false);
+            int x = rowX(i) + PAGE - JournalNotes.most(species) * 6;
             for (Note note : Note.values()) {
                 if (note.fits(species)) {
                     boolean done = notes.has(species, note);
@@ -227,10 +252,10 @@ public final class JournalScreen extends Screen {
     }
 
     private void tally(GuiGraphicsExtractor graphics, int row, Component text, int found, int most, int over) {
-        int at = y0 + TOP + 18 + row * ROW;
-        graphics.text(font, text, x0 + RIGHT, at, over == row ? RED : INK, false);
+        int at = rowY(row);
+        graphics.text(font, text, rowX(row), at, over == row ? RED : INK, false);
         for (int i = 0; i < most; i++) {
-            int x = x0 + RIGHT + PAGE - (most - i) * 6;
+            int x = rowX(row) + PAGE - (most - i) * 6;
             graphics.fill(x, at + 1, x + 4, at + 5, i < found ? RED : 0x55805F3C);
         }
     }
@@ -331,6 +356,43 @@ public final class JournalScreen extends Screen {
         JournalNotes.Entry entry = notes.entries().get(JournalNotes.key(place));
         if (entry != null && mouseX >= x0 + x && mouseX < x0 + x + PAGE && mouseY >= y0 + TOP && mouseY < y0 + TOP + 97) {
             graphics.setTooltipForNextFrame(say("by", entry.who(), entry.day()), mouseX, mouseY);
+        }
+    }
+
+    /** How to brush a fossil out, the first find and every skull: drawn once somebody has found it, a blank on the page before. */
+    private void fossils(GuiGraphicsExtractor graphics, JournalNotes notes, int mouseX, int mouseY) {
+        int y = title(graphics, LEFT, say("fossils"));
+        y = write(graphics, LEFT, y, say("fossils.how"), INK) + 4;
+        List<String> rows = new java.util.ArrayList<>(List.of("first"));
+        rows.addAll(JournalNotes.SKULLS);
+        for (String row : rows) {
+            JournalNotes.Entry entry = notes.entries().get(JournalNotes.fossilKey(row));
+            boolean found = entry != null;
+            if (row.equals("first")) {
+                graphics.blit(RenderPipelines.GUI_TEXTURED, BOOK, x0 + LEFT + 2, y0 + y + 2, found ? 16 : 0, 212, 11, 11, 512, 256);
+            } else if (found) {
+                graphics.item(new net.minecraft.world.item.ItemStack(com.xdenside.dinosaurs.registry.ModBlocks.SKULLS.get(row).get()), x0 + LEFT, y0 + y);
+            } else {
+                graphics.fill(x0 + LEFT + 2, y0 + y + 2, x0 + LEFT + 14, y0 + y + 14, 0x33805F3C);
+            }
+            Component text = row.equals("first") ? say("fossils.first") : found ? Component.translatable("block.dinosaurs." + row + "_skull") : say("fossils.missing");
+            graphics.text(font, text, x0 + LEFT + 19, y0 + y + 4, found ? INK : FADED, false);
+            if (found && mouseX >= x0 + LEFT && mouseX < x0 + LEFT + PAGE && mouseY >= y0 + y && mouseY < y0 + y + 16) {
+                graphics.setTooltipForNextFrame(say("by", entry.who(), entry.day()), mouseX, mouseY);
+            }
+            y += 17;
+        }
+    }
+
+    /** The old map in the cover: which way each far land lies from here. */
+    private void oldMap(GuiGraphicsExtractor graphics, JournalNotes notes) {
+        int y = title(graphics, RIGHT, say("old_map"));
+        var player = minecraft.player;
+        for (String land : JournalNotes.LANDS) {
+            BlockPos at = notes.leads().get(land);
+            heading(graphics, RIGHT, y, say(land + ".name"));
+            Component way = at == null ? say("old_map.torn") : say("old_map.way", Bearing.distance(player.getX(), player.getZ(), at), Bearing.way(player.getX(), player.getZ(), at));
+            y = write(graphics, RIGHT, y + 10, way, at == null ? FADED : INK) + 3;
         }
     }
 

@@ -32,6 +32,8 @@ import org.jspecify.annotations.Nullable;
  * and the open sea in small groups, comes up to breathe and can be won over with fish and ridden, two at a time, under water.
  * The Mosasaurus keeps to deep water: it circles below whoever swims or rows out there, then comes up fast. After a bite it
  * backs off for a while, so there is a chance to get away; it never follows anyone into the shallows.
+ * Ichthyosaurus pods race alongside boats and leap clear of the water. The Archelon, the giant turtle, drifts slowly near
+ * the surface; its back is firm enough to stand on, and it keeps still while somebody does.
  */
 public class SwimmerEntity extends CompanionEntity {
     /** Blocks of water a Mosasaurus needs under it; shallower than this it turns back. */
@@ -51,6 +53,9 @@ public class SwimmerEntity extends CompanionEntity {
     private float circleWay = 1;
     private int nextBite;
     private int beached;
+    private int nextLeap;
+    /** An Archelon holds still until this tick: somebody is standing on it. */
+    private int stillUntil;
 
     public SwimmerEntity(EntityType<? extends DinosaurEntity> type, Level level) {
         super(type, level);
@@ -67,6 +72,29 @@ public class SwimmerEntity extends CompanionEntity {
                 return !isInWater();
             }
         };
+    }
+
+    /** Ichthyosaurus: races boats in pods and leaps. */
+    public boolean pod() {
+        return species() == Species.ICHTHYOSAURUS;
+    }
+
+    /** Archelon: slow, near the surface, a raft for anyone who climbs on. */
+    public boolean turtle() {
+        return species() == Species.ARCHELON;
+    }
+
+    @Override
+    public boolean canBeCollidedWith(@Nullable Entity other) {
+        if (!turtle() || young() || !isAlive()) {
+            return false;
+        }
+        return level().isClientSide() && other instanceof Player && other.getY() >= getBoundingBox().maxY - 0.05 || tickCount < stillUntil;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !turtle() && super.isPushable();
     }
 
     /** The Mosasaurus; the Plesiosaurus is the gentle one. */
@@ -105,7 +133,7 @@ public class SwimmerEntity extends CompanionEntity {
 
     @Override
     public double mouth() {
-        return hunter() ? 4.6 : 3.4;
+        return hunter() ? 4.6 : pod() ? 1.8 : turtle() ? 2.0 : 3.4;
     }
 
     @Override
@@ -120,7 +148,7 @@ public class SwimmerEntity extends CompanionEntity {
 
     @Override
     protected float turnLimit() {
-        return hunter() ? 4 : 7;
+        return hunter() ? 4 : turtle() ? 3 : pod() ? 10 : 7;
     }
 
     @Override
@@ -188,6 +216,10 @@ public class SwimmerEntity extends CompanionEntity {
             return;
         }
         if (!isInWater()) {
+            if (pod() && !onGround()) {       // mid-leap: tip the nose down for the dive
+                setXRot(Mth.approach(getXRot(), 40, 6));
+                return;
+            }
             ashore(level);
             return;
         }
@@ -195,10 +227,55 @@ public class SwimmerEntity extends CompanionEntity {
         if (hunter() ? hunt(level) : flee(level)) {
             return;
         }
+        if (turtle() && raft(level)) {
+            return;
+        }
         if (isTame() && tameSwim(level)) {
             return;
         }
+        if (pod() && escort(level)) {
+            return;
+        }
         roam(level);
+    }
+
+    /** Somebody standing on its back: it holds still with its shell just out of the water. */
+    private boolean raft(ServerLevel level) {
+        AABB top = getBoundingBox();
+        boolean carrying = !level.getEntitiesOfClass(Player.class, new AABB(top.minX, top.maxY - 0.2, top.minZ, top.maxX, top.maxY + 0.6, top.maxZ), Entity::isAlive).isEmpty();
+        if (!carrying) {
+            return false;
+        }
+        stillUntil = tickCount + 30;
+        double surface = surface(position());
+        double want = Double.isNaN(surface) ? getY() : surface - getBbHeight() + 0.3;
+        setDeltaMovement(getDeltaMovement().multiply(0.6, 0, 0.6).add(0, Mth.clamp((want - getY()) * 0.2, -0.05, 0.05), 0));
+        return true;
+    }
+
+    /** A pod races a boat that is rowed out over open water, on either side of it, and the bold ones leap. */
+    private boolean escort(ServerLevel level) {
+        AbstractBoat boat = level.getEntitiesOfClass(AbstractBoat.class, getBoundingBox().inflate(28, 12, 28), b -> b.isVehicle() && b.getDeltaMovement().horizontalDistanceSqr() > 0.01)
+                .stream().findFirst().orElse(null);
+        if (boat == null || depth(position()) < 3) {
+            return false;
+        }
+        Vec3 heading = boat.getDeltaMovement().multiply(1, 0, 1).normalize();
+        Vec3 side = new Vec3(-heading.z, 0, heading.x).scale((getId() % 2 == 0 ? 1 : -1) * (2.5 + getId() % 3));
+        double surface = surface(position());
+        Vec3 spot = boat.position().add(heading.scale(1.5 + getId() % 4)).add(side);
+        spot = new Vec3(spot.x, Double.isNaN(surface) ? getY() : surface - 1.2, spot.z);
+        double speed = Math.max(0.22, boat.getDeltaMovement().horizontalDistance() * 1.15);
+        swimTo(spot, speed, 10);
+        if (tickCount >= nextLeap && distanceTo(boat) < 10 && !Double.isNaN(surface) && surface - getY() < 2) {
+            nextLeap = tickCount + 60 + random.nextInt(100);
+            Vec3 ahead = Vec3.directionFromRotation(0, getYRot()).scale(0.5);
+            setDeltaMovement(ahead.x, 0.6, ahead.z);
+            setXRot(-35);
+            level.sendParticles(ParticleTypes.SPLASH, getX(), surface, getZ(), 20, 0.4, 0.1, 0.4, 0.2);
+            playSound(SoundEvents.DOLPHIN_JUMP, 0.5F, 1.0F);
+        }
+        return true;
     }
 
     /** Out of the water it can only shove itself along on its belly, back towards the sea. */
@@ -273,7 +350,17 @@ public class SwimmerEntity extends CompanionEntity {
             setDeltaMovement(getDeltaMovement().scale(0.9));
             return;
         }
-        swimTo(goal, hunter() ? 0.13 : 0.11, 3);
+        if (pod() && tickCount % 40 == 0) {          // keeps with the rest of the pod
+            level.getEntitiesOfClass(SwimmerEntity.class, getBoundingBox().inflate(24), o -> o != this && o.pod() && o.getId() < getId()).stream().findFirst()
+                    .ifPresent(lead -> goal = lead.position().add(random.nextInt(7) - 3, random.nextInt(3) - 1, random.nextInt(7) - 3));
+        }
+        if (turtle() && goal != null) {
+            double top = surface(goal);
+            if (!Double.isNaN(top)) {
+                goal = new Vec3(goal.x, top - getBbHeight() - 0.5 - random.nextInt(2), goal.z);
+            }
+        }
+        swimTo(goal, hunter() ? 0.13 : turtle() ? 0.05 : pod() ? 0.16 : 0.11, turtle() ? 2 : 3);
         double top = surface(position());
         if (!hunter() && !Double.isNaN(top) && top - getY() < getBbHeight() && tickCount % 20 == 0 && random.nextInt(3) == 0) {
             level.sendParticles(ParticleTypes.SPLASH, getX() + Vec3.directionFromRotation(0, getYRot()).x * mouth(), top, getZ() + Vec3.directionFromRotation(0, getYRot()).z * mouth(), 12, 0.3, 0.2, 0.3, 0.1);
@@ -492,8 +579,8 @@ public class SwimmerEntity extends CompanionEntity {
     // --- in the saddle ----------------------------------------------------------------------------------------------
 
     @Override
-    protected int seats() {
-        return hunter() ? 0 : SEATS.length;
+    public int seats() {
+        return species() == Species.PLESIOSAURUS ? SEATS.length : 0;
     }
 
     @Override
@@ -618,17 +705,17 @@ public class SwimmerEntity extends CompanionEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return hunter() ? ModSounds.MOSASAURUS_AMBIENT.get() : ModSounds.PLESIOSAURUS_AMBIENT.get();
+        return hunter() ? ModSounds.MOSASAURUS_AMBIENT.get() : pod() ? ModSounds.ICHTHYOSAURUS_AMBIENT.get() : turtle() ? ModSounds.ARCHELON_AMBIENT.get() : ModSounds.PLESIOSAURUS_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return hunter() ? ModSounds.MOSASAURUS_HURT.get() : ModSounds.PLESIOSAURUS_HURT.get();
+        return hunter() ? ModSounds.MOSASAURUS_HURT.get() : pod() ? ModSounds.ICHTHYOSAURUS_HURT.get() : turtle() ? ModSounds.ARCHELON_HURT.get() : ModSounds.PLESIOSAURUS_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return hunter() ? ModSounds.MOSASAURUS_DEATH.get() : ModSounds.PLESIOSAURUS_DEATH.get();
+        return hunter() ? ModSounds.MOSASAURUS_DEATH.get() : pod() ? ModSounds.ICHTHYOSAURUS_HURT.get() : turtle() ? ModSounds.ARCHELON_HURT.get() : ModSounds.PLESIOSAURUS_DEATH.get();
     }
 
     @Override
@@ -638,7 +725,7 @@ public class SwimmerEntity extends CompanionEntity {
 
     @Override
     protected float getSoundVolume() {
-        return hunter() ? 2.2F : 1.2F;
+        return hunter() ? 2.2F : pod() ? 0.8F : 1.2F;
     }
 
     @Override

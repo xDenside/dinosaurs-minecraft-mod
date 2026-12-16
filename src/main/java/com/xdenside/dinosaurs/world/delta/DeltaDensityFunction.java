@@ -22,12 +22,14 @@ public record DeltaDensityFunction(Channel channel) implements DensityFunction {
     public enum Channel implements StringRepresentable {
         HEIGHT("height", 0, 320, DeltaTerrain.Sample::height),
         /** -1, -0.875, -0.75 ... in the order of {@link DeltaTerrain.Zone}. */
-        ZONE("zone", -1, 1, s -> s.zone().ordinal() * 0.125 - 1),
+        ZONE("zone", -1, 1.5F, s -> s.zone().ordinal() * 0.125 - 1),
         LAVA("lava", 0, 1, DeltaTerrain.Sample::lava),
         SHORE("shore", 0, 1, DeltaTerrain.Sample::shore),
         VOLCANO("volcano", 0, 1, DeltaTerrain.Sample::volcano),
         /** Blocks of rise per block walked; cliffs are above about 1.2. */
-        SLOPE("slope", 0, 64, null);
+        SLOPE("slope", 0, 64, null),
+        /** The far lands: standing water in the swamp, old lava flows in the badlands, the dry riverbed in the canyons. */
+        BED("bed", 0, 1, DeltaTerrain.Sample::bed);
 
         static final Codec<Channel> CODEC = StringRepresentable.fromEnum(Channel::values);
         private final String name;

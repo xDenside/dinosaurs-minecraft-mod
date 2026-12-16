@@ -1,0 +1,31 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 3000
+hud off
+wait 20
+cmd gamemode spectator @a
+land SWAMP 1 24 18
+wait 240
+shot sw_view1
+land SWAMP 2 14 10
+wait 240
+shot sw_view2
+land SWAMP 3 60 35
+wait 240
+shot sw_high
+land SWAMP 5 18 12
+wait 240
+shot sw_view3
+middle SWAMP 0 0 40 45 30
+wait 240
+shot sw_mid1
+middle SWAMP 0 0 40 225 30
+wait 200
+shot sw_mid2
+middle SWAMP 120 -80 8 135 5
+wait 240
+shot sw_mid3
+cmd weather rain
+wait 160
+shot sw_rain

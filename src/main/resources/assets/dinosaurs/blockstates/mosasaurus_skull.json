@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dinosaurs:block/mosasaurus_skull"
+    },
+    "facing=east": {
+      "model": "dinosaurs:block/mosasaurus_skull",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dinosaurs:block/mosasaurus_skull",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dinosaurs:block/mosasaurus_skull",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,186 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+cmd gamerule mob_griefing false
+hud off
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+cmd fill -40 149 -40 40 149 40 dirt
+cmd fill -40 150 -40 40 150 40 grass_block
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode spectator @a
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject sarcosuchus
+cmd summon dinosaurs:sarcosuchus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near sarcosuchus 7.5 90 -0.4
+wait 25
+shot sarcosuchus_side
+near sarcosuchus 6.5 40 0.0
+wait 10
+shot sarcosuchus_quarter
+act BITE
+wait 4
+shot sarcosuchus_bite
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject baryonyx
+cmd summon dinosaurs:baryonyx 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near baryonyx 6.5 90 -1.0
+wait 25
+shot baryonyx_side
+near baryonyx 5.5 40 -0.6
+wait 10
+shot baryonyx_quarter
+act WARN
+wait 16
+shot baryonyx_warn
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject protoceratops
+cmd summon dinosaurs:protoceratops 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near protoceratops 3.4 90 0.1
+wait 25
+shot protoceratops_side
+near protoceratops 3.0 40 0.4000000000000001
+wait 10
+shot protoceratops_quarter
+act WARN
+wait 16
+shot protoceratops_warn
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject oviraptor
+cmd summon dinosaurs:oviraptor 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near oviraptor 3.4 90 0.1
+wait 25
+shot oviraptor_side
+near oviraptor 3.0 40 0.4000000000000001
+wait 10
+shot oviraptor_quarter
+act WARN
+wait 14
+shot oviraptor_warn
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject dilophosaurus
+cmd summon dinosaurs:dilophosaurus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near dilophosaurus 5.2 90 -1.0
+wait 25
+shot dilophosaurus_side
+near dilophosaurus 4.4 40 -0.6
+wait 10
+shot dilophosaurus_quarter
+act WARN
+wait 18
+shot dilophosaurus_warn
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject pachycephalosaurus
+cmd summon dinosaurs:pachycephalosaurus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near pachycephalosaurus 5.0 90 -1.0
+wait 25
+shot pachycephalosaurus_side
+near pachycephalosaurus 4.2 40 -0.6
+wait 10
+shot pachycephalosaurus_quarter
+act GORE
+wait 7
+shot pachycephalosaurus_gore
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject dilophosaurus
+cmd summon dinosaurs:dilophosaurus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+cmd summon pig 6 151 0 {NoAI:1b,Rotation:[90f,0f]}
+cmd tp @a 3 151.0 5.0 facing 2.5 152.3 0
+wait 30
+hunt minecraft:pig
+act SPIT
+wait 12
+shot dilophosaurus_spit
+wait 40
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject oviraptor
+cmd setblock 1 151 -1 dinosaurs:triceratops_nest[eggs=2]
+cmd summon dinosaurs:oviraptor -0.5 151 0.5 {NoAI:1b,Rotation:[-120f,0f]}
+wait 5
+cmd item replace entity @e[type=dinosaurs:oviraptor] weapon.mainhand with dinosaurs:triceratops_egg
+cmd tp @a 1.8 150.4 3.2 facing 0 151.3 0
+wait 40
+shot oviraptor_thief
+cmd setblock 1 151 -1 air
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject pachycephalosaurus
+cmd summon dinosaurs:pachycephalosaurus -2.3 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+cmd summon dinosaurs:pachycephalosaurus 2.3 151 0 {NoAI:1b,Rotation:[90f,0f]}
+cmd tp @a 2.5 150.8 6.5 facing 0 152.0 0
+wait 30
+act GORE
+wait 6
+shot pachycephalosaurus_clash
+wait 40
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject protoceratops
+cmd summon dinosaurs:protoceratops 0 151 0 {NoAI:1b,Rotation:[-60f,0f]}
+cmd summon dinosaurs:protoceratops 2 151 1.5 {NoAI:1b,Rotation:[-100f,0f]}
+cmd summon dinosaurs:protoceratops -1.5 151 2 {NoAI:1b,Rotation:[-80f,0f],attributes:[{id:"minecraft:scale",base:0.45}]}
+cmd summon dinosaurs:protoceratops 1 151 3 {NoAI:1b,Rotation:[-120f,0f],attributes:[{id:"minecraft:scale",base:0.5}]}
+cmd tp @a 4 150.6 6 facing 0.5 151.3 1.5
+wait 30
+shot protoceratops_herd
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+cmd fill -40 150 3 40 150 30 water
+cmd fill -40 149 12 40 149 30 water
+cmd fill -40 148 12 40 148 30 dirt
+subject sarcosuchus
+cmd summon dinosaurs:sarcosuchus 0 150 5 {NoAI:1b,Rotation:[160f,0f]}
+cmd summon dinosaurs:baryonyx 6 150 8 {NoAI:1b,Rotation:[150f,0f]}
+cmd summon cod 4 150.3 10 {NoAI:1b}
+cmd tp @a 6 151.6 -3 facing 2 150.6 5
+wait 40
+shot river_bank
+act BITE
+wait 4
+shot sarcosuchus_lunge
+wait 30
+act ROLL
+wait 14
+shot sarcosuchus_roll
+wait 40
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+cmd fill -40 150 3 40 150 30 grass_block
+cmd fill -40 149 3 40 149 30 dirt
+cmd gamemode creative @a
+subject pachycephalosaurus
+cmd summon dinosaurs:pachycephalosaurus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+cmd tp @a 0 151 0
+wait 10
+ride
+wait 20
+camera THIRD_PERSON_BACK
+turn 50 15
+wait 30
+shot pachycephalosaurus_ridden
+camera FIRST_PERSON

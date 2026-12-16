@@ -59,10 +59,22 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> COMPSOGNATHUS = BY_SPECIES.get(Species.COMPSOGNATHUS);
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> PLESIOSAURUS = BY_SPECIES.get(Species.PLESIOSAURUS);
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> MOSASAURUS = BY_SPECIES.get(Species.MOSASAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> SPINOSAURUS = BY_SPECIES.get(Species.SPINOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> QUETZALCOATLUS = BY_SPECIES.get(Species.QUETZALCOATLUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> ICHTHYOSAURUS = BY_SPECIES.get(Species.ICHTHYOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> ARCHELON = BY_SPECIES.get(Species.ARCHELON);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.xdenside.dinosaurs.cart.CartEntity>> CART = ENTITY_TYPES.register("dinosaur_cart", () ->
+            EntityType.Builder.<com.xdenside.dinosaurs.cart.CartEntity>of(com.xdenside.dinosaurs.cart.CartEntity::new, MobCategory.MISC).noLootTable().sized(2.6F, 1.6F).clientTrackingRange(10).updateInterval(2)
+                    .build(ResourceKey.create(Registries.ENTITY_TYPE, DinosaursMod.id("dinosaur_cart"))));
 
     public static final DeferredHolder<EntityType<?>, EntityType<SlingShot>> SLING_SHOT = ENTITY_TYPES.register("sling_shot", () ->
             EntityType.Builder.<SlingShot>of(SlingShot::new, MobCategory.MISC).noLootTable().sized(0.25F, 0.25F).clientTrackingRange(5).updateInterval(10)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, DinosaursMod.id("sling_shot"))));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<com.xdenside.dinosaurs.entity.dinosaur.DiloSpit>> DILO_SPIT = ENTITY_TYPES.register("dilo_spit", () ->
+            EntityType.Builder.<com.xdenside.dinosaurs.entity.dinosaur.DiloSpit>of(com.xdenside.dinosaurs.entity.dinosaur.DiloSpit::new, MobCategory.MISC).noLootTable().sized(0.25F, 0.25F)
+                    .clientTrackingRange(5).updateInterval(10).build(ResourceKey.create(Registries.ENTITY_TYPE, DinosaursMod.id("dilo_spit"))));
 
     private ModEntities() {}
 
@@ -77,8 +89,12 @@ public final class ModEntities {
     }
 
     private static DinosaurEntity create(EntityType<DinosaurEntity> type, Level level) {
+        DinosaurEntity beast = com.xdenside.dinosaurs.entity.dinosaur.Beasts.create(type, level, speciesOf(type));
+        if (beast != null) {
+            return beast;
+        }
         return switch (speciesOf(type).behaviorClass()) {
-            case APEX_PREDATOR -> new ApexPredatorEntity(type, level);
+            case APEX_PREDATOR -> speciesOf(type) == Species.SPINOSAURUS ? new com.xdenside.dinosaurs.entity.dinosaur.SpinosaurusEntity(type, level) : new ApexPredatorEntity(type, level);
             case PACK_HUNTER -> new PackHunterEntity(type, level);
             case FLYER -> new FlyerEntity(type, level);
             case SMALL_CRITTER -> new com.xdenside.dinosaurs.entity.dinosaur.CompsognathusEntity(type, level);

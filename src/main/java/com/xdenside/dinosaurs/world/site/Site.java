@@ -12,7 +12,7 @@ public enum Site {
     LAIR(640, 330, Set.of(Zone.JUNGLE), 16, 19, 55, 1),
     CAMP(620, 190, Set.of(Zone.FLATS, Zone.GROVE, Zone.CONIFER, Zone.SNOWFIELD), 14, 17, 34, 1),
     TAR_PIT(720, 280, Set.of(Zone.FLATS, Zone.GROVE), 15, 18, 34, 1),
-    TITAN(1050, 360, Set.of(Zone.FLATS, Zone.GROVE, Zone.HIGHLANDS), 42, 40, 52, 3),
+    TITAN(1050, 360, Set.of(Zone.FLATS, Zone.GROVE, Zone.HIGHLANDS, Zone.BADLANDS, Zone.CANYON), 42, 40, 52, 3),
     VALLEY(0, 0, Set.of(Zone.VALLEY), 0, 14, 0, 1);
 
     final int square;

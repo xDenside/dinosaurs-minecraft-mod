@@ -144,6 +144,11 @@ public final class SeaModels {
             return MosasaurusGeometry.create();
         }
 
+        /** The Ichthyosaurus is built on the same bones. */
+        public static LayerDefinition createIchthyosaurus() {
+            return IchthyosaurusGeometry.create();
+        }
+
         @Override
         public void setupAnim(HeavyRenderState s) {
             super.setupAnim(s);
@@ -180,6 +185,52 @@ public final class SeaModels {
                 neck.xRot += rad(10) * curve(t, 4, 0, 8, 1, 16, 0);
                 body.zRot += rad(18) * curve(t, 2, 0, 7, 1, 16, 0);       // a roll as it tears
             }
+        }
+    }
+
+    /** The Archelon rows with its great front flippers, slowly, both together; the head pokes about. */
+    public static final class Archelon extends EntityModel<HeavyRenderState> {
+        private final ModelPart body;
+        private final ModelPart neck;
+        private final ModelPart head;
+        private final ModelPart jaw;
+        private final Flipper[] flippers;
+
+        public Archelon(ModelPart baked) {
+            super(baked);
+            body = baked.getChild("root").getChild("body");
+            neck = body.getChild("neck");
+            head = neck.getChild("head");
+            jaw = head.getChild("jaw");
+            flippers = new Flipper[] {Flipper.of(body, "left_front", 1), Flipper.of(body, "right_front", -1),
+                    Flipper.of(body, "left_back", 1), Flipper.of(body, "right_back", -1)};
+        }
+
+        public static LayerDefinition createBodyLayer() {
+            return ArchelonGeometry.create();
+        }
+
+        @Override
+        public void setupAnim(HeavyRenderState s) {
+            super.setupAnim(s);
+            float age = s.ageInTicks;
+            float stroke = s.gait * Mth.TWO_PI;
+            float water = 1 - s.stalk;
+            float power = (0.35F + 0.65F * s.stride) * water;
+            body.xRot += rad(s.xRot) * 0.6F * water;
+            body.y += Mth.sin(stroke) * 0.5F * water;
+            body.zRot += s.turn * rad(1.5F) * water;
+            for (int i = 0; i < 4; i++) {
+                boolean front = i < 2;
+                float beat = rad(front ? 28 : 10) * Mth.sin(stroke + (front ? 0 : 1.2F)) * power;
+                float sweep = rad(front ? 18 : 8) * Mth.cos(stroke + (front ? 0 : 1.2F)) * power;
+                flippers[i].pose(beat - rad(6) * s.stalk, rad(10) * Mth.sin(stroke - 0.8F) * power, sweep);
+            }
+            float yaw = Mth.clamp(s.yRot, -40, 40) * Mth.DEG_TO_RAD;
+            neck.yRot += yaw * 0.4F + Mth.sin(age * 0.03F) * rad(4);
+            head.yRot += yaw * 0.3F;
+            head.xRot += Mth.sin(age * 0.04F) * rad(4);
+            jaw.xRot += Math.max(0, Mth.sin(age * 0.02F) - 0.8F) * 1.4F;
         }
     }
 }

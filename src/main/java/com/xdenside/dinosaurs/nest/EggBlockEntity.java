@@ -30,6 +30,35 @@ public class EggBlockEntity extends BlockEntity {
     private static final double FAMILY_RANGE = 20;
 
     private int warmSeconds;
+    /** The parents' coats, or -1 for an egg found in the wild. */
+    private int mother = -1;
+    private int father = -1;
+
+    /** Puts a fresh egg on free ground next to a parent; returns where, or null when there was no room. */
+    public static @org.jspecify.annotations.Nullable BlockPos lay(ServerLevel level, BlockPos near, float width, com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies species,
+                                                                  com.xdenside.dinosaurs.entity.dinosaur.Coat mother, com.xdenside.dinosaurs.entity.dinosaur.Coat father) {
+        int reach = Mth.ceil(width * 0.5F) + 1;
+        for (int ring = reach; ring <= reach + 3; ring++) {
+            for (int step = 0; step < 16; step++) {
+                double angle = (step + level.getRandom().nextFloat()) * Math.PI / 8;
+                BlockPos column = near.offset((int) Math.round(Math.cos(angle) * ring), 0, (int) Math.round(Math.sin(angle) * ring));
+                for (int dy = 2; dy >= -3; dy--) {
+                    BlockPos at = column.above(dy);
+                    if (level.getBlockState(at).canBeReplaced() && level.getFluidState(at).isEmpty() && level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
+                        level.setBlock(at, com.xdenside.dinosaurs.registry.ModBlocks.EGGS.get(species).get().defaultBlockState(), Block.UPDATE_ALL);
+                        if (level.getBlockEntity(at) instanceof EggBlockEntity egg) {
+                            egg.mother = mother.ordinal();
+                            egg.father = father.ordinal();
+                            egg.setChanged();
+                        }
+                        level.playSound(null, at, SoundEvents.SNIFFER_EGG_PLOP, SoundSource.BLOCKS, 0.8F, 0.9F);
+                        return at;
+                    }
+                }
+            }
+        }
+        return null;
+    }
 
     public EggBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlocks.EGG_ENTITY.get(), pos, state);
@@ -82,6 +111,8 @@ public class EggBlockEntity extends BlockEntity {
     }
 
     private static void hatch(ServerLevel level, BlockPos pos, BlockState state) {
+        com.xdenside.dinosaurs.entity.dinosaur.Coat coat = level.getBlockEntity(pos) instanceof EggBlockEntity found
+                ? com.xdenside.dinosaurs.entity.dinosaur.Coat.hatch(found.mother, found.father, level.getRandom()) : com.xdenside.dinosaurs.entity.dinosaur.Coat.wild(level.getRandom());
         shell(level, pos, state, 40);
         level.removeBlock(pos, false);
         level.playSound(null, pos, SoundEvents.SNIFFER_EGG_HATCH, SoundSource.BLOCKS, 0.9F, 0.8F);
@@ -92,10 +123,15 @@ public class EggBlockEntity extends BlockEntity {
             baby.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, 0);
             baby.yBodyRot = baby.yHeadRot = yaw;
             baby.bond().hatch(family);
+            baby.setCoat(coat);
             level.addFreshEntity(baby);
             baby.playAmbientSound();
             if (family != null) {
                 baby.bond().tell(family, "hatched", net.minecraft.ChatFormatting.GREEN);
+                if (coat.rare) {
+                    family.sendSystemMessage(net.minecraft.network.chat.Component.translatable("bond.dinosaurs.rare_coat", baby.getDisplayName(),
+                            net.minecraft.network.chat.Component.translatable(coat.key())).withStyle(net.minecraft.ChatFormatting.GOLD));
+                }
             }
         }
     }
@@ -103,12 +139,16 @@ public class EggBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        output.putInt("Mother", mother);
+        output.putInt("Father", father);
         output.putInt("WarmSeconds", warmSeconds);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        mother = input.getIntOr("Mother", -1);
+        father = input.getIntOr("Father", -1);
         warmSeconds = input.getIntOr("WarmSeconds", 0);
     }
 }

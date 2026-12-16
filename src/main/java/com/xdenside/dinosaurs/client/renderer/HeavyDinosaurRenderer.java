@@ -27,6 +27,7 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         } else {
             addLayer(new ClothLayer<>(this, texture.withPath(path -> path.replace(".png", "_cloth.png"))));
         }
+        addLayer(new ArmourLayer<>(this, texture.withPath(path -> path.replace(".png", "_armour.png"))));
     }
 
     @Override
@@ -48,6 +49,8 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         state.baby = Mth.clamp((1 - dino.getScale()) / 0.8F, 0, 1);
         state.saddled = dino.isSaddled();
         state.cloth = dino instanceof CompanionEntity companion ? companion.cloth() : CompanionEntity.UNDYED;
+        state.armoured = dino instanceof CompanionEntity companion && companion.isArmoured();
+        state.coat = dino instanceof CompanionEntity companion ? companion.coat().tint : -1;
         items.updateForLiving(state.carried, dino.getMainHandItem(), ItemDisplayContext.GROUND, dino);
         state.action = dino.action();
         state.actionTime = dino.actionAnimation.isStarted() ? dino.actionAnimation.getTimeInMillis(state.ageInTicks) / 50F : 0;
@@ -67,6 +70,12 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
     @Override
     protected AABB getBoundingBoxForCulling(DinosaurEntity entity, float partialTicks) {
         return super.getBoundingBoxForCulling(entity, partialTicks).inflate(7, 2, 7);
+    }
+
+    /** Its coat colour, laid over the species texture. */
+    @Override
+    protected int getModelTint(HeavyRenderState state) {
+        return state.coat;
     }
 
     @Override

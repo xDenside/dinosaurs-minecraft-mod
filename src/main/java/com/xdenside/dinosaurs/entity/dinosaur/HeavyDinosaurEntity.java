@@ -47,7 +47,11 @@ public abstract class HeavyDinosaurEntity extends DinosaurEntity {
         /** Raptors. */
         CALL(34), POUNCE(18),
         /** Gallimimus, with one long leg. */
-        KICK(18);
+        KICK(18),
+        /** Sarcosuchus: a death roll with something in its jaws. */
+        ROLL(40),
+        /** Dilophosaurus: frill out, spits. */
+        SPIT(24);
 
         public final int ticks;
 

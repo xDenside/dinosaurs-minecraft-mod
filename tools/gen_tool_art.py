@@ -470,6 +470,43 @@ kOokNMNo
 ...kkkkk
 ........''', True)
 for n, t in SECOND.items(): save(t, 'item/' + n)
+THIRD = {}
+THIRD['dinosaur_cart'] = art('''
+................
+................
+................
+.........kkkkk..
+.........kWXWk..
+.........k1W1k..
+....kkkkkkkkkkk.
+....kXXXXXXXXXk.
+kkkkkWWWWWWWWWk.
+kwwwkkkkkkkkkkk.
+kkkk..kkkkk.....
+.....kdkWkdk....
+.....kkWbWkk....
+.....kdkWkdk....
+......kkkkk.....
+................''')
+THIRD['dinosaur_armour'] = art('''
+................
+................
+.....kkkkkk.....
+...kk344443kk...
+..k3442kk2443k..
+.k34kk3443kk43k.
+.k3k34444443k3k.
+k32k3kk22kk3k23k
+k2k2344444432k2k
+khk2kkk22kkk2khk
+khhk22222222khhk
+.kHhkkkkkkkkhHk.
+..kHHhhhhhhHHk..
+...kkHJLLJHkk...
+.....kkkkkk.....
+................''')
+for n, t in THIRD.items(): save(t, 'item/' + n)
+
 
 STRANDS = [random.Random(31 + k).random() for k in range(64)]
 def coat_fur(x, y):
@@ -551,10 +588,10 @@ for n, d in (('plate_shield', 'plain'), ('plate_shield_blocking', 'blocking')):
 # ---- item models -----------------------------------------------------------------------------------------------
 def item(name, parent='minecraft:item/generated'): js(A / f'models/item/{name}.json', {'parent': parent, 'textures': {'layer0': I + name}})
 def use(name): return {'type': 'minecraft:model', 'model': I + name}
-for n in ('dinosaur_claw', 'bone_whistle', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'bone_spear', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'fur_coat'): item(n)
+for n in ('dinosaur_cart', 'dinosaur_armour', 'dinosaur_claw', 'bone_whistle', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'bone_spear', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'fur_coat'): item(n)
 item('tooth_axe', 'minecraft:item/handheld')
 item('claw_knife', 'minecraft:item/handheld'); item('sling'); item('sling_swinging', 'minecraft:item/handheld'); item('bone_spear_in_hand', 'minecraft:item/spear_in_hand')
-for n in ('dinosaur_claw', 'claw_knife', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'leaf_hat', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'tooth_axe', 'fur_coat'): js(A / f'items/{n}.json', {'model': use(n)})
+for n in ('dinosaur_cart', 'dinosaur_armour', 'dinosaur_claw', 'claw_knife', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'leaf_hat', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'tooth_axe', 'fur_coat'): js(A / f'items/{n}.json', {'model': use(n)})
 js(A / 'models/item/bone_whistle_blown.json', {'parent': 'minecraft:item/tooting_goat_horn', 'textures': {'layer0': I + 'bone_whistle'}})
 for n, other in (('sling', 'sling_swinging'), ('bone_whistle', 'bone_whistle_blown'), ('plate_shield', 'plate_shield_blocking')):
     js(A / f'items/{n}.json', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_true': use(other), 'on_false': use(n)}})
@@ -566,6 +603,10 @@ def shaped(name, rows, category='equipment', **key):
     js(D / f'recipe/{name}.json', {'type': 'minecraft:crafting_shaped', 'category': category, 'key': {k: v for k, v in names.items() if k in ''.join(rows)}, 'pattern': rows, 'result': {'id': f'dinosaurs:{name}'}})
 shaped('bone_spear', ['  B', ' TH', 'T  ']); shaped('claw_knife', ['C', 'H', 'B']); shaped('sling', ['S S', ' H ']); shaped('bone_whistle', [' B', 'S '])
 shaped('plate_shield', ['BPB', ' H ']); shaped('tooth_axe', ['AH', 'AB', ' B']); shaped('fur_coat', ['F F', 'FHF', 'FFF'])
+js(D / 'recipe/dinosaur_cart.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'key': {'C': 'minecraft:chest', 'P': '#minecraft:planks', 'T': 'minecraft:stick', 'R': 'minecraft:lead'},
+                                    'pattern': ['R C', 'PPP', 'T T'], 'result': {'id': 'dinosaurs:dinosaur_cart'}})
+js(D / 'recipe/dinosaur_armour.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'key': {'B': 'minecraft:bone_block', 'H': 'dinosaurs:dinosaur_hide', 'I': 'minecraft:iron_ingot'},
+                                      'pattern': ['BIB', 'HHH', 'BIB'], 'result': {'id': 'dinosaurs:dinosaur_armour'}})
 shaped('hide_hood', ['HHH', 'H H']); shaped('hide_coat', ['H H', 'HHH', 'HHH']); shaped('hide_trousers', ['HHH', 'H H', 'H H']); shaped('hide_boots', ['H H', 'H H']); shaped('leaf_hat', [' L ', 'LSL'])
 def tag(name, *values, space='dinosaurs'): js(D.parent / space / f'tags/item/{name}.json', {'values': list(values)})
 HIDES = ['dinosaurs:hide_hood', 'dinosaurs:hide_coat', 'dinosaurs:hide_trousers', 'dinosaurs:hide_boots']

@@ -74,6 +74,14 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
     private static final HerdStyle COMPSOGNATHUS = new HerdStyle(Temper.FLEES, 7, 7, 0, 0, 0.6,
             ModSounds.COMPSOGNATHUS_AMBIENT, ModSounds.COMPSOGNATHUS_WARN, ModSounds.COMPSOGNATHUS_HURT, ModSounds.COMPSOGNATHUS_DEATH, 0.5F, 700);
 
+    // the badlands and the canyon. Built at twice their size, so the reach is half what the model script says.
+    private static final HerdStyle PROTOCERATOPS = new HerdStyle(Temper.FIGHTS, 2.5F, 3.5F, 0, 0, 0.7,
+            ModSounds.PROTOCERATOPS_AMBIENT, ModSounds.PROTOCERATOPS_WARN, ModSounds.PROTOCERATOPS_HURT, ModSounds.PROTOCERATOPS_DEATH, 0.6F, 520);
+    private static final HerdStyle OVIRAPTOR = new HerdStyle(Temper.FLEES, 4, 4, 0, 0, 0.8,
+            ModSounds.OVIRAPTOR_AMBIENT, ModSounds.OVIRAPTOR_WARN, ModSounds.OVIRAPTOR_HURT, ModSounds.OVIRAPTOR_DEATH, 0.6F, 640);
+    private static final HerdStyle PACHYCEPHALOSAURUS = new HerdStyle(Temper.FIGHTS, 10, 10, 0.02F, 0.1F, 1.9,
+            ModSounds.PACHYCEPHALOSAURUS_AMBIENT, ModSounds.PACHYCEPHALOSAURUS_WARN, ModSounds.PACHYCEPHALOSAURUS_HURT, ModSounds.PACHYCEPHALOSAURUS_DEATH, 0.8F, 560);
+
     /** Runs on two legs, and the whole flock turns as one. */
     public boolean runner() {
         return this == GALLIMIMUS;
@@ -81,10 +89,19 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
 
     /** Walks on two legs. */
     public boolean biped() {
-        return this == GALLIMIMUS || this == COMPSOGNATHUS;
+        return this == GALLIMIMUS || this == COMPSOGNATHUS || this == OVIRAPTOR || this == PACHYCEPHALOSAURUS;
     }
 
     public static HerdStyle of(DinosaurSpecies species) {
+        if (species == Species.PROTOCERATOPS) {
+            return PROTOCERATOPS;
+        }
+        if (species == Species.OVIRAPTOR) {
+            return OVIRAPTOR;
+        }
+        if (species == Species.PACHYCEPHALOSAURUS) {
+            return PACHYCEPHALOSAURUS;
+        }
         if (species == Species.COMPSOGNATHUS) {
             return COMPSOGNATHUS;
         }

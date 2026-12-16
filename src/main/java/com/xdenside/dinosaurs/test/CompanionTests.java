@@ -97,6 +97,20 @@ public final class CompanionTests {
         TESTS.register("nest_beds_join_and_heal", () -> CompanionTests::bed);
         TESTS.register("bond_is_saved", () -> CompanionTests::saved);
         TESTS.register("compies_steal_food_and_scatter", () -> CompanionTests::compies);
+        TESTS.register("cart_hitches_carries_and_stores", () -> CompanionTests::cart);
+        TESTS.register("tame_pairs_lay_an_egg", () -> CompanionTests::pairs);
+        TESTS.register("armour_takes_hits_and_comes_off", () -> CompanionTests::barding);
+        TESTS.register("new_mounts_and_sea_friends", () -> CompanionTests::newcomers);
+        // the river swamp, the badlands and the canyon
+        TESTS.register("sarcosuchus_grabs_and_rolls", () -> CompanionTests::sarcosuchus);
+        TESTS.register("baryonyx_catches_fish", () -> CompanionTests::baryonyx);
+        TESTS.register("protoceratops_guards_its_young", () -> CompanionTests::protoceratops);
+        TESTS.register("oviraptor_steals_eggs", () -> CompanionTests::oviraptor);
+        TESTS.register("dilophosaurus_spits_and_blinds", () -> CompanionTests::dilophosaurus);
+        TESTS.register("pachycephalosaurus_butts_riders_off", () -> CompanionTests::pachycephalosaurus);
+        TESTS.register("far_lands_are_there_and_apart", () -> CompanionTests::farLands);
+        TESTS.register("fossils_brush_out", () -> CompanionTests::fossils);
+        TESTS.register("lightning_stampedes_wild_herds", () -> CompanionTests::stampede);
     }
 
     private CompanionTests() {}
@@ -1038,6 +1052,335 @@ public final class CompanionTests {
                 && Math.abs(copy.bond().grown() - 0.5F) < 0.01 && copy.getScale() == dino.getScale(), "everything comes back");
         dino.discard();
         copy.discard();
+        test.succeed();
+    }
+
+    private static void floor(GameTestHelper test, int reach) {
+        for (int x = -reach; x <= reach; x++) {
+            for (int z = -reach; z <= reach; z++) {
+                test.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+            }
+        }
+    }
+
+    private static ItemStack food(DinosaurSpecies species, int count) {
+        var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getTagOrEmpty(Bond.food(species)).iterator().next();
+        return new ItemStack(item, count);
+    }
+
+    private static void cart(GameTestHelper test) {
+        floor(test, 7);
+        MountEntity dino = triceratops(test);
+        Player first = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        dino.bond().join(first);
+        ItemStack held = new ItemStack(ModItems.DINOSAUR_CART.get());
+        first.setItemInHand(InteractionHand.MAIN_HAND, held);
+        ((com.xdenside.dinosaurs.cart.CartItem) held.getItem()).interactLivingEntity(held, first, dino, InteractionHand.MAIN_HAND);
+        var carts = test.getLevel().getEntitiesOfClass(com.xdenside.dinosaurs.cart.CartEntity.class, dino.getBoundingBox().inflate(8));
+        check(test, carts.size() == 1 && held.isEmpty(), "the cart is put down behind it");
+        var cart = carts.get(0);
+        check(test, cart.puller() == dino, "and hitched");
+        first.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        cart.interact(first, InteractionHand.MAIN_HAND, cart.position());
+        cart.interact(second, InteractionHand.MAIN_HAND, cart.position());
+        check(test, cart.getPassengers().size() == 2, "two sit in it");
+        cart.setItem(3, new ItemStack(Items.APPLE, 5));
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, test.getLevel().registryAccess());
+        cart.saveWithoutId(out);
+        var copy = ModEntities.CART.get().create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        copy.load(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), out.buildResult()));
+        check(test, copy.getItem(3).getCount() == 5, "the chest keeps what is in it");
+        dino.snapTo(dino.getX() + 4, dino.getY(), dino.getZ());
+        double before = cart.distanceTo(dino);
+        test.runAfterDelay(30, () -> {
+            check(test, before > 4 && cart.distanceTo(dino) < before - 1, "it follows the puller, " + before + " then " + cart.distanceTo(dino));
+            cart.ejectPassengers();
+            cart.discard();
+            dino.discard();
+            test.succeed();
+        });
+    }
+
+    private static void pairs(GameTestHelper test) {
+        floor(test, 7);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        MountEntity one = triceratops(test);
+        MountEntity two = triceratops(test);
+        two.snapTo(one.getX() + 3, one.getY(), one.getZ());
+        for (MountEntity dino : java.util.List.of(one, two)) {
+            dino.setNoGravity(false);
+            dino.bond().join(player);
+            dino.bond().feed(player, food(Species.TRICERATOPS, 4));
+        }
+        check(test, one.bond().inLove() && two.bond().inLove(), "fed, grown and tame: both are ready");
+        var random = net.minecraft.util.RandomSource.create(7);
+        int rare = 0;
+        int wildRare = 0;
+        for (int i = 0; i < 2000; i++) {
+            rare += com.xdenside.dinosaurs.entity.dinosaur.Coat.hatch(0, 2, random).rare ? 1 : 0;
+            wildRare += com.xdenside.dinosaurs.entity.dinosaur.Coat.hatch(-1, -1, random).rare ? 1 : 0;
+        }
+        check(test, rare > 40 && rare < 250 && wildRare == 0, "rare coats only from tame parents, now and then: " + rare);
+        test.succeedWhen(() -> {
+            boolean egg = BlockPos.betweenClosedStream(test.absolutePos(new BlockPos(-7, 1, -7)), test.absolutePos(new BlockPos(7, 5, 7)))
+                    .anyMatch(pos -> test.getLevel().getBlockState(pos).getBlock() instanceof com.xdenside.dinosaurs.nest.EggBlock);
+            check(test, egg && !one.bond().inLove() && !two.bond().inLove(), "they pair and lay an egg");
+            one.discard();
+            two.discard();
+        });
+    }
+
+    private static void barding(GameTestHelper test) {
+        MountEntity dino = triceratops(test);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        dino.bond().join(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DINOSAUR_ARMOUR.get()));
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        check(test, dino.isArmoured() && player.getMainHandItem().isEmpty(), "the armour goes on");
+        float full = dino.getHealth();
+        dino.hurtServer(test.getLevel(), test.getLevel().damageSources().cactus(), 10);
+        check(test, Math.abs(full - dino.getHealth() - 5.5F) < 0.01F, "it takes almost half the hit, " + (full - dino.getHealth()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        check(test, !dino.isArmoured() && dino.isSaddled() == false, "shears take it off");
+        dino.discard();
+        test.succeed();
+    }
+
+    private static void newcomers(GameTestHelper test) {
+        check(test, ModItems.rideable(Species.QUETZALCOATLUS) && ModItems.rideable(Species.SPINOSAURUS) && !ModItems.rideable(Species.ICHTHYOSAURUS)
+                && !ModItems.rideable(Species.ARCHELON), "who can be ridden");
+        CompanionEntity quetz = animal(test, Species.QUETZALCOATLUS);
+        CompanionEntity ptera = animal(test, Species.PTERANODON);
+        check(test, quetz.adultSize() > ptera.adultSize() * 1.5F && quetz.seats() == 2, "the Quetzalcoatlus is bigger and carries two");
+        CompanionEntity spino = animal(test, Species.SPINOSAURUS);
+        check(test, spino instanceof com.xdenside.dinosaurs.entity.dinosaur.SpinosaurusEntity && spino.canBreatheUnderwater() && !spino.dismountsUnderwater() && spino.seats() == 2,
+                "the Spinosaurus keeps its riders in the water");
+        quetz.discard();
+        ptera.discard();
+        spino.discard();
+        test.succeed();
+    }
+
+    // --- the river swamp, the badlands and the canyon -------------------------------------------------------------------
+
+    /** Whatever comes into its jaws is held and rolled, and hurt; nobody can win or ride it. */
+    private static void sarcosuchus(GameTestHelper test) {
+        var croc = (com.xdenside.dinosaurs.entity.dinosaur.SarcosuchusEntity) animal(test, Species.SARCOSUCHUS);
+        croc.setYRot(0);
+        croc.yBodyRot = 0;
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        player.snapTo(croc.position().add(0, 0, 2.4));
+        croc.setTarget(player);
+        croc.startAction(com.xdenside.dinosaurs.entity.dinosaur.HeavyDinosaurEntity.Action.BITE);
+        test.runAfterDelay(16, () -> {
+            check(test, croc.action() == com.xdenside.dinosaurs.entity.dinosaur.HeavyDinosaurEntity.Action.ROLL && croc.held() == player, "the bite turns into a roll");
+            check(test, player.getHealth() < player.getMaxHealth(), "and it hurts");
+            check(test, !croc.canBeWon() && !ModItems.rideable(Species.SARCOSUCHUS) && Note.SEEN.fits(Species.SARCOSUCHUS) && !Note.NEST.fits(Species.SARCOSUCHUS),
+                    "never won, never ridden, no nest");
+            check(test, !croc.prey(test.makeMockPlayer(GameType.CREATIVE)), "it leaves players in creative alone");
+            croc.discard();
+            test.succeed();
+        });
+    }
+
+    /** A fish within reach is caught; it is raised from the egg on fish and nobody rides it. */
+    private static void baryonyx(GameTestHelper test) {
+        var fisher = (com.xdenside.dinosaurs.entity.dinosaur.BaryonyxEntity) animal(test, Species.BARYONYX);
+        var cod = net.minecraft.world.entity.EntityTypes.COD.create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        cod.setNoAi(true);
+        cod.snapTo(fisher.position().add(0, 0, 2));
+        test.getLevel().addFreshEntity(cod);
+        fisher.catchFish(cod);
+        check(test, !cod.isAlive(), "the fish is caught");
+        check(test, !fisher.canBeWon() && fisher.bond().likes(new ItemStack(Items.COD)) && !ModItems.rideable(Species.BARYONYX) && !Note.RIDDEN.fits(Species.BARYONYX),
+                "raised on fish, not ridden");
+        fisher.discard();
+        test.succeed();
+    }
+
+    /** A grown one minds people only while its young are close. */
+    private static void protoceratops(GameTestHelper test) {
+        var parent = (com.xdenside.dinosaurs.entity.dinosaur.ProtoceratopsEntity) animal(test, Species.PROTOCERATOPS);
+        check(test, !parent.mindsPlayers(), "alone, it does not mind you");
+        var young = (com.xdenside.dinosaurs.entity.dinosaur.ProtoceratopsEntity) animal(test, Species.PROTOCERATOPS);
+        young.makeYoung();
+        check(test, parent.mindsPlayers() && parent.goreReach() < 2.5, "with its young about it does, at close range");
+        check(test, parent.canBeWon() && !ModItems.rideable(Species.PROTOCERATOPS), "won with food, not ridden");
+        parent.discard();
+        young.discard();
+        test.succeed();
+    }
+
+    /** It takes an egg from another kind's nest and drops it when hit. A tame one only takes from wild nests. */
+    private static void oviraptor(GameTestHelper test) {
+        BlockPos at = new BlockPos(3, 1, 3);
+        test.setBlock(at, ModBlocks.NESTS.get(Species.TRICERATOPS).get().defaultBlockState().setValue(NestBlock.EGGS, 2));
+        BlockPos nest = test.absolutePos(at);
+        var thief = (com.xdenside.dinosaurs.entity.dinosaur.OviraptorEntity) animal(test, Species.OVIRAPTOR);
+        thief.takeEgg(nest);
+        check(test, test.getLevel().getBlockState(nest).getValue(NestBlock.EGGS) == 1 && thief.carried().is(ModBlocks.EGGS.get(Species.TRICERATOPS).get().asItem()),
+                "one egg is gone, in its beak");
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        thief.hurtServer(test.getLevel(), test.getLevel().damageSources().playerAttack(player), 1);
+        check(test, thief.carried().isEmpty(), "hit, it drops the egg");
+        var tame = (com.xdenside.dinosaurs.entity.dinosaur.OviraptorEntity) animal(test, Species.OVIRAPTOR);
+        tame.bond().join(player);
+        check(test, tame.isTame() && !tame.mayRaid(nest), "a tame one leaves a nest with no wild parents alone");
+        MountEntity mother = triceratops(test);
+        check(test, tame.mayRaid(nest), "but takes from a wild one");
+        thief.discard();
+        tame.discard();
+        mother.discard();
+        test.succeed();
+    }
+
+    /** The spit stings and blinds; a tame one never hits its friends. */
+    private static void dilophosaurus(GameTestHelper test) {
+        var spitter = (com.xdenside.dinosaurs.entity.dinosaur.DilophosaurusEntity) animal(test, Species.DILOPHOSAURUS);
+        spitter.setYRot(0);
+        spitter.yBodyRot = 0;
+        spitter.snapTo(test.absoluteVec(new net.minecraft.world.phys.Vec3(0.5, 1, 0.5)));
+        // A mock player is not in the world for projectiles to find, so a pig takes the spit.
+        var pig = net.minecraft.world.entity.EntityTypes.PIG.create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        pig.setNoAi(true);
+        pig.snapTo(spitter.position().add(0, 0, 4));
+        test.getLevel().addFreshEntity(pig);
+        spitter.spit(pig);
+        test.runAfterDelay(20, () -> {
+            check(test, pig.hasEffect(MobEffects.BLINDNESS) && pig.getHealth() < pig.getMaxHealth(), "the spit stings and blinds");
+            check(test, !spitter.canBeWon() && !spitter.canSpit(), "raised from the egg only; a rest after each spit");
+            Player player = test.makeMockPlayer(GameType.SURVIVAL);
+            var gob = new com.xdenside.dinosaurs.entity.dinosaur.DiloSpit(test.getLevel(), spitter);
+            check(test, gob.mayHit(player), "a wild one's spit hits anyone");
+            spitter.bond().join(player);
+            check(test, !gob.mayHit(player), "a tame one's spit passes its friend");
+            pig.discard();
+            spitter.discard();
+            test.succeed();
+        });
+    }
+
+    /** Its dome throws a rider off the mount; ridden, the attack key is a charge. */
+    private static void pachycephalosaurus(GameTestHelper test) {
+        var butter = (com.xdenside.dinosaurs.entity.dinosaur.PachycephalosaurusEntity) animal(test, Species.PACHYCEPHALOSAURUS);
+        Player rider = test.makeMockPlayer(GameType.SURVIVAL);
+        var pig = net.minecraft.world.entity.EntityTypes.PIG.create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        pig.setNoAi(true);
+        pig.snapTo(butter.position().add(0, 0, 2));
+        test.getLevel().addFreshEntity(pig);
+        check(test, rider.startRiding(pig, true, true), "on a pig");
+        butter.doHurtTarget(test.getLevel(), rider);
+        check(test, !rider.isPassenger(), "the dome knocks it off");
+        Player owner = test.makeMockPlayer(GameType.SURVIVAL);
+        butter.bond().join(owner);
+        butter.setSaddled(true);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        check(test, ModItems.rideable(Species.PACHYCEPHALOSAURUS) && owner.startRiding(butter) && !second.startRiding(butter), "it carries one");
+        butter.rideAttack();
+        check(test, butter.charging(), "the attack key is a charge");
+        pig.discard();
+        butter.discard();
+        test.succeed();
+    }
+
+    /**
+     * The swamp, the badlands and the canyons: in every world, a day's walk out, each its own size, apart from each other, from
+     * the snow and from the sea, and the start never in one. The badlands have lava and the canyons real drops.
+     */
+    private static void farLands(GameTestHelper test) {
+        for (long seed = 1; seed <= 10; seed++) {
+            DeltaTerrain land = new DeltaTerrain(seed * 7919);
+            check(test, !land.sample(0, 0).zone().far(), "world " + seed + " starts in a far land");
+            for (DeltaTerrain.Land far : DeltaTerrain.Land.values()) {
+                double[] middle = land.firstLand(far);
+                double out = Math.hypot(middle[0], middle[1]);
+                check(test, out > 600 && out < 1600, "world " + seed + " has its " + far + " " + (int) out + " blocks out");
+                int inside = 0;
+                int lava = 0;
+                double low = 999;
+                double high = -999;
+                for (int x = -640; x <= 640; x += 16) {
+                    for (int z = -640; z <= 640; z += 16) {
+                        var here = land.sample((int) middle[0] + x, (int) middle[1] + z);
+                        if (here.zone() == far.zone()) {
+                            inside++;
+                            lava += here.lava() > 0.5 ? 1 : 0;
+                            low = Math.min(low, here.height());
+                            high = Math.max(high, here.height());
+                            check(test, here.chill() < 0, "world " + seed + " has its " + far + " in the snow");
+                        } else if (here.zone().far()) {
+                            check(test, Math.hypot(x, z) > 300, "world " + seed + " runs its " + far + " into " + here.zone());
+                        }
+                    }
+                }
+                double blocks = inside * 256.0;
+                check(test, blocks > 150_000 && blocks < 900_000, "world " + seed + " has a " + far + " of " + (int) blocks + " square blocks");
+                if (far == DeltaTerrain.Land.BADLANDS) {
+                    check(test, lava > 10, "world " + seed + " has badlands without lava");
+                }
+                if (far == DeltaTerrain.Land.CANYON) {
+                    check(test, high - low > 30, "world " + seed + " has flat canyons, " + (int) (high - low));
+                }
+                if (far == DeltaTerrain.Land.SWAMP) {
+                    check(test, low < DeltaTerrain.SEA_LEVEL - 1, "world " + seed + " has a dry swamp");
+                }
+            }
+        }
+        check(test, Warmth.climate(DeltaTerrain.Zone.BADLANDS, 64, false, false, false) > Warmth.climate(DeltaTerrain.Zone.SWAMP, 64, false, false, false), "the badlands are hot");
+        test.succeed();
+    }
+
+    /** Brushing a fossil takes a dozen strokes, gives bones, leaves plain rock and goes in the book; left alone, the dust settles back. */
+    private static void fossils(GameTestHelper test) {
+        FieldJournal.of(test.getLevel()).clear();
+        BlockPos pos = new BlockPos(1, 2, 1);
+        test.setBlock(pos.below(), Blocks.STONE);
+        test.setBlock(pos, ModBlocks.FOSSIL_TUFF.get());
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        var fossil = (com.xdenside.dinosaurs.fossil.FossilBlock) ModBlocks.FOSSIL_TUFF.get();
+        var at = test.absolutePos(pos);
+        int strokes = 0;
+        while (strokes < 40 && !fossil.brush(test.getLevel(), at, test.getLevel().getBlockState(at), player, net.minecraft.core.Direction.UP)) {
+            strokes++;
+        }
+        check(test, strokes == com.xdenside.dinosaurs.fossil.FossilBlock.STROKES - 1, "it takes a dozen strokes, took " + (strokes + 1));
+        test.assertBlockPresent(Blocks.TUFF, pos);
+        check(test, !test.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(at).inflate(2),
+                item -> item.getItem().is(Items.BONE)).isEmpty(), "bones come out");
+        check(test, FieldJournal.of(test.getLevel()).notes().entries().containsKey(JournalNotes.fossilKey("first")), "the first find goes in the book");
+        test.setBlock(pos, ModBlocks.FOSSIL_TUFF.get());
+        fossil.brush(test.getLevel(), at, test.getLevel().getBlockState(at), player, net.minecraft.core.Direction.UP);
+        fossil.brush(test.getLevel(), at, test.getLevel().getBlockState(at), player, net.minecraft.core.Direction.UP);
+        check(test, test.getLevel().getBlockState(at).getValue(com.xdenside.dinosaurs.fossil.FossilBlock.DUSTED) == 2, "a stroke shows");
+        test.runAfterDelay(150, () -> {
+            check(test, test.getLevel().getBlockState(at).getValue(com.xdenside.dinosaurs.fossil.FossilBlock.DUSTED) == 0, "and the dust settles back");
+            FieldJournal.of(test.getLevel()).clear();
+            test.succeed();
+        });
+    }
+
+    /** Lightning close by: the wild herd runs away from it together; a tame one stays calm. */
+    private static void stampede(GameTestHelper test) {
+        var herd = new java.util.ArrayList<com.xdenside.dinosaurs.entity.dinosaur.HerdGrazerEntity>();
+        for (int i = 0; i < 3; i++) {
+            var dino = (com.xdenside.dinosaurs.entity.dinosaur.HerdGrazerEntity) ModEntities.DINOSAURS.get(Species.PARASAUROLOPHUS).get().create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            dino.snapTo(test.absoluteVec(new net.minecraft.world.phys.Vec3(1.5 + i * 2, 2, 1.5)));
+            test.getLevel().addFreshEntity(dino);
+            herd.add(dino);
+        }
+        var friend = (com.xdenside.dinosaurs.entity.dinosaur.HerdGrazerEntity) ModEntities.DINOSAURS.get(Species.PARASAUROLOPHUS).get().create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        friend.snapTo(test.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 2, 4.5)));
+        friend.bond().join(test.makeMockPlayer(GameType.SURVIVAL));
+        test.getLevel().addFreshEntity(friend);
+        var strike = test.absoluteVec(new net.minecraft.world.phys.Vec3(3, 2, -20));
+        com.xdenside.dinosaurs.world.Storms.spook(test.getLevel(), strike);
+        check(test, herd.stream().allMatch(dino -> dino.spooked() != null), "every one in the herd takes fright");
+        check(test, friend.spooked() == null, "not the tame one");
+        var far = test.absoluteVec(new net.minecraft.world.phys.Vec3(3, 2, 300));
+        com.xdenside.dinosaurs.world.Storms.spook(test.getLevel(), far);
+        check(test, herd.getFirst().spooked().equals(strike), "a strike far away is not heard");
         test.succeed();
     }
 }

@@ -22,7 +22,7 @@ def channel(name): return {'type': 'dinosaurs:delta', 'channel': name}
 def add(a, b): return {'type': 'minecraft:add', 'left': a, 'right': b}
 def mul(a, b): return {'type': 'minecraft:mul', 'left': a, 'right': b}
 minus_y = {'type': 'minecraft:gradient', 'axis': 'y', 'from_coordinate': -64, 'from_value': 64.0, 'to_coordinate': 320, 'to_value': -320.0}
-for c in ('height', 'zone', 'lava', 'shore', 'volcano', 'slope'):
+for c in ('height', 'zone', 'lava', 'shore', 'volcano', 'slope', 'bed'):
     write(f'density_function/delta/{c}', channel(c))
 write('density_function/delta/above_ground', add('dinosaurs:delta/height', minus_y))
 # Steep places get real 3D shape: flat-lying noise that eats ledges and overhangs into the walls.
@@ -101,6 +101,45 @@ sea_ground = either(COAST, SEA, then=seq(
         when(level('shore', -1e6, 0.45), seq(when(band(-0.04, 0.03), block('gravel')), block('sand'))),
         when(band(0.2, 9), block('grass_block')), when(band(-0.5, -0.35), block('coarse_dirt')), block('sand'))),
     when(UNDER, seq(when(level('height', 74), block('dirt')), block('sandstone')))))
+# The warm far lands. The swamp: mud and clay under murky water, mossy hummocks, mud along every edge.
+SWAMP, BADLANDS, CANYON = biome('river_swamp'), biome('volcanic_badlands'), biome('red_canyons')
+ASH, BLACK = 'dinosaurs:volcanic_ash', 'dinosaurs:black_sand'
+swamp_ground = when(SWAMP, seq(
+    when(FLOOR, seq(
+        when(no(DRY), seq(when(band(-0.1, 0.12), block('clay')), when(band(0.55, 9), block('gravel')), block('mud'))),
+        when(level('shore', -1e6, 0.3), seq(when(band(0.35, 9), block('muddy_mangrove_roots')), block('mud'))),
+        when(band(0.45, 9), block('moss_block')), when(band(-0.22, -0.02), block('mud')), when(band(-9, -0.62), block('rooted_dirt')), when(band(0.12, 0.2), block('podzol')),
+        block('grass_block'))),
+    when(UNDER, seq(when(level('shore', -1e6, 0.3), block('mud')), block('dirt')))))
+# The badlands: grey ash fields with patches of black sand, old lava flows of smooth basalt and blackstone, blackstone and magma round the lava.
+badlands_ground = when(BADLANDS, seq(
+    when(FLOOR, seq(
+        when(level('lava', 0.45), seq(when(band(-0.2, 0.25), block('blackstone')), block('magma_block'))),
+        when(level('lava', 0.12), seq(when(band(-0.07, 0.07), block('magma_block')), block('blackstone'))),
+        when(level('slope', 1.25), seq(when(band(-9, -0.1), block('tuff')), when(band(0.4, 9), block('blackstone')), block('basalt'))),
+        when(level('bed', 0.5), seq(when(band(-0.12, 0.1), block('blackstone')), when(band(0.42, 9), block('basalt')), when(band(-9, -0.55), block('tuff')), block('smooth_basalt'))),
+        when(level('slope', 0.7), seq(when(band(-0.3, 0.15), block('tuff')), block(ASH))),
+        when(band(-0.3, 0.12), block(BLACK)), when(band(0.58, 9), block('coarse_dirt')), when(band(-9, -0.7), block('gravel')),
+        block(ASH))),
+    when(UNDER, seq(when(level('bed', 0.5), block('basalt')), block('tuff')))))
+# The canyons: bands of coloured rock in the walls, red sand on the floor, dried mud and pale sand in the old riverbeds.
+CANYON_BANDS = ((4, 'terracotta'), (2, 'orange_terracotta'), (5, 'terracotta'), (1, 'yellow_terracotta'), (3, 'red_terracotta'), (6, 'terracotta'), (2, 'white_terracotta'),
+                (4, 'orange_terracotta'), (1, 'brown_terracotta'), (5, 'terracotta'), (3, 'light_gray_terracotta'), (2, 'red_terracotta'), (7, 'orange_terracotta'),
+                (1, 'white_terracotta'), (4, 'terracotta'), (2, 'brown_terracotta'))      # the same list as BANDS in FarLandFeatures.java, from y 150 down
+canyon_bands, y = [], 150
+for thick, rock in CANYON_BANDS * 3:
+    y -= thick
+    if y < 40: break
+    canyon_bands.append(when(y_above(y), block(rock)))
+bands = seq(*canyon_bands, block('terracotta'))
+canyon_ground = when(CANYON, seq(
+    when(level('slope', 0.62), when(y_above(56), bands)),
+    when(FLOOR, seq(
+        when(no(DRY), block('red_sand')),
+        when(level('bed', 0.45), seq(when(band(-0.18, 0.1), block('gravel')), when(band(0.35, 9), block('sand')), block('packed_mud'))),
+        when(level('height', 92), seq(when(band(0.3, 9), block('coarse_dirt')), when(band(-0.3, -0.12), block('terracotta')), block('red_sand'))),
+        when(band(-0.06, 0.04), block('coarse_dirt')), when(band(0.55, 9), block('terracotta')), when(band(-9, -0.66), block('orange_terracotta')), block('red_sand'))),
+    when(UNDER, seq(when(level('bed', 0.45), block('sandstone')), bands))))
 cold_ground = seq(
     when(GLACIER, seq(when(level('slope', 1.0), when(y_above(60), ices)), when(FLOOR, seq(when(no(DRY), block('packed_ice')), block('snow_block'))), when(UNDER, ices))),
     either(SNOW, SNOW_WOOD, then=seq(
@@ -137,6 +176,9 @@ write('material_rule/delta', seq(
             when(UNDER, seq(when(level('volcano', 0.6), block('basalt')), block('tuff'))))),
         cold_ground,
         sea_ground,
+        swamp_ground,
+        badlands_ground,
+        canyon_ground,
         when(level('slope', 1.35), when(y_above(60), strata)),
         when(FLOOR, seq(
             when(no(DRY), seq(when(band(-0.18, 0.12), block('gravel')), when(band(0.35, 9), block('clay')), when(band(-9, -0.45), block('sand')), block('mud'))),
@@ -153,7 +195,9 @@ write('material_rule/delta', seq(
     when(GLACIER, when(level('slope', 0.9), when(y_above(64), ices))),
     either(COAST, SEA, then=when(level('slope', 1.0), when(y_above(56), chalk))),
     either(CONIFER, PEAKS, LAKE, SNOW, SNOW_WOOD, then=when(level('slope', 1.0), when(y_above(64), crags('stone')))),
-    when(no(biome('volcano_slopes')), when(level('slope', 1.0), when(y_above(64), strata))),
+    when(CANYON, when(level('slope', 0.55), when(y_above(56), bands))),
+    when(BADLANDS, when(level('slope', 1.0), when(y_above(60), seq(when(band(-9, -0.1), block('tuff')), block('basalt'))))),
+    when(no({'type': 'minecraft:biome', 'biome_is': ['dinosaurs:volcano_slopes', 'dinosaurs:volcanic_badlands', 'dinosaurs:red_canyons']}), when(level('slope', 1.0), when(y_above(64), strata))),
     'minecraft:overworld/underground'))
 
 # ---- plants ----------------------------------------------------------------------------------------------------
@@ -236,23 +280,38 @@ place('dune_cover', plants((state('short_grass'), 6), (state('tall_grass', **low
 place('beach_scrub', plants((state('dead_bush'), 3), (state('short_dry_grass'), 2)), rarity=2, patch=10, reach=7)
 place('driftwood', {'type': 'minecraft:fallen_tree', 'trunk_provider': weighted((state('dinosaurs:araucaria_log'), 2), (state('pale_oak_log'), 1)),
       'log_length': {'type': 'minecraft:uniform', 'min_inclusive': 4, 'max_inclusive': 8}, 'stump_decorators': [], 'log_decorators': []}, rarity=9)
+# The far lands.
+write('placed_feature/mangroves', {'feature': 'minecraft:mangrove', 'placement': [{'type': 'minecraft:count', 'count': 2}, {'type': 'minecraft:in_square'},
+      {'type': 'minecraft:surface_water_depth_filter', 'max_water_depth': 2}, {'type': 'minecraft:heightmap', 'heightmap': 'OCEAN_FLOOR'}, {'type': 'minecraft:biome'},
+      {'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:would_survive', 'state': 'minecraft:mangrove_propagule'}}]})
+place('reed_beds', plants((state('dinosaurs:horsetail', **low), 5), (state('sugar_cane'), 2), (state('tall_grass', **low), 1)), count=4, patch=40, reach=5, dry=False)
+place('lily_pads', plants((state('lily_pad'), 1)), count=3, patch=24, reach=6, dry=False)
+place('swamp_cover', plants((state('fern'), 5), (state('short_grass'), 5), (state('moss_carpet'), 3), (state('large_fern', **low), 2), (state('brown_mushroom'), 1),
+      (state('firefly_bush'), 1)), count=6, patch=34, reach=7)
+place('tree_dead', tree('snag', 6, 14, 'pale_oak_log', 'pale_oak_wood', spikes), rarity=7)
+place('hot_vents', wild('hot_vent'), rarity=5)
+place('fossil_beds', wild('fossil_bed'), rarity=9)
+place('stone_arches', wild('stone_arch'), rarity=14)
+place('canyon_fossils', wild('canyon_fossils'), rarity=5)
+place('sea_caves', wild('sea_cave'), rarity=22, dry=False)
+place('dry_scrub', plants((state('dead_bush'), 3), (state('short_dry_grass'), 4), (state('tall_dry_grass'), 2), (state('dinosaurs:cycad'), 1)), count=2, patch=16, reach=7)
 place('snow_cover', plants((state('fern'), 3), (state('sweet_berry_bush', age='2'), 2), (state('short_grass'), 2)), rarity=2, patch=16, reach=6)
 
 # ---- biomes ----------------------------------------------------------------------------------------------------
 ORES = [f for f in vanilla('biome/jungle')['features'][6] if 'magma' not in f]
-ORDER = ['dinosaurs:waterfall', 'dinosaurs:hot_spring', 'dinosaurs:hot_spring_rare', 'dinosaurs:ice_blocks', 'dinosaurs:bones', 'dinosaurs:boulders', 'dinosaurs:boulders_many', 'dinosaurs:fallen_giant', 'dinosaurs:tree_redwood_grove', 'dinosaurs:tree_redwood', 'dinosaurs:tree_redwood_sparse', 'dinosaurs:tree_ginkgo', 'dinosaurs:tree_fir', 'dinosaurs:tree_fir_snow', 'dinosaurs:tree_fir_few',
+ORDER = ['dinosaurs:sea_caves', 'dinosaurs:fossil_beds', 'dinosaurs:stone_arches', 'dinosaurs:canyon_fossils', 'dinosaurs:hot_vents', 'dinosaurs:waterfall', 'dinosaurs:hot_spring', 'dinosaurs:hot_spring_rare', 'dinosaurs:ice_blocks', 'dinosaurs:bones', 'dinosaurs:boulders', 'dinosaurs:boulders_many', 'dinosaurs:fallen_giant', 'dinosaurs:tree_redwood_grove', 'dinosaurs:tree_redwood', 'dinosaurs:tree_redwood_sparse', 'dinosaurs:tree_ginkgo', 'dinosaurs:tree_fir', 'dinosaurs:tree_fir_snow', 'dinosaurs:tree_fir_few',
          'dinosaurs:tree_araucaria', 'dinosaurs:tree_araucaria_sparse', 'dinosaurs:tree_snag', 'dinosaurs:tree_redwood_young', 'dinosaurs:tree_giant', 'dinosaurs:tree_canopy', 'dinosaurs:tree_canopy_sparse', 'dinosaurs:tree_magnolia', 'dinosaurs:tree_magnolia_sparse',
-         'dinosaurs:tree_fern', 'dinosaurs:tree_fern_sparse', 'dinosaurs:fallen_log', 'dinosaurs:horsetails', 'dinosaurs:cycads', 'dinosaurs:grove_flowers',
+         'dinosaurs:tree_dead', 'dinosaurs:mangroves', 'dinosaurs:tree_fern', 'dinosaurs:tree_fern_sparse', 'dinosaurs:fallen_log', 'dinosaurs:reed_beds', 'dinosaurs:lily_pads', 'dinosaurs:swamp_cover', 'dinosaurs:dry_scrub', 'dinosaurs:horsetails', 'dinosaurs:cycads', 'dinosaurs:grove_flowers',
          'dinosaurs:meadow_flowers', 'dinosaurs:ash_scrub', 'dinosaurs:big_ferns', 'dinosaurs:big_ferns_few', 'dinosaurs:big_leaves', 'dinosaurs:forest_cover', 'dinosaurs:peak_cover', 'dinosaurs:snow_cover', 'dinosaurs:dune_cover', 'dinosaurs:beach_scrub', 'dinosaurs:driftwood', 'dinosaurs:ground_ferns', 'dinosaurs:meadow_cover', 'minecraft:patch_sugar_cane',
          'minecraft:patch_waterlily', 'minecraft:kelp_cold', 'minecraft:kelp_warm', 'minecraft:seagrass_warm', 'minecraft:seagrass_deep', 'minecraft:seagrass_river', 'minecraft:patch_firefly_bush_near_water', 'minecraft:vines']
 def spawn(t, lo, hi, w): return {'type': t, 'weight': w, 'count': {'type': 'minecraft:uniform', 'min_inclusive': lo, 'max_inclusive': hi}}
 SMALL = [spawn('minecraft:chicken', 2, 3, 2), spawn('minecraft:rabbit', 2, 3, 2)]
 FISH = [spawn('minecraft:tropical_fish', 4, 8, 20), spawn('minecraft:salmon', 2, 4, 8)]
-def make_biome(name, veg, grass, leaves, sky, fog, water, creatures, air, particles=None, temp=0.95, haze=(30, 480), deep='#2c5f50', fish=None):
+def make_biome(name, veg, grass, leaves, sky, fog, water, creatures, air, particles=None, temp=0.95, haze=(30, 480), deep='#2c5f50', fish=None, music='jungle', rain=True):
     names = {v if ':' in v else f'dinosaurs:{v}' for v in veg}
     assert names <= set(ORDER), names - set(ORDER)
     attrs = {
-        'minecraft:audio/background_music': {'default': {'sound': 'minecraft:music.overworld.jungle', 'min_delay': 12000, 'max_delay': 24000}},
+        'minecraft:audio/background_music': {'default': {'sound': f'minecraft:music.overworld.{music}', 'min_delay': 12000, 'max_delay': 24000}},
         'minecraft:audio/ambient_sounds': {'loop': f'dinosaurs:air.{air}'},
         # Wildlife.java fills new land with herds; these spawns only refill it later.
         'minecraft:gameplay/creature_world_gen_spawn_probability': 0.03,
@@ -262,7 +321,7 @@ def make_biome(name, veg, grass, leaves, sky, fog, water, creatures, air, partic
         'minecraft:visual/fog_start_distance': float(haze[0]), 'minecraft:visual/fog_end_distance': float(haze[1]), 'minecraft:visual/sky_fog_end_distance': 420.0}
     if particles: attrs['minecraft:visual/ambient_particles'] = {'modifier': 'append', 'argument': [{'particle': {'type': p}, 'probability': c} for p, c in particles]}
     write(f'biome/{name}', {'attributes': attrs, 'carvers': ['minecraft:cave', 'minecraft:cave_extra_underground'], 'downfall': 0.9, 'temperature': temp,
-        'has_precipitation': True, 'effects': {'water_color': water, 'grass_color': grass, 'foliage_color': leaves},
+        'has_precipitation': rain, 'effects': {'water_color': water, 'grass_color': grass, 'foliage_color': leaves},
         'features': [[], [], [], [], [], [], ORES, [], [] if name == 'volcano_slopes' or temp < 0 else ['minecraft:spring_water'], [f for f in ORDER if f in names], ['minecraft:freeze_top_layer']]})
 
 REX, TRIKE, BRACHIO, PARA, ANKY, RAPTOR, PTERA, GALLI, STEGO, ALLO, PACHY, NANUQ, DIPLO, COMPY = (f'dinosaurs:{n}' for n in ('tyrannosaurus', 'triceratops', 'brachiosaurus', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'pteranodon', 'gallimimus',
@@ -303,14 +362,28 @@ make_biome('ice_sheet', ['ice_blocks'],
 
 # The coast and the open sea. Animals for them come from the main session.
 SEA_FISH = [spawn('minecraft:cod', 3, 6, 15), spawn('minecraft:salmon', 2, 4, 5)]
-make_biome('cretaceous_coast', ['bones', 'boulders', 'driftwood', 'tree_araucaria_sparse', 'tree_fern_sparse', 'cycads', 'beach_scrub', 'dune_cover', 'meadow_cover',
+make_biome('cretaceous_coast', ['sea_caves', 'bones', 'boulders', 'driftwood', 'tree_araucaria_sparse', 'tree_fern_sparse', 'cycads', 'beach_scrub', 'dune_cover', 'meadow_cover',
            'minecraft:patch_sugar_cane', 'minecraft:kelp_warm', 'minecraft:seagrass_warm'],
            '#8db552', '#64a03c', '#86c3ea', '#e3e6d6', '#2fa5ad', [], 'delta', [('dinosaurs:mist', 0.0001)], haze=(40, 560), deep='#1f6a74', fish=FISH)
-make_biome('open_sea', ['minecraft:kelp_cold', 'minecraft:seagrass_deep'],
+make_biome('open_sea', ['sea_caves', 'minecraft:kelp_cold', 'minecraft:seagrass_deep'],
            '#8db552', '#64a03c', '#83bde8', '#dde6ea', '#2378a8', [], 'highlands', haze=(40, 600), deep='#143f5c', fish=SEA_FISH)
 
+# The warm far lands. Animals for them come from the main session.
+FROG = spawn('minecraft:frog', 2, 4, 3)
+make_biome('river_swamp', ['bones', 'mangroves', 'tree_fern_sparse', 'fallen_log', 'reed_beds', 'lily_pads', 'swamp_cover', 'big_leaves', 'minecraft:patch_sugar_cane',
+           'minecraft:seagrass_river', 'minecraft:patch_firefly_bush_near_water', 'minecraft:vines'],
+           '#6a7c3c', '#56702f', '#93aebb', '#b4b9a2', '#5d6a3c', [FROG, spawn(PARA, 3, 5, 4), spawn(PTERA, 2, 3, 2), spawn('dinosaurs:sarcosuchus', 1, 1, 2), spawn('dinosaurs:baryonyx', 1, 2, 3), spawn('dinosaurs:spinosaurus', 1, 1, 2)], 'jungle',
+           [('dinosaurs:mist', 0.0004), ('dinosaurs:pollen', 0.002)], temp=0.85, haze=(16, 300), deep='#2e3a22', music='swamp')
+make_biome('volcanic_badlands', ['bones', 'fossil_beds', 'hot_vents', 'tree_dead', 'ash_scrub'],
+           '#8c8a5a', '#6f7a48', '#b0a69c', '#a8978a', '#4c7f7c', [spawn(ANKY, 2, 3, 3), spawn(PTERA, 2, 3, 2), spawn('dinosaurs:protoceratops', 3, 5, 6), spawn('dinosaurs:oviraptor', 1, 2, 3), spawn('dinosaurs:quetzalcoatlus', 1, 2, 1)], 'volcano',
+           [('minecraft:white_ash', 0.02), ('minecraft:ash', 0.015)], temp=1.6, haze=(24, 360), music='badlands')
+make_biome('red_canyons', ['stone_arches', 'canyon_fossils', 'tree_dead', 'dry_scrub', 'cycads'],
+           '#b8a55a', '#9a9a4a', '#8ec2ea', '#e8d2b4', '#3f8f86', [spawn(GALLI, 5, 8, 3), spawn(RAPTOR, 2, 3, 2), spawn('dinosaurs:dilophosaurus', 2, 3, 4), spawn('dinosaurs:pachycephalosaurus', 2, 4, 5), spawn('dinosaurs:quetzalcoatlus', 1, 2, 2)], 'highlands',
+           None, temp=1.4, haze=(60, 620), music='desert', rain=False)
+
 ZONES = ['delta_river', 'cretaceous_delta', 'magnolia_grove', 'jungle_edge', 'volcano_slopes', 'stone_towers', 'cloud_highlands', 'hidden_valley',
-         'conifer_valleys', 'misty_peaks', 'mountain_lake', 'snowfields', 'snow_forest', 'ice_sheet', 'cretaceous_coast', 'open_sea']
+         'conifer_valleys', 'misty_peaks', 'mountain_lake', 'snowfields', 'snow_forest', 'ice_sheet', 'cretaceous_coast', 'open_sea',
+         'river_swamp', 'volcanic_badlands', 'red_canyons']
 preset = vanilla('world_preset/normal')
 preset['dimensions']['minecraft:overworld']['generator'] = {'type': 'minecraft:noise', 'settings': 'dinosaurs:prehistoric', 'biome_source': {
     'type': 'minecraft:multi_noise', 'biomes': [{'biome': f'dinosaurs:{b}', 'parameters': {'temperature': 0.0, 'humidity': 0.0,

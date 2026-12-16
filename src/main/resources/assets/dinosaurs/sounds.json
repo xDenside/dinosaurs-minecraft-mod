@@ -136,6 +136,71 @@
       "dinosaurs:diplodocus/death1"
     ]
   },
+  "compsognathus.ambient": {
+    "subtitle": "subtitles.dinosaurs.compsognathus.ambient",
+    "sounds": [
+      "dinosaurs:compsognathus/ambient1",
+      "dinosaurs:compsognathus/ambient2",
+      "dinosaurs:compsognathus/ambient3"
+    ]
+  },
+  "compsognathus.warn": {
+    "subtitle": "subtitles.dinosaurs.compsognathus.warn",
+    "sounds": [
+      "dinosaurs:compsognathus/warn1"
+    ]
+  },
+  "compsognathus.hurt": {
+    "subtitle": "subtitles.dinosaurs.compsognathus.hurt",
+    "sounds": [
+      "dinosaurs:compsognathus/hurt1",
+      "dinosaurs:compsognathus/hurt2"
+    ]
+  },
+  "compsognathus.death": {
+    "subtitle": "subtitles.dinosaurs.compsognathus.death",
+    "sounds": [
+      "dinosaurs:compsognathus/death1"
+    ]
+  },
+  "plesiosaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.plesiosaurus.ambient",
+    "sounds": [
+      "dinosaurs:plesiosaurus/ambient1",
+      "dinosaurs:plesiosaurus/ambient2"
+    ]
+  },
+  "plesiosaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.plesiosaurus.hurt",
+    "sounds": [
+      "dinosaurs:plesiosaurus/hurt1"
+    ]
+  },
+  "plesiosaurus.death": {
+    "subtitle": "subtitles.dinosaurs.plesiosaurus.death",
+    "sounds": [
+      "dinosaurs:plesiosaurus/death1"
+    ]
+  },
+  "mosasaurus.ambient": {
+    "subtitle": "subtitles.dinosaurs.mosasaurus.ambient",
+    "sounds": [
+      "dinosaurs:mosasaurus/ambient1",
+      "dinosaurs:mosasaurus/ambient2"
+    ]
+  },
+  "mosasaurus.hurt": {
+    "subtitle": "subtitles.dinosaurs.mosasaurus.hurt",
+    "sounds": [
+      "dinosaurs:mosasaurus/hurt1"
+    ]
+  },
+  "mosasaurus.death": {
+    "subtitle": "subtitles.dinosaurs.mosasaurus.death",
+    "sounds": [
+      "dinosaurs:mosasaurus/death1"
+    ]
+  },
   "parasaurolophus.ambient": {
     "subtitle": "subtitles.dinosaurs.parasaurolophus.ambient",
     "sounds": [

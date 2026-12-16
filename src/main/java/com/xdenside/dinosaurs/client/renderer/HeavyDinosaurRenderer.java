@@ -1,7 +1,7 @@
 package com.xdenside.dinosaurs.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.xdenside.dinosaurs.client.model.VelociraptorModel;
+import com.xdenside.dinosaurs.client.model.Mouth;
 import com.xdenside.dinosaurs.entity.dinosaur.CompanionEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.HeavyDinosaurEntity;
 import com.xdenside.dinosaurs.entity.dinosaur.DinosaurEntity;
@@ -22,8 +22,8 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         super(context, model, shadowRadius);
         this.texture = texture;
         this.items = context.getItemModelResolver();
-        if (model instanceof VelociraptorModel raptor) {
-            addLayer(new MouthLayer<>(this, raptor));
+        if (model instanceof Mouth mouth) {
+            addLayer(new MouthLayer<>(this, mouth));
         } else {
             addLayer(new ClothLayer<>(this, texture.withPath(path -> path.replace(".png", "_cloth.png"))));
         }

@@ -11,6 +11,7 @@ import com.xdenside.dinosaurs.client.journal.JournalClient;
 import com.xdenside.dinosaurs.client.model.AnkylosaurusModel;
 import com.xdenside.dinosaurs.client.model.StegosaurusModel;
 import com.xdenside.dinosaurs.client.model.BrachiosaurusModel;
+import com.xdenside.dinosaurs.client.model.CompsognathusModel;
 import com.xdenside.dinosaurs.client.model.DiplodocusModel;
 import com.xdenside.dinosaurs.client.model.GallimimusModel;
 import com.xdenside.dinosaurs.client.model.ParasaurolophusModel;
@@ -77,6 +78,9 @@ public final class DinosaursModClient {
         event.registerLayerDefinition(ModModelLayers.PACHYRHINOSAURUS, TriceratopsModel::createPachyrhinosaurus);
         event.registerLayerDefinition(ModModelLayers.NANUQSAURUS, TyrannosaurusModel::createNanuqsaurus);
         event.registerLayerDefinition(ModModelLayers.DIPLODOCUS, DiplodocusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.COMPSOGNATHUS, com.xdenside.dinosaurs.client.model.CompsognathusModel::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.PLESIOSAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Plesiosaurus::createBodyLayer);
+        event.registerLayerDefinition(ModModelLayers.MOSASAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Mosasaurus::createBodyLayer);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -93,6 +97,9 @@ public final class DinosaursModClient {
         dinosaur(event, ModEntities.ALLOSAURUS.get(), ModModelLayers.ALLOSAURUS, part -> new TyrannosaurusModel(part, TyrannosaurusModel.Build.ALLOSAURUS), 1.7F);
         dinosaur(event, ModEntities.PACHYRHINOSAURUS.get(), ModModelLayers.PACHYRHINOSAURUS, part -> new TriceratopsModel(part, TriceratopsModel.Build.PACHYRHINOSAURUS), 1.7F);
         dinosaur(event, ModEntities.DIPLODOCUS.get(), ModModelLayers.DIPLODOCUS, DiplodocusModel::new, 2.6F);
+        dinosaur(event, ModEntities.COMPSOGNATHUS.get(), ModModelLayers.COMPSOGNATHUS, com.xdenside.dinosaurs.client.model.CompsognathusModel::new, 0.25F);
+        dinosaur(event, ModEntities.PLESIOSAURUS.get(), ModModelLayers.PLESIOSAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Plesiosaurus::new, 1.4F);
+        dinosaur(event, ModEntities.MOSASAURUS.get(), ModModelLayers.MOSASAURUS, com.xdenside.dinosaurs.client.model.SeaModels.Mosasaurus::new, 2.0F);
         dinosaur(event, ModEntities.NANUQSAURUS.get(), ModModelLayers.NANUQSAURUS, part -> new TyrannosaurusModel(part, TyrannosaurusModel.Build.NANUQSAURUS), 1.6F);
     }
 

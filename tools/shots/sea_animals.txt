@@ -1,0 +1,84 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 4000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd tp @a 0 170 0
+wait 60
+cmd kill @e[type=!player]
+cmd fill -20 140 -20 21 157 21 glass hollow
+cmd fill -19 141 -19 20 156 20 water
+cmd fill -19 141 -19 20 141 20 sand
+wait 20
+cmd difficulty normal
+cmd gamemode spectator @a
+cmd effect give @a minecraft:night_vision infinite 0 true
+subject plesiosaurus
+cmd summon dinosaurs:plesiosaurus 0 148 0 {NoAI:1b,Rotation:[90f,0f]}
+cmd tp @a 0 149 9 facing 0 149 0
+wait 20
+shot se_ple_side
+cmd tp @a -7 151 6 facing -1 148.5 0
+wait 5
+shot se_ple_quarter
+cmd tp @a -6.5 149 1.6 facing -3.5 149 0
+wait 5
+shot se_ple_head
+cmd tp @a 0 159 0.5 facing 0 148 0
+wait 5
+shot se_ple_above
+cmd kill @e[type=!player]
+subject mosasaurus
+cmd summon dinosaurs:mosasaurus 2 146 0 {NoAI:1b,Rotation:[90f,0f]}
+cmd tp @a 2 148 14 facing 2 148 0
+wait 20
+shot se_mosa_side
+cmd tp @a -14 151 9 facing -2 147.5 0
+wait 5
+shot se_mosa_quarter
+cmd tp @a -12 148.5 3.5 facing -6 148 0
+act BITE
+wait 3
+shot se_mosa_bite
+wait 40
+cmd kill @e[type=!player]
+subject plesiosaurus
+cmd summon dinosaurs:plesiosaurus 0 148 0
+cmd summon dinosaurs:plesiosaurus 6 150 6
+cmd tp @a 0 156 16 facing 0 148 0
+states
+wait 200
+states
+shot se_ple_wild
+wait 200
+states
+cmd kill @e[type=!player]
+cmd summon dinosaurs:plesiosaurus 0 150 0 {Rotation:[0f,0f]}
+wait 20
+ride
+wait 20
+camera THIRD_PERSON_BACK
+turn 0 0
+keys forward
+wait 40
+where
+shot se_ride_surface
+turn 0 30
+wait 30
+where
+shot se_ride_dive
+turn 90 10
+keys forward sprint
+wait 30
+where
+shot se_ride_sprint
+cmd effect clear @a minecraft:night_vision
+wait 5
+shot se_ride_breath
+keys
+cmd data get entity @p active_effects
+camera FIRST_PERSON
+wait 20
+shot se_ride_first
+cmd kill @e[type=!player]

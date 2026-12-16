@@ -1,0 +1,73 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -40 150 -40 40 150 40 grass_block
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty normal
+cmd gamemode creative @a
+subject compsognathus
+cmd summon dinosaurs:compsognathus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+cmd gamemode spectator @a
+cmd tp @a 0.1 150.00 2.3 facing 0.1 149.88 0.0
+wait 20
+shot cs_side
+cmd tp @a 1.5 150.15 1.3 facing 0.0 149.83 0.0
+wait 10
+shot cs_quarter
+cmd tp @a -1.05 150.10 0.75 facing -0.2 150.08 0.0
+wait 10
+shot cs_head
+cmd tp @a 1.5 150.15 1.3 facing 0.0 149.83 0.0
+act GRAZE
+wait 30
+shot cs_peck
+wait 90
+act WARN
+wait 10
+shot cs_warn
+wait 50
+cmd kill @e[type=!player]
+cmd summon dinosaurs:compsognathus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 5
+cmd item replace entity @e[type=dinosaurs:compsognathus] weapon.mainhand with minecraft:beef
+wait 10
+cmd tp @a 1.3 150.10 1.3 facing 0.0 149.88 0.0
+wait 40
+shot cs_carry
+cmd kill @e[type=!player]
+cmd summon dinosaurs:compsognathus 0 151 0
+cmd summon dinosaurs:compsognathus 1 151 1
+cmd summon dinosaurs:compsognathus -1 151 1
+cmd summon dinosaurs:compsognathus 1 151 -1
+cmd summon dinosaurs:compsognathus -1 151 -1
+cmd summon dinosaurs:compsognathus 0 151 2
+cmd tp @a 4.0 151.00 6.0 facing 1.0 149.58 1.0
+wait 40
+shot cs_flock
+cmd summon item 7 151.2 3 {Item:{id:"minecraft:beef",count:3},PickupDelay:0}
+wait 6
+burst cs_run 6 6
+wait 50
+items
+shot cs_after
+states
+cmd kill @e[type=!player]
+cmd gamemode creative @a
+cmd kill @e[type=!player]
+cmd tp @a 0 151 0 facing 0 151 -5
+cmd summon dinosaurs:compsognathus 1.0 151 -2.0 {Rotation:[200f,0f]}
+wait 5
+tame x 1.0
+wait 30
+cmd tp @a 0 151 0 facing 3.0 150.2 -1.2
+camera THIRD_PERSON_BACK
+wait 30
+states
+shot cs_tame
+camera FIRST_PERSON

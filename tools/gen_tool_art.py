@@ -572,7 +572,7 @@ HIDES = ['dinosaurs:hide_hood', 'dinosaurs:hide_coat', 'dinosaurs:hide_trousers'
 tag('bone_tool_materials', 'minecraft:bone'); tag('tooth_tool_materials', 'dinosaurs:allosaurus_tooth'); tag('repairs_fur_clothing', 'dinosaurs:shaggy_fur'); tag('repairs_plate_shield', 'dinosaurs:stegosaurus_plate')
 tag('fur_clothes', 'dinosaurs:fur_coat'); tag('repairs_hide_clothing', 'dinosaurs:dinosaur_hide')
 tag('sling_stones', 'minecraft:flint', 'minecraft:cobblestone', 'minecraft:clay_ball', 'minecraft:brick')
-tag('sling_bait', '#minecraft:meat', '#minecraft:fishes', *(f'#dinosaurs:{k}_food' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'brachiosaurus', 'pteranodon', 'tyrannosaurus', 'velociraptor', 'gallimimus', 'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus', 'diplodocus')))
+tag('sling_bait', '#minecraft:meat', '#minecraft:fishes', *(f'#dinosaurs:{k}_food' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'brachiosaurus', 'pteranodon', 'tyrannosaurus', 'velociraptor', 'gallimimus', 'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus', 'diplodocus', 'compsognathus')))
 tag('warm_clothes', *HIDES, 'minecraft:leather_helmet', 'minecraft:leather_chestplate', 'minecraft:leather_leggings', 'minecraft:leather_boots'); tag('sun_hats', 'dinosaurs:leaf_hat')
 for name, value in (('spears', ['dinosaurs:bone_spear']), ('swords', ['dinosaurs:claw_knife']), ('head_armor', HIDES[:1]), ('chest_armor', [*HIDES[1:2], 'dinosaurs:fur_coat']), ('axes', ['dinosaurs:tooth_axe']), ('leg_armor', HIDES[2:3]), ('foot_armor', HIDES[3:]), ('freeze_immune_wearables', [*HIDES, 'dinosaurs:fur_coat']),
                     ('enchantable/durability', ['dinosaurs:sling', 'dinosaurs:plate_shield'])): tag(name, *value, space='minecraft')

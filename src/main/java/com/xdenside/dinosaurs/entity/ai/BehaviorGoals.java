@@ -45,7 +45,12 @@ public final class BehaviorGoals {
                 addPackGoals((PackHunterEntity) dino);
                 return;
             }
-            case RUNNER, SMALL_CRITTER -> dino.goalSelector.addGoal(1, new PanicGoal(dino, 1.6));
+            case SMALL_CRITTER -> {
+                addHerdGoals((HerdGrazerEntity) dino);
+                CompyGoals.add((com.xdenside.dinosaurs.entity.dinosaur.CompsognathusEntity) dino);
+                return;
+            }
+            case RUNNER -> dino.goalSelector.addGoal(1, new PanicGoal(dino, 1.6));
             case APEX_PREDATOR -> {
                 addApexGoals((ApexPredatorEntity) dino);
                 return;
@@ -54,8 +59,18 @@ public final class BehaviorGoals {
                 addFlyerGoals((FlyerEntity) dino);
                 return;
             }
+            case SWIMMER -> {
+                // They steer themselves through the water, see SwimmerEntity; on land they can only make for the sea.
+                dino.goalSelector.addGoal(7, new RandomLookAroundGoal(dino) {
+                    @Override
+                    public boolean canUse() {
+                        return !dino.isInWater() && super.canUse();
+                    }
+                });
+                dino.targetSelector.addGoal(1, new HurtByTargetGoal(dino));
+                return;
+            }
             default -> {
-                // Swimmers come with their first species.
             }
         }
 

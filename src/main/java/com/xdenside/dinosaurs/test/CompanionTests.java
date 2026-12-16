@@ -83,6 +83,8 @@ public final class CompanionTests {
         TESTS.register("allosaurus_roars_nanuqsaurus_leaps", () -> CompanionTests::hunters);
         TESTS.register("stegosaurus_baskets_on_both_sides", () -> CompanionTests::baskets);
         TESTS.register("cold_land_is_cold_and_there", () -> CompanionTests::coldLand);
+        TESTS.register("sea_is_there_and_deep", () -> CompanionTests::sea);
+        TESTS.register("sea_animals_carry_and_keep_to_deep_water", () -> CompanionTests::swimmers);
         TESTS.register("hot_springs_do_not_freeze", () -> CompanionTests::openWater);
         TESTS.register("wild_tyrannosaurus_stops_for_meat", () -> CompanionTests::meat);
         TESTS.register("journal_is_shared", () -> CompanionTests::journal);
@@ -94,6 +96,7 @@ public final class CompanionTests {
         TESTS.register("trough_feeds_tame_ones", () -> CompanionTests::trough);
         TESTS.register("nest_beds_join_and_heal", () -> CompanionTests::bed);
         TESTS.register("bond_is_saved", () -> CompanionTests::saved);
+        TESTS.register("compies_steal_food_and_scatter", () -> CompanionTests::compies);
     }
 
     private CompanionTests() {}
@@ -150,6 +153,57 @@ public final class CompanionTests {
             check(test, rider.getLastDamageSource() == null || rider.getLastDamageSource().getEntity() != dino, "not on its rider");
             pig.discard();
             test.succeed();
+        });
+    }
+
+    /** A flock goes for meat left on the ground and carries it off; hurt one and they all run. */
+    /**
+     * A flock goes for meat left on the ground and carries it off; hurt one and they all run.
+     * Up on a ledge of its own: the hunters in the tests next door would scare them or eat the meat.
+     * The chunks around are kept loaded, since a game test only ticks its own and the meat may lie over the border.
+     */
+    private static void compies(GameTestHelper test) {
+        final int UP = 40;
+        var middle = net.minecraft.world.level.ChunkPos.containing(test.absolutePos(BlockPos.ZERO));
+        var chunks = new java.util.ArrayList<net.minecraft.world.level.ChunkPos>();
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                var chunk = new net.minecraft.world.level.ChunkPos(middle.x() + dx, middle.z() + dz);
+                if (test.getLevel().setChunkForced(chunk.x(), chunk.z(), true)) {
+                    chunks.add(chunk);
+                }
+            }
+        }
+        for (int x = -3; x <= 9; x++) {
+            for (int z = -3; z <= 9; z++) {
+                test.setBlock(new BlockPos(x, UP, z), Blocks.STONE);
+            }
+        }
+        var flock = new java.util.ArrayList<com.xdenside.dinosaurs.entity.dinosaur.CompsognathusEntity>();
+        for (int i = 0; i < 4; i++) {
+            var compy = (com.xdenside.dinosaurs.entity.dinosaur.CompsognathusEntity) ModEntities.DINOSAURS.get(Species.COMPSOGNATHUS).get().create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+            compy.snapTo(test.absoluteVec(new net.minecraft.world.phys.Vec3(1 + i % 2, UP + 1, 1 + i / 2)));
+            test.getLevel().addFreshEntity(compy);
+            flock.add(compy);
+        }
+        var meat = new net.minecraft.world.entity.item.ItemEntity(test.getLevel(), 0, 0, 0, new ItemStack(Items.BEEF));
+        meat.snapTo(test.absoluteVec(new net.minecraft.world.phys.Vec3(5, UP + 1, 4)));
+        meat.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        test.getLevel().addFreshEntity(meat);
+        boolean[] carried = {false};
+        test.onEachTick(() -> carried[0] |= flock.stream().anyMatch(compy -> compy.carried().is(Items.BEEF)));
+        test.runAfterDelay(100, () -> {
+            check(test, !meat.isAlive() && carried[0], "one of them ran off with the meat");
+            Player player = test.makeMockPlayer(GameType.SURVIVAL);
+            var hurt = flock.getFirst();
+            player.snapTo(hurt.position().add(1, 0, 0));
+            hurt.hurtServer(test.getLevel(), test.getLevel().damageSources().playerAttack(player), 1);
+            test.runAfterDelay(30, () -> {
+                check(test, flock.stream().allMatch(compy -> compy.alarm() != null), "the whole flock takes fright");
+                flock.forEach(net.minecraft.world.entity.Entity::discard);
+                chunks.forEach(chunk -> test.getLevel().setChunkForced(chunk.x(), chunk.z(), false));
+                test.succeed();
+            });
         });
     }
 
@@ -706,6 +760,70 @@ public final class CompanionTests {
                 && JournalNotes.land(Species.PACHYRHINOSAURUS).equals(java.util.Optional.of(JournalNotes.SNOW))
                 && JournalNotes.land(Species.TRICERATOPS).isEmpty(), "the book knows who lives where");
         test.succeed();
+    }
+
+    /** Every world has a coast and an open sea within reach, the open sea is really deep, and it never touches the cold. */
+    private static void sea(GameTestHelper test) {
+        for (long seed = 1; seed <= 12; seed++) {
+            DeltaTerrain land = new DeltaTerrain(seed * 7919);
+            double[] shore = land.firstShore();
+            double far = Math.hypot(shore[0], shore[1]);
+            check(test, far > 650 && far < 1500, "world " + seed + " has its coast " + (int) far + " blocks out");
+            int coast = 0;
+            int open = 0;
+            double deepest = 99;
+            for (int x = -3200; x <= 3200; x += 32) {
+                for (int z = -3200; z <= 3200; z += 32) {
+                    var here = land.sample(x, z);
+                    if (here.zone().sea()) {
+                        check(test, here.chill() < 0, "world " + seed + " has sea in the cold at " + x + " " + z);
+                        coast += here.zone() == DeltaTerrain.Zone.COAST ? 1 : 0;
+                        open += here.zone() == DeltaTerrain.Zone.SEA ? 1 : 0;
+                        deepest = Math.min(deepest, here.height());
+                    }
+                }
+            }
+            check(test, coast > 100 && open > 500, "world " + seed + " lacks coast or sea: " + coast + " " + open);
+            check(test, deepest < DeltaTerrain.SEA_LEVEL - 25, "world " + seed + " has no deep water, " + deepest);
+            check(test, land.sample(0, 0).zone() != DeltaTerrain.Zone.SEA, "world " + seed + " starts at sea");
+        }
+        check(test, !DeltaTerrain.Zone.SEA.cold() && !DeltaTerrain.Zone.COAST.cold() && Warmth.climate(DeltaTerrain.Zone.COAST, 64, false, true, false) > 0, "the coast is mild");
+        test.succeed();
+    }
+
+    /** A tank of water ten deep: the Plesiosaurus carries two and lets them breathe, the Mosasaurus is nobody's friend. */
+    private static void swimmers(GameTestHelper test) {
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -5; z <= 5; z++) {
+                for (int y = 1; y <= 11; y++) {
+                    boolean wall = Math.abs(x) == 5 || Math.abs(z) == 5;
+                    test.setBlock(new BlockPos(x, y, z), wall ? net.minecraft.world.level.block.Blocks.GLASS : y == 11 ? net.minecraft.world.level.block.Blocks.AIR : net.minecraft.world.level.block.Blocks.WATER);
+                }
+            }
+        }
+        var sea = (com.xdenside.dinosaurs.entity.dinosaur.SwimmerEntity) animal(test, Species.PLESIOSAURUS);
+        var hunter = (com.xdenside.dinosaurs.entity.dinosaur.SwimmerEntity) animal(test, Species.MOSASAURUS);
+        check(test, hunter.depth(hunter.position()) == 10 && hunter.depth(hunter.position().add(0, 12, 0)) == 0, "it measures the water, " + hunter.depth(hunter.position()));
+        check(test, !hunter.canBeWon() && !ModItems.rideable(Species.MOSASAURUS) && !com.xdenside.dinosaurs.journal.Note.RIDDEN.fits(Species.MOSASAURUS)
+                && !com.xdenside.dinosaurs.journal.Note.NEST.fits(Species.PLESIOSAURUS), "nobody rides a Mosasaurus, and neither has a nest");
+        Player first = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        sea.bond().join(first);
+        first.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DINOSAUR_SADDLE.get()));
+        sea.interact(first, InteractionHand.MAIN_HAND, sea.position());
+        sea.interact(first, InteractionHand.MAIN_HAND, sea.position());
+        sea.interact(second, InteractionHand.MAIN_HAND, sea.position());
+        check(test, sea.isSaddled() && sea.getPassengers().size() == 2 && sea.getControllingPassenger() == first, "two ride a Plesiosaurus");
+        sea.positionRider(first);
+        sea.positionRider(second);
+        check(test, first.getY() > sea.getY() + 1 && first.distanceTo(second) > 0.5, "one behind the other on its back");
+        hunter.discard();
+        test.runAfterDelay(45, () -> {
+            check(test, first.hasEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER), "a rider under water can breathe");
+            sea.ejectPassengers();
+            sea.discard();
+            test.succeed();
+        });
     }
 
     private static void meat(GameTestHelper test) {

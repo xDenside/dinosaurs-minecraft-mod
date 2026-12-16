@@ -84,10 +84,14 @@ public record JournalNotes(Map<String, Entry> entries, Optional<BlockPos> lair, 
     /** Leads to kinds of land rather than places. */
     public static final String FOREST = "land.forest";
     public static final String SNOW = "land.snow";
+    public static final String SEA = "land.sea";
+    /** The animals that live along the coast and out at sea. */
+    public static final java.util.Set<DinosaurSpecies> SEA_ANIMALS = java.util.Set.of(Species.PLESIOSAURUS, Species.MOSASAURUS);
 
     /** Which far land an animal lives in, if it lives in one. */
     public static Optional<String> land(DinosaurSpecies species) {
-        return Optional.ofNullable(species == Species.STEGOSAURUS || species == Species.ALLOSAURUS ? FOREST : Species.shaggy(species) ? SNOW : null);
+        return Optional.ofNullable(species == Species.STEGOSAURUS || species == Species.ALLOSAURUS ? FOREST : Species.shaggy(species) ? SNOW
+                : SEA_ANIMALS.contains(species) ? SEA : null);
     }
 
     /** How many of the species other than the T. rex have been seen. */

@@ -12,13 +12,16 @@ src/main/java/com/xdenside/dinosaurs/
                              Species (the species list), BehaviorClass, Era
                              HeavyDinosaurEntity (shared by all giants: moods, actions, footfalls), ApexPredatorEntity with HunterStyle (T. rex, Allosaurus, Nanuqsaurus: seats, bite, roar or leap, pairs),
                              HerdGrazerEntity (leader, calves, thirst) with HerdStyle (fights, flees, swings, ignores),
-                             PackHunterEntity, FlyerEntity
+                             PackHunterEntity, FlyerEntity, CompsognathusEntity (a small HerdGrazer: carries food in its mouth, eats it later)
                              CompanionEntity with its Bond (trust, growing, orders, saved), MountEntity with MountStyle (seats, speeds, jump and attack keys),
                              TowerEntity (Brachiosaurus: side-by-side seats, cargo, look-out). FlyerEntity is a companion too; its rider's game does the flying
+                             SwimmerEntity (Plesiosaurus, Mosasaurus): steers itself through the water without a path; its rider's game does the
+                             swimming and the saddle gives conduit power; the Mosasaurus circles, strikes and backs off, only where the water is DEEP
   entity/ai/                 BehaviorGoals: builds a dinosaur's brain from its behavior class
                              ApexHuntGoal (stalk, roar, charge, bite), PatrolGoal, RetreatGoal, ChargeRun (shared charge),
                              HerdDefendGoal (warn, charge, gore), HerdLifeGoals (follow, graze, wander, drink, flee, stomp),
-                             MeatGoal (wild T. rex eats dropped meat), PackHuntGoal, PackFollowGoal, CompanionGoals (follow, stay, defend a friend)
+                             MeatGoal (wild T. rex eats dropped meat), PackHuntGoal, PackFollowGoal, CompanionGoals (follow, stay, defend a friend),
+                             CompyGoals (snatch food, run off with it, bring it to a friend, trail a player and freeze when watched)
   journal/                   FieldJournal (shared notes, saved with the world, sent to everyone), JournalNotes, Note, JournalItem
   nest/                      NestBlock (eggs, angry parents), EggBlock and EggBlockEntity (warmth, hatching)
   home/                      TroughBlock and TroughBlockEntity (who eats what: TroughGoal), NestBedBlock (joins sideways, heals in the morning)
@@ -87,7 +90,9 @@ wooden shield's special model, and its first-person poses are turned 180 degrees
 
 ## Game tests
 
-They run side by side on plots at random places, often across a chunk border, and the chunk next door may never tick. Move projectiles by hand.
+They run side by side on plots at random places, often across a chunk border, and the chunk next door may never tick. Move projectiles by hand,
+or keep the chunks around loaded with `setChunkForced` (the compy test does). Animals with their AI on also see the hunters and meat in the
+tests next door: the compy test stands on a ledge 40 blocks up.
 
 ## Flickering faces
 
@@ -101,6 +106,11 @@ write a `SiteBuilder`, and for a journal page add it to `JournalNotes.PLACES`, i
 `tools/places`, which `tools/gen_journal_art.py` turns into the drawing. Hidden valleys are part of the land itself (`DeltaTerrain.valleyAt`).
 
 The cold land grows around poles: `firstSnow` is the nearest, `firstForest` the conifer belt before it. Which animal belongs to which land: `JournalNotes.land`.
+The sea lies round sea poles on the other side of the start (`brine` = blocks past the coastline; it always gives way to the cold).
+`firstShore` is the nearest beach; zones `COAST` (dunes, beach, chalk headlands, stacks, shallows to `shelf`) and `SEA` (25-40 deep, rock reefs);
+`openSea`/`coast` test a column, `Zone.sea()` both. Sea animals go in `JournalNotes.SEA_ANIMALS` and the `COAST`/`SEA` rows of `Wildlife`, which puts swimmers in the water of a column (`Wildlife.swimmer`).
+`Note.fits` leaves the nest out for them, and everything but SEEN for the Mosasaurus. Shot step `near SPECIES blocks side up` puts the camera by the nearest one.
+Shots: `coast beach|cliff|inland N pitch` finds views of the first coast; `tools/shots/sea.txt`. Map: `java -cp <classes> tools/PreviewTerrain.java out.png 1 1200 600 sea`.
 In shot scripts `land ZONE rank up pitch` flies to the rank-nearest place of that zone and `find BLOCK dx dy dz` to the nearest such block.
 
 `DeltaTerrain` decides height, zone, lava and shore for every column. `dinosaurs:delta` hands those values to the JSON
@@ -113,7 +123,7 @@ The files in `data/dinosaurs/worldgen` are generated: edit `tools/gen_delta_data
 
 - `java tools/PreviewTerrain.java` style map: see the comment at the top of the file.
 - `python3 tools/dinos/tyrannosaurus.py preview.png` (or `triceratops.py`): rebuild a dinosaur and draw it.
-- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`, `tools`, `gallimimus`, `warmth`, `cold`, `coldherds`, `fourmore`, `spring`, `feel`, `aurora`, `gear`, `diplodocus`, `migrate`): the game builds a world, follows `tools/shots/<name>.txt`,
+- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`, `tools`, `gallimimus`, `warmth`, `cold`, `coldherds`, `fourmore`, `spring`, `feel`, `aurora`, `gear`, `diplodocus`, `migrate`, `sea`, `sea_animals`, `sea_hunt`, `sea_life`, `compy`): the game builds a world, follows `tools/shots/<name>.txt`,
   saves pictures in `run-shots/screenshots` and quits. Muted, and its window stays in the background.
 
 ## Sounds
@@ -124,3 +134,11 @@ not in git) and writes the `.ogg` files, `sounds.json`, the subtitles and `sound
 The quiet `air.*` loops are the background of each biome, built in `airs()`.
 To add a sound: read the recording's page for its licence and any mention of AI, add it to `SOURCES`, add a recipe in
 `sounds()`, run the script, and add the name to `ModSounds`. `./gradlew runShots -Pshots=sounds` plays them all and logs each file.
+
+## Small animals
+
+The Compsognathus is a `HerdGrazerEntity` with `HerdStyle.COMPSOGNATHUS` (FLEES, but not a `runner()`: each one scatters on its own and the
+herd's Follow goal brings them back together). Two hooks let a species change the shared rules: `HerdGrazerEntity.frightRange(player)` (how near a
+player may come before the herd runs; compies only mind someone sprinting at them) and `CompanionEntity.mealTrust()` (trust from one meal while
+wild). What it carries is its main-hand item; `MouthLayer` draws it for any model that implements `Mouth` (Velociraptor, Compsognathus).
+`JournalScreen.PLACES` must be `FIRST` plus the number of animals in `ORDER`: a check at class load throws if a new species is added to one and not the other.

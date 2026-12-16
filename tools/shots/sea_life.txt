@@ -1,0 +1,38 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 3000
+hud off
+wait 20
+cmd gamemode spectator @a
+cmd effect give @a minecraft:night_vision infinite 0 true
+land COAST 1 6 6
+wait 300
+count
+near plesiosaurus 9 90 1
+wait 40
+shot sl_ple1
+near plesiosaurus 7 40 3
+wait 10
+shot sl_ple2
+near pteranodon 12 90 2
+wait 20
+shot sl_ptera
+land SEA 1 4 0
+wait 300
+count
+near mosasaurus 14 90 1
+wait 40
+shot sl_mosa1
+near mosasaurus 10 140 4
+wait 10
+shot sl_mosa2
+near plesiosaurus 8 80 1
+wait 10
+shot sl_ple3
+land SEA 3 4 0
+wait 300
+count
+near mosasaurus 14 70 1
+wait 30
+shot sl_mosa3

@@ -69,6 +69,11 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     /** Height of a step a grown one takes without jumping. */
     protected abstract float adultStep();
 
+    /** Trust one meal from a player's hand earns with a wild one. */
+    public float mealTrust() {
+        return 12;
+    }
+
     /** Whether a wild adult can be won over with food; the others have to be raised from an egg. */
     public boolean canBeWon() {
         return true;

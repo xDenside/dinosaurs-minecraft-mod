@@ -14,7 +14,8 @@ W, H = 256, 160                                             # drawn at half this
 # yaw, pitch of the pose
 POSES = {'tyrannosaurus': (62, 6), 'triceratops': (58, 9), 'brachiosaurus': (64, 5), 'parasaurolophus': (66, 6), 'ankylosaurus': (56, 14),
          'velociraptor': (62, 6), 'pteranodon': (32, 38), 'gallimimus': (64, 6),
-         'stegosaurus': (64, 9), 'allosaurus': (62, 6), 'pachyrhinosaurus': (56, 9), 'nanuqsaurus': (60, 6), 'diplodocus': (66, 6)}
+         'stegosaurus': (64, 9), 'allosaurus': (62, 6), 'pachyrhinosaurus': (56, 9), 'nanuqsaurus': (60, 6), 'diplodocus': (66, 6),
+         'plesiosaurus': (58, 16), 'mosasaurus': (62, 12), 'compsognathus': (60, 8)}
 
 def model(name):
     old = sys.argv; sys.argv = [name]

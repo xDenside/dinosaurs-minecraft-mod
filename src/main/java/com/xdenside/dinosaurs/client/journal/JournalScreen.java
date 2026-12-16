@@ -28,7 +28,8 @@ import net.minecraft.util.Mth;
  */
 public final class JournalScreen extends Screen {
     private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS, Species.DIPLODOCUS, Species.GALLIMIMUS,
-            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.VELOCIRAPTOR, Species.PTERANODON, Species.ALLOSAURUS, Species.NANUQSAURUS, Species.TYRANNOSAURUS);
+            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.PLESIOSAURUS, Species.VELOCIRAPTOR, Species.COMPSOGNATHUS, Species.PTERANODON, Species.ALLOSAURUS, Species.NANUQSAURUS, Species.MOSASAURUS,
+            Species.TYRANNOSAURUS);
     private static final Identifier BOOK = DinosaursMod.id("textures/gui/journal/book.png");
     private static final int WIDTH = 320;
     private static final int HEIGHT = 208;
@@ -42,10 +43,10 @@ public final class JournalScreen extends Screen {
     private static final int FADED = 0xFF8D7150;
     private static final int RULE = 0x66805F3C;
     private static final int FIRST = 4;          // spreads before the animals
-    private static final int PLACES = FIRST + 12;    // after the animals in ORDER
+    private static final int PLACES = FIRST + ORDER.size();    // after the animals
     private static final int LOOSE = PLACES + 2;
     private static final int LAST = LOOSE + 1;
-    private static final int ROW = 10;
+    private static final int ROW = 8;       // sixteen animals and two more rows fit on the page this way
 
     private static int spread;
 
@@ -178,13 +179,17 @@ public final class JournalScreen extends Screen {
                     y = part(graphics, RIGHT, y, part);
                 }
             }
-            case PLACES, PLACES + 1 -> {
-                int i = (spread - PLACES) * 2;
-                place(graphics, notes, JournalNotes.PLACES.get(i), LEFT, mouseX, mouseY);
-                place(graphics, notes, JournalNotes.PLACES.get(i + 1), RIGHT, mouseX, mouseY);
+            default -> {
+                if (spread >= LOOSE) {
+                    loose(graphics, notes);
+                } else if (spread >= PLACES) {
+                    int i = (spread - PLACES) * 2;
+                    place(graphics, notes, JournalNotes.PLACES.get(i), LEFT, mouseX, mouseY);
+                    place(graphics, notes, JournalNotes.PLACES.get(i + 1), RIGHT, mouseX, mouseY);
+                } else {
+                    animal(graphics, notes, ORDER.get(spread - FIRST), mouseX, mouseY);
+                }
             }
-            case LOOSE, LAST -> loose(graphics, notes);
-            default -> animal(graphics, notes, ORDER.get(spread - FIRST), mouseX, mouseY);
         }
         super.extractRenderState(graphics, mouseX, mouseY, a);
     }
@@ -207,16 +212,15 @@ public final class JournalScreen extends Screen {
             DinosaurSpecies species = ORDER.get(i);
             int at = y0 + TOP + 18 + i * ROW;
             boolean seen = notes.has(species, Note.SEEN);
-            graphics.text(font, seen ? name(species) : say("unknown"), x0 + RIGHT, at + 1, over == i ? RED : seen ? INK : FADED, false);
+            graphics.text(font, seen ? name(species) : say("unknown"), x0 + RIGHT, at, over == i ? RED : seen ? INK : FADED, false);
             int x = x0 + RIGHT + PAGE - JournalNotes.most(species) * 6;
             for (Note note : Note.values()) {
                 if (note.fits(species)) {
                     boolean done = notes.has(species, note);
-                    graphics.fill(x, at + 2, x + 4, at + 6, done ? RED : 0x55805F3C);
+                    graphics.fill(x, at + 1, x + 4, at + 5, done ? RED : 0x55805F3C);
                     x += 6;
                 }
             }
-            graphics.fill(x0 + RIGHT, at + ROW - 1, x0 + RIGHT + PAGE, at + ROW, RULE);
         }
         tally(graphics, ORDER.size(), say("places"), notes.places(), JournalNotes.PLACES.size(), over);
         tally(graphics, ORDER.size() + 1, say("pages"), notes.pages(), JournalNotes.PAGES, over);
@@ -224,12 +228,11 @@ public final class JournalScreen extends Screen {
 
     private void tally(GuiGraphicsExtractor graphics, int row, Component text, int found, int most, int over) {
         int at = y0 + TOP + 18 + row * ROW;
-        graphics.text(font, text, x0 + RIGHT, at + 1, over == row ? RED : INK, false);
+        graphics.text(font, text, x0 + RIGHT, at, over == row ? RED : INK, false);
         for (int i = 0; i < most; i++) {
             int x = x0 + RIGHT + PAGE - (most - i) * 6;
-            graphics.fill(x, at + 2, x + 4, at + 6, i < found ? RED : 0x55805F3C);
+            graphics.fill(x, at + 1, x + 4, at + 5, i < found ? RED : 0x55805F3C);
         }
-        graphics.fill(x0 + RIGHT, at + ROW - 1, x0 + RIGHT + PAGE, at + ROW, RULE);
     }
 
     /** What to try next, so that nobody has to look anything up. */

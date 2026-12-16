@@ -56,6 +56,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> PACHYRHINOSAURUS = BY_SPECIES.get(Species.PACHYRHINOSAURUS);
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> NANUQSAURUS = BY_SPECIES.get(Species.NANUQSAURUS);
     public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> DIPLODOCUS = BY_SPECIES.get(Species.DIPLODOCUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> COMPSOGNATHUS = BY_SPECIES.get(Species.COMPSOGNATHUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> PLESIOSAURUS = BY_SPECIES.get(Species.PLESIOSAURUS);
+    public static final DeferredHolder<EntityType<?>, EntityType<DinosaurEntity>> MOSASAURUS = BY_SPECIES.get(Species.MOSASAURUS);
 
     public static final DeferredHolder<EntityType<?>, EntityType<SlingShot>> SLING_SHOT = ENTITY_TYPES.register("sling_shot", () ->
             EntityType.Builder.<SlingShot>of(SlingShot::new, MobCategory.MISC).noLootTable().sized(0.25F, 0.25F).clientTrackingRange(5).updateInterval(10)
@@ -69,7 +72,7 @@ public final class ModEntities {
                 EntityType.Builder.<DinosaurEntity>of(ModEntities::create, MobCategory.CREATURE)
                         .eyeHeight(species.height() * 0.92F)
                         .sized(species.width(), species.height())
-                        .clientTrackingRange(species.height() > 2.5F || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.FLYER ? 16 : 10)
+                        .clientTrackingRange(species.height() > 2.5F || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.FLYER || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.SWIMMER ? 16 : 10)
                         .build(key)));
     }
 
@@ -78,6 +81,8 @@ public final class ModEntities {
             case APEX_PREDATOR -> new ApexPredatorEntity(type, level);
             case PACK_HUNTER -> new PackHunterEntity(type, level);
             case FLYER -> new FlyerEntity(type, level);
+            case SMALL_CRITTER -> new com.xdenside.dinosaurs.entity.dinosaur.CompsognathusEntity(type, level);
+            case SWIMMER -> new com.xdenside.dinosaurs.entity.dinosaur.SwimmerEntity(type, level);
             case HERD_GRAZER, ARMORED_TANK, GIANT -> speciesOf(type) == Species.BRACHIOSAURUS ? new TowerEntity(type, level) : speciesOf(type) == Species.DIPLODOCUS ? new com.xdenside.dinosaurs.entity.dinosaur.DiplodocusEntity(type, level) : MountStyle.carries(speciesOf(type)) ? new MountEntity(type, level) : new HerdGrazerEntity(type, level);
             default -> new DinosaurEntity(type, level);
         };

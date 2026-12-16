@@ -358,8 +358,7 @@ final class HerdLifeGoals {
             if (player == null || !dino.mindsPlayers() || player.isCreative() || player.isSpectator() || !dino.hasLineOfSight(player)) {
                 return null;
             }
-            double range = player.isSprinting() ? 14 : player.isCrouching() ? 2.5 : SEES_PLAYER;
-            return dino.distanceTo(player) < range ? player : null;
+            return dino.distanceTo(player) < dino.frightRange(player) ? player : null;
         }
 
         @Override

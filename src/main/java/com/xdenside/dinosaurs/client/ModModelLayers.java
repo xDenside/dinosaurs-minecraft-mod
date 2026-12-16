@@ -14,6 +14,9 @@ public final class ModModelLayers {
     public static final ModelLayerLocation VELOCIRAPTOR = layer("velociraptor");
     public static final ModelLayerLocation STEGOSAURUS = layer("stegosaurus");
     public static final ModelLayerLocation DIPLODOCUS = layer("diplodocus");
+    public static final ModelLayerLocation COMPSOGNATHUS = layer("compsognathus");
+    public static final ModelLayerLocation PLESIOSAURUS = layer("plesiosaurus");
+    public static final ModelLayerLocation MOSASAURUS = layer("mosasaurus");
     public static final ModelLayerLocation ALLOSAURUS = layer("allosaurus");
     public static final ModelLayerLocation PACHYRHINOSAURUS = layer("pachyrhinosaurus");
     public static final ModelLayerLocation NANUQSAURUS = layer("nanuqsaurus");

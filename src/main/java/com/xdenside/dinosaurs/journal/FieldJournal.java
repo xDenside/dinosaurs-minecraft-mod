@@ -133,13 +133,14 @@ public final class FieldJournal extends SavedData {
         return true;
     }
 
-    /** An old map in the cover shows the camp from the start, and which way the cold lands lie. */
+    /** An old map in the cover shows the camp from the start, and which way the cold lands and the sea lie. */
     private void unfoldMap(ServerLevel level) {
-        if (!notes.leads().containsKey(JournalNotes.SNOW) && DeltaWorld.isPrehistoric(level)) {
+        if (!notes.leads().containsKey(JournalNotes.SEA) && DeltaWorld.isPrehistoric(level)) {
             DeltaTerrain terrain = DeltaWorld.terrain(level);
             Map<String, BlockPos> leads = new LinkedHashMap<>(notes.leads());
             leads.put(JournalNotes.FOREST, BlockPos.containing(terrain.firstForest()[0], 70, terrain.firstForest()[1]));
             leads.put(JournalNotes.SNOW, BlockPos.containing(terrain.firstSnow()[0], 70, terrain.firstSnow()[1]));
+            leads.put(JournalNotes.SEA, BlockPos.containing(terrain.firstShore()[0], 63, terrain.firstShore()[1]));
             notes = new JournalNotes(notes.entries(), notes.lair(), Map.copyOf(leads));
             setDirty();
         }

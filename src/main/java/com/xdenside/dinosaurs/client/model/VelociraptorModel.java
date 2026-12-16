@@ -12,7 +12,7 @@ import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.util.Mth;
 
 /** Movement for the Velociraptor: quick and bird-like, never quite still. */
-public class VelociraptorModel extends EntityModel<HeavyRenderState> {
+public class VelociraptorModel extends EntityModel<HeavyRenderState> implements Mouth {
     private static final float HIP = 30;
 
     private final ModelPart hips;
@@ -150,6 +150,7 @@ public class VelociraptorModel extends EntityModel<HeavyRenderState> {
     }
 
     /** Moves to the front of its jaws. */
+    @Override
     public void toMouth(PoseStack pose) {
         root().getChild("root").translateAndRotate(pose);
         for (ModelPart part : new ModelPart[] {hips, torso, chest, neck, neck2, head}) {

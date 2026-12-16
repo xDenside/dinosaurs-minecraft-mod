@@ -106,6 +106,11 @@ public class HerdGrazerEntity extends CompanionEntity {
     /** Told whether the way on is open; a wandering herd turns aside when it is not. */
     public void journeyGoes(boolean open) {}
 
+    /** How close a player may come before the herd runs; 0 = not at all. */
+    public double frightRange(Player player) {
+        return player.isSprinting() ? 14 : player.isCrouching() ? 2.5 : 6;
+    }
+
     /** Makes this one a calf. */
     public void makeYoung() {
         getAttribute(Attributes.SCALE).setBaseValue(0.4 + random.nextFloat() * 0.15);
@@ -301,12 +306,12 @@ public class HerdGrazerEntity extends CompanionEntity {
 
     @Override
     protected float strideBlocks(float run) {
-        return Mth.lerp(run, style().reachWalk(), style().reachRun()) * 2 / 16 / (style().runner() ? PackHunterEntity.footDown(run) : footDown(run));
+        return Mth.lerp(run, style().reachWalk(), style().reachRun()) * 2 / 16 / (style().biped() ? PackHunterEntity.footDown(run) : footDown(run));
     }
 
     @Override
     protected int feet() {
-        return style().runner() ? 2 : 4;
+        return style().biped() ? 2 : 4;
     }
 
     @Override

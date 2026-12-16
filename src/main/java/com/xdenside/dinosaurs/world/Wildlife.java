@@ -56,13 +56,13 @@ public final class Wildlife {
             Map.entry(DeltaTerrain.Zone.FLATS, List.of(
                     new Group(Species.TRICERATOPS, 4, 4, 6), new Group(Species.PARASAUROLOPHUS, 4, 5, 8), new Group(Species.BRACHIOSAURUS, 3, 2, 4),
                     new Group(Species.TYRANNOSAURUS, 1, 1, 1), new Group(Species.PTERANODON, 1, 2, 3), new Group(Species.GALLIMIMUS, 4, 8, 12),
-                    new Group(Species.DIPLODOCUS, 2, 3, 5))),
+                    new Group(Species.DIPLODOCUS, 2, 3, 5), new Group(Species.COMPSOGNATHUS, 3, 4, 7))),
             Map.entry(DeltaTerrain.Zone.GROVE, List.of(
                     new Group(Species.PARASAUROLOPHUS, 5, 4, 7), new Group(Species.TRICERATOPS, 3, 3, 5), new Group(Species.VELOCIRAPTOR, 1, 3, 3), new Group(Species.GALLIMIMUS, 2, 6, 9),
-                    new Group(Species.DIPLODOCUS, 1, 3, 4))),
+                    new Group(Species.DIPLODOCUS, 1, 3, 4), new Group(Species.COMPSOGNATHUS, 4, 4, 8))),
             Map.entry(DeltaTerrain.Zone.JUNGLE, List.of(
                     new Group(Species.VELOCIRAPTOR, 4, 3, 5), new Group(Species.TYRANNOSAURUS, 1, 1, 1), new Group(Species.PARASAUROLOPHUS, 2, 3, 5),
-                    new Group(Species.ANKYLOSAURUS, 2, 1, 2))),
+                    new Group(Species.ANKYLOSAURUS, 2, 1, 2), new Group(Species.COMPSOGNATHUS, 2, 4, 6))),
             Map.entry(DeltaTerrain.Zone.VOLCANO, List.of(
                     new Group(Species.ANKYLOSAURUS, 5, 2, 3), new Group(Species.PTERANODON, 2, 2, 3), new Group(Species.VELOCIRAPTOR, 1, 2, 4))),
             Map.entry(DeltaTerrain.Zone.TOWERS, List.of(
@@ -75,7 +75,7 @@ public final class Wildlife {
             // the Conifer Valleys
             Map.entry(DeltaTerrain.Zone.CONIFER, List.of(
                     new Group(Species.STEGOSAURUS, 5, 2, 4), new Group(Species.ALLOSAURUS, 2, 2, 2), new Group(Species.BRACHIOSAURUS, 1, 2, 3), new Group(Species.PARASAUROLOPHUS, 1, 3, 5),
-                    new Group(Species.DIPLODOCUS, 2, 3, 5))),
+                    new Group(Species.DIPLODOCUS, 2, 3, 5), new Group(Species.COMPSOGNATHUS, 3, 4, 6))),
             Map.entry(DeltaTerrain.Zone.PEAKS, List.of(
                     new Group(Species.PTERANODON, 3, 2, 3), new Group(Species.ALLOSAURUS, 1, 1, 2), nobody(3))),
             Map.entry(DeltaTerrain.Zone.LAKE, List.of(
@@ -86,7 +86,12 @@ public final class Wildlife {
             Map.entry(DeltaTerrain.Zone.SNOW_WOOD, List.of(
                     new Group(Species.NANUQSAURUS, 2, 2, 2), new Group(Species.PACHYRHINOSAURUS, 2, 3, 5), nobody(1))),
             Map.entry(DeltaTerrain.Zone.GLACIER, List.of(
-                    new Group(Species.NANUQSAURUS, 1, 1, 2), nobody(4)))));
+                    new Group(Species.NANUQSAURUS, 1, 1, 2), nobody(4))),
+            // Plesiosaurs in the shallows, Pteranodons fishing, parasaurs grazing the dune grass.
+            Map.entry(DeltaTerrain.Zone.COAST, List.of(new Group(Species.PLESIOSAURUS, 3, 2, 3), new Group(Species.PTERANODON, 3, 2, 4),
+                    new Group(Species.PARASAUROLOPHUS, 2, 3, 5), nobody(2))),
+            // Out at sea, and the one reason to think twice before swimming out there.
+            Map.entry(DeltaTerrain.Zone.SEA, List.of(new Group(Species.PLESIOSAURUS, 4, 2, 4), new Group(Species.MOSASAURUS, 1, 1, 1), nobody(3)))));
 
     private static final ArrayDeque<ChunkPos> WAITING = new ArrayDeque<>();
     private static final int TERRITORY = 200;
@@ -225,12 +230,15 @@ public final class Wildlife {
     }
 
     private static boolean hunts(DinosaurSpecies species) {
-        return species.behaviorClass() == BehaviorClass.APEX_PREDATOR || species.behaviorClass() == BehaviorClass.PACK_HUNTER;
+        return species.behaviorClass() == BehaviorClass.APEX_PREDATOR || species.behaviorClass() == BehaviorClass.PACK_HUNTER || species == Species.MOSASAURUS;
     }
 
     /** Puts one animal on dry ground in that column, or returns null when it does not fit there. */
     public static DinosaurEntity place(ServerLevel level, DinosaurSpecies species, BlockPos column, RandomSource random, boolean young) {
         level.getChunk(column.getX() >> 4, column.getZ() >> 4);      // without it the ground reads as the bottom of the world
+        if (species.behaviorClass() == BehaviorClass.SWIMMER) {
+            return swimmer(level, species, column, random);
+        }
         BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
         boolean flies = species.behaviorClass() == BehaviorClass.FLYER;
         if (!flies && !level.getFluidState(pos.below()).isEmpty() || level.getFluidState(pos.below()).is(FluidTags.LAVA)) {
@@ -254,6 +262,29 @@ public final class Wildlife {
             dino.setPos(dino.getX(), dino.getY() + 1, dino.getZ());
         }
         if (!level.noCollision(dino) || !flies && nearLava(level, dino.getBoundingBox().inflate(3, 2, 3))) {
+            return null;
+        }
+        dino.setPersistenceRequired();
+        return level.addFreshEntity(dino) ? dino : null;
+    }
+
+    /** Somewhere in the water of that column, deep enough for its kind: the Mosasaurus only far out. */
+    private static DinosaurEntity swimmer(ServerLevel level, DinosaurSpecies species, BlockPos column, RandomSource random) {
+        int top = level.getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ());
+        int floor = level.getHeight(Heightmap.Types.OCEAN_FLOOR, column.getX(), column.getZ());
+        int deep = top - floor;
+        if (!level.getFluidState(new BlockPos(column.getX(), top - 1, column.getZ())).is(FluidTags.WATER)
+                || deep < (species == Species.MOSASAURUS ? com.xdenside.dinosaurs.entity.dinosaur.SwimmerEntity.DEEP + 3 : 3)) {
+            return null;
+        }
+        DinosaurEntity dino = ModEntities.DINOSAURS.get(species).get().create(level, EntitySpawnReason.EVENT);
+        if (dino == null) {
+            return null;
+        }
+        double room = Math.max(0, deep - dino.getBbHeight() - 1);
+        dino.snapTo(column.getX() + 0.5, floor + 0.5 + random.nextDouble() * room, column.getZ() + 0.5, random.nextFloat() * 360, 0);
+        dino.yBodyRot = dino.yHeadRot = dino.getYRot();
+        if (!level.noCollision(dino)) {
             return null;
         }
         dino.setPersistenceRequired();

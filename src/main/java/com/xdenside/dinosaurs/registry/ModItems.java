@@ -96,11 +96,11 @@ public final class ModItems {
 
     /** The kinds that can wear a saddle. */
     public static boolean rideable(DinosaurSpecies species) {
-        return MountStyle.carries(species) || species == Species.PTERANODON || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR;
+        return MountStyle.carries(species) || species == Species.PTERANODON || species == Species.PLESIOSAURUS || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR;
     }
 
     static {
-        ModEntities.DINOSAURS.keySet().stream().filter(species -> rideable(species) && species != Species.DIPLODOCUS).forEach(species -> {
+        ModEntities.DINOSAURS.keySet().stream().filter(species -> rideable(species) && species != Species.DIPLODOCUS && species != Species.PLESIOSAURUS).forEach(species -> {
             String name = species.id() + "_saddle";
             ALL_SADDLES.put(species, ITEMS.registerItem(name, props -> new Item(hint(props, name, 3).stacksTo(1))));
         });

@@ -1,0 +1,134 @@
+{
+  "attributes": {
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "minecraft:music.overworld.jungle",
+        "min_delay": 12000,
+        "max_delay": 24000
+      }
+    },
+    "minecraft:audio/ambient_sounds": {
+      "loop": "dinosaurs:air.delta"
+    },
+    "minecraft:gameplay/creature_world_gen_spawn_probability": 0.03,
+    "minecraft:gameplay/natural_mob_spawns": {
+      "modifier": "overlay",
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "creature": [],
+          "monster": [],
+          "water_creature": [],
+          "water_ambient": [
+            {
+              "type": "minecraft:tropical_fish",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 4,
+                "max_inclusive": 8
+              }
+            },
+            {
+              "type": "minecraft:salmon",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            }
+          ]
+        }
+      }
+    },
+    "minecraft:visual/sky_color": "#86c3ea",
+    "minecraft:visual/fog_color": "#e3e6d6",
+    "minecraft:visual/water_fog_color": "#1f6a74",
+    "minecraft:visual/fog_start_distance": 40.0,
+    "minecraft:visual/fog_end_distance": 560.0,
+    "minecraft:visual/sky_fog_end_distance": 420.0,
+    "minecraft:visual/ambient_particles": {
+      "modifier": "append",
+      "argument": [
+        {
+          "particle": {
+            "type": "dinosaurs:mist"
+          },
+          "probability": 0.0001
+        }
+      ]
+    }
+  },
+  "carvers": [
+    "minecraft:cave",
+    "minecraft:cave_extra_underground"
+  ],
+  "downfall": 0.9,
+  "temperature": 0.95,
+  "has_precipitation": true,
+  "effects": {
+    "water_color": "#2fa5ad",
+    "grass_color": "#8db552",
+    "foliage_color": "#64a03c"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "minecraft:ore_dirt",
+      "minecraft:ore_gravel",
+      "minecraft:ore_granite_upper",
+      "minecraft:ore_granite_lower",
+      "minecraft:ore_diorite_upper",
+      "minecraft:ore_diorite_lower",
+      "minecraft:ore_andesite_upper",
+      "minecraft:ore_andesite_lower",
+      "minecraft:ore_tuff",
+      "minecraft:ore_coal_upper",
+      "minecraft:ore_coal_lower",
+      "minecraft:ore_iron_upper",
+      "minecraft:ore_iron_middle",
+      "minecraft:ore_iron_small",
+      "minecraft:ore_gold",
+      "minecraft:ore_gold_lower",
+      "minecraft:ore_redstone",
+      "minecraft:ore_redstone_lower",
+      "minecraft:ore_diamond",
+      "minecraft:ore_diamond_medium",
+      "minecraft:ore_diamond_large",
+      "minecraft:ore_diamond_buried",
+      "minecraft:ore_lapis",
+      "minecraft:ore_lapis_buried",
+      "minecraft:ore_copper",
+      "minecraft:disk_sand",
+      "minecraft:disk_clay",
+      "minecraft:disk_gravel"
+    ],
+    [],
+    [
+      "minecraft:spring_water"
+    ],
+    [
+      "dinosaurs:bones",
+      "dinosaurs:boulders",
+      "dinosaurs:tree_araucaria_sparse",
+      "dinosaurs:tree_fern_sparse",
+      "dinosaurs:cycads",
+      "dinosaurs:dune_cover",
+      "dinosaurs:beach_scrub",
+      "dinosaurs:driftwood",
+      "dinosaurs:meadow_cover",
+      "minecraft:patch_sugar_cane",
+      "minecraft:kelp_warm",
+      "minecraft:seagrass_warm"
+    ],
+    [
+      "minecraft:freeze_top_layer"
+    ]
+  ]
+}

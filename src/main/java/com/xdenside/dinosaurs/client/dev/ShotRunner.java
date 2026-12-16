@@ -56,6 +56,7 @@ import net.neoforged.neoforge.common.NeoForge;
  * learn triceratops SEEN     write a note; "all" = for every species
  * site dx dy dz CAMP         go to the camp (or LAIR, TAR_PIT, TITAN, VALLEY) nearest to the start
  * land GLACIER 2 14 12       the second-best view over that kind of land, 14 above the ground, looking 12 down
+ * coast beach 2 8             the second view of that kind on the first coast (beach, cliff from the water, inland towards the sea), looking 8 down
  * crack 1.1                  stand in the way into the nearest valley, looking in; logs whether one can walk through
  * name [off|Biscuit]         open or close the naming screen, or name every subject
  * tame hungry 0.4            every subject joins the player, stays, is hungry and has that part of its health
@@ -216,6 +217,16 @@ public final class ShotRunner {
                     com.xdenside.dinosaurs.world.Wildlife.place(server.overworld(), kind, player.blockPosition().offset(random.nextInt(30) - 15, 0, random.nextInt(30) - 15), random, false);
                 }
             });
+            case "near" -> server.execute(() -> {     // near SPECIES BLOCKS SIDE_DEGREES UP: the camera beside the nearest one, looking at it
+                var player = server.getPlayerList().getPlayers().getFirst();
+                server.overworld().getEntitiesOfClass(HeavyDinosaurEntity.class, player.getBoundingBox().inflate(400), d -> d.species().id().equals(a[1])).stream()
+                        .min(Comparator.comparingDouble(player::distanceToSqr)).ifPresentOrElse(d -> {
+                            var c = d.getBoundingBox().getCenter();
+                            var at = c.add(net.minecraft.world.phys.Vec3.directionFromRotation(0, d.getYRot() + Float.parseFloat(a[3])).scale(Double.parseDouble(a[2]))).add(0, Double.parseDouble(a[4]), 0);
+                            run(server, String.format(Locale.ROOT, "tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", at.x, at.y, at.z, c.x, c.y, c.z));
+                            DinosaursMod.LOGGER.info("SHOTS near {} at {}", a[1], d.blockPosition().toShortString());
+                        }, () -> DinosaursMod.LOGGER.info("SHOTS near {}: none", a[1]));
+            });
             case "states" -> server.execute(() -> server.overworld().getAllEntities().forEach(e -> {
                 if (e instanceof HeavyDinosaurEntity d) {
                     DinosaursMod.LOGGER.info("SHOTS state {} {} x{} {} {} health {} at {}", d.species().id(), d.getId(), d.getScale(),
@@ -250,6 +261,7 @@ public final class ShotRunner {
                 run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d", lair.getX() + Double.parseDouble(a[1]), lair.getY() + Double.parseDouble(a[2]),
                         lair.getZ() + Double.parseDouble(a[3]), lair.getX(), lair.getY() + 2, lair.getZ()));
             }));
+            case "coast" -> server.execute(() -> coast(server, a[1], Integer.parseInt(a[2]), a[3]));
             case "land" -> server.execute(() -> land(server, DeltaTerrain.Zone.valueOf(a[1]), Integer.parseInt(a[2]), Double.parseDouble(a[3]), a[4]));
             case "crack" -> server.execute(() -> crack(server, Double.parseDouble(a[1])));
             case "name" -> {        // name = open the screen, name off = close it, name Biscuit = name the subject
@@ -444,10 +456,84 @@ public final class ShotRunner {
         server.execute(() -> server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command));
     }
 
+    /** Views of the first coast: from the dunes over a beach, from the water at a cliff, or from the land out over the coast. */
+    private static void coast(MinecraftServer server, String kind, int rank, String pitch) {
+        DeltaTerrain t = DeltaWorld.terrain(server.overworld());
+        double[] s = t.firstShore();
+        var random = new java.util.Random(3);
+        java.util.function.BiFunction<Double, Double, Double> h = (x, z) -> t.sample((int) Math.floor(x), (int) Math.floor(z)).height();
+        int found = 0;
+        for (int i = 0; i < 400000; i++) {
+            double x = s[0] + random.nextInt(1600) - 800 + 0.5;
+            double z = s[1] + random.nextInt(1600) - 800 + 0.5;
+            var here = t.sample((int) x, (int) z);
+            double eye = -1;
+            double best = 0;
+            switch (kind) {
+                case "beach" -> {
+                    if (here.zone() != DeltaTerrain.Zone.COAST || here.height() < 66.5 || here.height() > 71) continue;
+                    for (int k = 0; k < 16 && eye < 0; k++) {
+                        double an = k * Math.PI / 8;
+                        boolean ok = true;
+                        int sand = 0;
+                        double top = 0;
+                        for (int d = 4; d < 140; d += 3) {
+                            double there = h.apply(x + Math.cos(an) * d, z + Math.sin(an) * d);
+                            top = Math.max(top, d > 8 ? there : 0);
+                            sand += d < 60 && there >= 63 && there < 66 ? 1 : 0;
+                            ok &= d <= 60 || d >= 100 || there < 62.9;
+                        }
+                        if (ok && sand > 5 && top < here.height() + 1) {
+                            eye = here.height() + 2.6;
+                            best = an;
+                        }
+                    }
+                }
+                case "cliff" -> {
+                    if (!here.zone().sea() || here.height() > 61) continue;
+                    for (int k = 0; k < 16 && eye < 0; k++) {
+                        double an = k * Math.PI / 8;
+                        int wall = 0;
+                        boolean clear = true;
+                        for (int d = 4; d < 90; d += 2) {
+                            double there = h.apply(x + Math.cos(an) * d, z + Math.sin(an) * d);
+                            clear &= d >= 45 || there < 62.9;
+                            wall += d >= 45 && there > 88 ? 1 : 0;
+                        }
+                        if (clear && wall > 12) {
+                            eye = 66;
+                            best = an;
+                        }
+                    }
+                }
+                default -> {
+                    double b = t.brine(x, z);
+                    if (b > -150 || b < -230 || here.zone().sea() || here.height() > 78 || here.height() < 64) continue;
+                    double most = -1e9;
+                    for (int k = 0; k < 32; k++) {
+                        double an = k * Math.PI / 16;
+                        double out = t.brine(x + Math.cos(an) * 50, z + Math.sin(an) * 50);
+                        if (out > most) {
+                            most = out;
+                            best = an;
+                        }
+                    }
+                    eye = here.height() + 45;
+                }
+            }
+            if (eye > 0 && ++found == rank) {
+                DinosaursMod.LOGGER.info("SHOTS state coast {} {} at {} {} {}", kind, rank, x, eye, z);
+                run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f %.1f %s", x, eye, z, Math.toDegrees(Math.atan2(-Math.cos(best), Math.sin(best))), pitch));
+                return;
+            }
+        }
+        DinosaursMod.LOGGER.info("SHOTS state coast {} {} not found", kind, rank);
+    }
+
     /** Looks for spots with open ground in front and a lot of relief behind it. */
     private static void land(MinecraftServer server, DeltaTerrain.Zone zone, int rank, double up, String pitch) {
         DeltaTerrain t = DeltaWorld.terrain(server.overworld());
-        double[] pole = t.firstSnow();
+        double[] pole = zone.sea() ? t.firstShore() : t.firstSnow();
         record Spot(double x, double y, double z, double yaw, double score) {}
         var spots = new java.util.ArrayList<Spot>();
         var random = new java.util.Random(5);

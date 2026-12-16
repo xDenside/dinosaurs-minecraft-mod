@@ -247,6 +247,40 @@ def sounds():
     yield 'diplodocus.death', 'Diplodocus falls', [
         mix(clip('elephant2', 1.7, 5.5, 0.4, 1.0, high=500, fade=(0.3, 3.0)), clip('body', 0.05, 1.5, 0.4, 1.3, 2.6, high=1200), clip('log', 3.87, 4.5, 0.38, 0.8, 2.6, high=700), air=0.3),
     ]
+    yield 'plesiosaurus.ambient', 'Plesiosaurus breathes', [        # a blow through the nostrils as it surfaces, then a soft low hum
+        mix(clip('snort', 0.2, 0.75, 0.62, 0.9, 0.0, high=1800, fade=(0.02, 0.4)), clip('cow', 1.3, 2.5, 0.5, 0.35, 0.5, high=500, fade=(0.4, 0.9)), air=0.5, peak=0.45),
+        mix(clip('snort', 4.85, 5.55, 0.66, 0.9, 0.0, high=1800, fade=(0.02, 0.45)), air=0.5, peak=0.4),
+    ]
+    yield 'plesiosaurus.hurt', 'Plesiosaurus cries out', [
+        mix(clip('snort', 7.7, 8.4, 0.85, 0.8, fade=(0.01, 0.3)), clip('gators', 9.8, 11.2, 0.9, 0.6, 0.05, high=900, fade=(0.02, 0.5)), drive=1.15, peak=0.6),
+    ]
+    yield 'plesiosaurus.death', 'Plesiosaurus dies', [
+        mix(clip('gators', 9.8, 11.2, 0.6, 1.0, high=700, fade=(0.1, 1.2)), clip('mudpots', 2.0, 4.0, 0.8, 0.5, 0.8, high=1200, fade=(0.3, 1.0)), air=0.3, peak=0.55),
+    ]
+    yield 'mosasaurus.ambient', 'Mosasaurus rumbles', [             # deep and slow, more felt than heard
+        mix(clip('lion', 7.9, 10.0, 0.42, 1.0, 0.0, high=360, fade=(0.6, 1.6)), clip('gators', 27.4, 29.1, 0.33, 0.6, 0.3, high=300, fade=(0.8, 1.4)), air=0.4, peak=0.6),
+        mix(clip('lion', 3.7, 5.1, 0.45, 1.0, 0.0, high=380, fade=(0.5, 1.4)), clip('mudpots', 2.0, 4.0, 0.6, 0.3, 0.4, high=900, fade=(0.4, 1.0)), air=0.4, peak=0.6),
+    ]
+    yield 'mosasaurus.hurt', 'Mosasaurus hisses', [
+        mix(clip('alligator', 1.7, 2.6, 0.62, 1.0, fade=(0.02, 0.4)), clip('lion', 0.4, 1.6, 0.6, 0.7, 0.05, high=700, fade=(0.03, 0.5)), drive=1.2, peak=0.7),
+    ]
+    yield 'mosasaurus.death', 'Mosasaurus dies', [
+        mix(clip('lion', 7.9, 10.0, 0.36, 1.0, high=400, fade=(0.3, 2.4)), clip('mudpots', 2.0, 4.0, 0.5, 0.6, 1.2, high=900, fade=(0.5, 1.6)), air=0.3, peak=0.6),
+    ]
+    yield 'compsognathus.ambient', 'Compsognathus chirps', [    # an eagle's high twitter, a touch lower: small, quick, a bit reptile
+        mix(clip('eagle', 4.6, 5.05, 0.9, 0.8, low=900, fade=(0.01, 0.12)), peak=0.3),
+        mix(clip('eagle', 25.0, 25.45, 0.92, 0.8, low=900, fade=(0.01, 0.12)), clip('eagle', 25.54, 25.85, 0.95, 0.6, 0.5, low=900, fade=(0.01, 0.1)), peak=0.3),
+        mix(clip('eagle', 71.38, 71.7, 0.88, 0.8, low=900, fade=(0.01, 0.1)), peak=0.28),
+    ]
+    yield 'compsognathus.warn', 'Compsognathus shrieks', [
+        mix(clip('eagle', 5.9, 6.35, 1.1, 1.0, low=700, fade=(0.005, 0.12)), clip('raven', 5.8, 6.1, 1.6, 0.5, 0.02, low=700, fade=(0.01, 0.12)), drive=1.2, peak=0.4),
+    ]
+    yield 'compsognathus.hurt', 'Compsognathus squeaks', [
+        mix(clip('eagle', a, a + 0.22, 1.15, 1.0, low=800, fade=(0.005, 0.1)), clip('raven', b, b + 0.2, 1.7, 0.5, low=800, fade=(0.005, 0.1)), drive=1.2, peak=0.4) for a, b in ((48.18, 3.99), (49.48, 5.08))
+    ]
+    yield 'compsognathus.death', 'Compsognathus falls', [
+        mix(clip('eagle', 26.19, 26.7, 0.8, 1.0, low=700, fade=(0.01, 0.4)), clip('bag', 12.77, 13.0, 1.6, 0.3, 0.4, low=300, high=3000), peak=0.35),
+    ]
     yield 'parasaurolophus.ambient', 'Parasaurolophus hums', [   # a trumpet through a long hollow crest
         mix(clip('crane', 4.7, 5.6, 0.42, 0.9, high=1500, fade=(0.15, 0.7)), clip('cow', 1.3, 2.3, 0.6, 0.4, 0.1, high=600, fade=(0.3, 0.7)), air=0.35, peak=0.55),
         mix(clip('crane', 6.1, 7.1, 0.38, 0.9, high=1400, fade=(0.2, 0.8)), air=0.35, peak=0.55),

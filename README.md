@@ -31,8 +31,11 @@ First run downloads Minecraft and NeoForge, so it takes a few minutes.
    the last moment. Sneaking lets you get nearer. Hurt one and the nearby adults join in.
 5. The T. rex is rare and never starts near spawn. Walk into the jungle to find one, or use the **Tyrannosaurus Spawn Egg**
    from the creative tab. Put one next to a herd to see them fight. Nothing attacks players in Creative.
-6. Every biome has its own mix of thirteen species. Diplodocus herds never settle: they walk on across the land, through every kind of country. Parasaurolophus run from hunters, Gallimimus flocks flee as one, Ankylosaurus swings its tail club,
+6. Every biome has its own mix of the sixteen species. Diplodocus herds never settle: they walk on across the land, through every kind of country. Parasaurolophus run from hunters, Gallimimus flocks flee as one, Ankylosaurus swings its tail club,
    Brachiosaurus stomps when hurt, and Velociraptors hunt in packs.
+   Compsognathus, chicken-sized, skitter about in flocks in the groves, flats and conifer valleys: they trail you, freeze when you look
+   straight at them, snatch any food left on the ground (meat first) and run off to eat it, and scatter when you run at them. Hold meat
+   out and stand still and they come close, and now and then one nips you. About five meals win one over; a tame one fetches dropped food back to you.
 
 Phase 1 gate: you stop and stare at spawn, and the T. rex is scary. Still to come in this phase: a test with two players.
 
@@ -67,6 +70,7 @@ Use a new world: nests are placed when the land is made.
 | Allosaurus, faster than the T. rex | a roar: everything wild within 20 blocks runs | bite |
 | Nanuqsaurus, its feathers keep you warm | a long leap | bite |
 | Pteranodon, flies | takes off, climbs | claws |
+| Plesiosaurus, swims, under water too | comes up to the surface | snaps its jaws |
 | Tyrannosaurus | a roar: everything wild within 30 blocks runs | bite |
 
 On the Brachiosaurus you sit side by side, and the inventory key opens its 54 cargo slots.
@@ -86,15 +90,22 @@ it stops to eat for about 5 seconds, then leaves you alone for a while. One of y
 
 There are eight loose pages. They always come in order, and pages 2, 3 and 5 say where the nearest tar pit, Titan and valley are.
 
-**The conifer valleys and the snow.** Two new lands, far from the start; the old map in the journal says which way. They need a new world.
+**The conifer valleys, the snow and the sea.** Three new lands, far from the start; the old map in the journal says which way. They need a new world.
 
 | Land | What is there |
 | --- | --- |
 | Conifer valleys | redwoods, firs and yellow ginkgos between snowy peaks, lakes and waterfalls. Stegosaurus, and Allosaurus that hunt in pairs |
 | The snow | snowfields, snowy woods and a glacier with blue ice. Pachyrhinosaurus herds and the white Nanuqsaurus; both kinds really lived in Alaska. On clear nights the northern lights hang over it |
+| The sea | on the far side from the snow: dunes and long beaches, white chalk headlands, stacks standing in the shallows, and past them open water 25 to 40 blocks deep with kelp forests and rock reefs. Plesiosaurs in the shallows and out at sea, Pteranodons fishing, and in the deep water the Mosasaurus |
 
 The snow is too cold without help. A full set of hide clothes is enough by day. At night wear a fur coat, add a fire, sit in a hot spring (pale stone
 pools that never freeze), or stay close to a tame Pachyrhinosaurus or Nanuqsaurus.
+
+**The sea animals.** Neither lays eggs: they are born at sea.
+- **Plesiosaurus:** small groups that surface to breathe now and then. Win one over with fish, from a boat or the shore, and ride it, two at a time.
+  It goes where you look, under water too, and you can breathe while you ride. Jump brings it up, attack snaps its jaws.
+- **Mosasaurus:** keeps to deep water, never the shallows. It circles below whoever swims or rows out there, then comes up fast and bites,
+  boats included; after a bite it backs off for a moment, which is the time to make for shallow water. It cannot be won over.
 
 **Making it yours.** These also work in worlds you already have.
 

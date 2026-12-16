@@ -12,6 +12,9 @@ package com.xdenside.dinosaurs.world.delta;
  *
  * <p>Two colder regions lie round cold poles, always in the same order: the Conifer Valleys first, with ridges, lakes and tall
  * forests, and inside them the Snowlands, with ice fields and frozen lakes. {@link #chill} says how deep in a place is.
+ *
+ * <p>Seas lie round sea poles the same way, on the far side from the cold: dunes and beaches, headlands that end in white
+ * cliffs, sea stacks in the shallows, and past them open water 25 to 40 deep. {@link #brine} says how far out a place is.
  */
 public final class DeltaTerrain {
     public static final int SEA_LEVEL = 63;
@@ -19,14 +22,19 @@ public final class DeltaTerrain {
     private static final double FIRST_VOLCANO_DISTANCE = 236;
     private static final double VOLCANO_CELL = 1150;
 
-    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS, VALLEY, CONIFER, PEAKS, LAKE, SNOWFIELD, SNOW_WOOD, GLACIER;
+    public enum Zone { RIVER, FLATS, GROVE, JUNGLE, VOLCANO, TOWERS, HIGHLANDS, VALLEY, CONIFER, PEAKS, LAKE, SNOWFIELD, SNOW_WOOD, GLACIER, COAST, SEA;
 
         public boolean snowy() {
             return this == SNOWFIELD || this == SNOW_WOOD || this == GLACIER;
         }
 
         public boolean cold() {
-            return ordinal() >= CONIFER.ordinal();
+            return ordinal() >= CONIFER.ordinal() && ordinal() <= GLACIER.ordinal();
+        }
+
+        /** Beaches, dunes, headlands, shallows and the open sea. */
+        public boolean sea() {
+            return this == COAST || this == SEA;
         }
     }
 
@@ -62,6 +70,8 @@ public final class DeltaTerrain {
     private final Volcano first;
     private final Valley firstValley;
     private final Pole firstPole;
+    private final Pole firstSea;
+    private static final double SEA_CELL = 9000;
     private final ThreadLocal<Memo> memo = ThreadLocal.withInitial(Memo::new);
 
     private static final class Memo {
@@ -79,6 +89,9 @@ public final class DeltaTerrain {
         double side = unit(hash(3, 4, 99)) < 0.5 ? 1 : -1;
         double north = angle + side * (1.35 + 0.35 * unit(hash(5, 6, 99)));
         this.firstPole = new Pole(Math.cos(north) * 2600, Math.sin(north) * 2600, 1700);
+        // The sea lies on the other side of the view from the cold.
+        double west = angle - side * (1.5 + 0.35 * unit(hash(7, 8, 99)));
+        this.firstSea = new Pole(Math.cos(west) * 4700, Math.sin(west) * 4700, 3850);
         this.firstValley = firstValley(angle + Math.PI + side * 0.5);
     }
 
@@ -119,7 +132,7 @@ public final class DeltaTerrain {
     }
 
     private boolean clearOfVolcanoes(Valley valley) {
-        return chill(valley.x, valley.z) < -valley.radius * 2.6 - 120 && cratersNear(valley.x, valley.z, valley.radius * 1.9 + 320).isEmpty();
+        return chill(valley.x, valley.z) < -valley.radius * 2.6 - 120 && brine(valley.x, valley.z) < -valley.radius * 2.6 - 300 && cratersNear(valley.x, valley.z, valley.radius * 1.9 + 320).isEmpty();
     }
 
     /** The valley whose ring covers this column, or null. */
@@ -192,6 +205,50 @@ public final class DeltaTerrain {
             best = Math.max(best, radius - Math.hypot(x - px, z - pz));
         }
         return best < -1000 ? best : best + 230 * noise(x / 800, z / 800, 901) + 100 * noise(x / 330, z / 330, 902) + 34 * noise(x / 96, z / 96, 903);
+    }
+
+    /** Blocks past the coastline towards the open sea, wandering; far below 0 inland. */
+    public double brine(double x, double z) {
+        double best = firstSea.radius - Math.hypot(x - firstSea.x, z - firstSea.z);
+        int cx = (int) Math.floor(x / SEA_CELL);
+        int cz = (int) Math.floor(z / SEA_CELL);
+        long h = hash(cx, cz, 961);
+        double px = (cx + 0.36 + 0.28 * unit(mix(h + 1))) * SEA_CELL;
+        double pz = (cz + 0.36 + 0.28 * unit(mix(h + 2))) * SEA_CELL;
+        double radius = 2000 + 1000 * unit(mix(h + 3));
+        if (unit(h) < 0.5 && Math.hypot(px, pz) > radius + 1500) {
+            best = Math.max(best, radius - Math.hypot(x - px, z - pz));
+        }
+        // Bays and headlands at every scale, so the coast never runs straight for long.
+        if (best < -1500) {
+            return best;
+        }
+        best += 430 * noise(x / 1400, z / 1400, 960) + 240 * noise(x / 620, z / 620, 962) + 110 * noise(x / 240, z / 240, 963)
+                + 40 * noise(x / 90, z / 90, 964) + 12 * noise(x / 31, z / 31, 965);
+        // the sea gives way to the cold: there is always land between them
+        double chill = chill(x, z);
+        return chill < -1400 ? best : Math.min(best, -chill - 450);
+    }
+
+    /** The middle of the closest sea, {x, z}. */
+    public double[] firstSea() {
+        return new double[]{firstSea.x, firstSea.z};
+    }
+
+    /** Where the first coast lies, seen from the start: {x, z} on the beach, roughly. */
+    public double[] firstShore() {
+        double share = (Math.hypot(firstSea.x, firstSea.z) - firstSea.radius) / Math.hypot(firstSea.x, firstSea.z);
+        return new double[]{firstSea.x * share, firstSea.z * share};
+    }
+
+    /** Deep water, out past the shallows. */
+    public boolean openSea(int x, int z) {
+        return sample(x, z).zone() == Zone.SEA;
+    }
+
+    /** Beach, dune, headland or shallows. */
+    public boolean coast(int x, int z) {
+        return sample(x, z).zone() == Zone.COAST;
     }
 
     /** The middle of the closest cold region, {x, z}. */
@@ -315,6 +372,46 @@ public final class DeltaTerrain {
             tower *= 1 - cold;
             highland *= 1 - cold;
             cliff = lerp(cold, cliff, -200);
+        }
+
+        // The sea: land runs down to dunes and a beach, or ends in a cliff, and the floor drops away past the shallows.
+        double brine = brine(x, z);
+        double shelf = 120 + 70 * noise(x / 260, z / 260, 966);
+        double coast = smooth(-280, -120, brine);
+        if (coast > 0) {
+            double b = brine;
+            double head = smooth(0.12, 0.42, noise(x / 430, z / 430, 967) + 0.15 * noise(x / 95, z / 95, 968));
+            // under water: tidal flats and sand bars, kelp shallows, then the slope to the deep floor with its rock reefs
+            double flats = 62.3 + 1.2 * noise(x / 44, z / 44, 969) + 0.5 * noise(x / 14, z / 14, 970);
+            double shallow = 56.5 + 2.2 * noise(x / 60, z / 60, 971) + 0.8 * noise(x / 17, z / 17, 972);
+            double reefs = 11 * Math.pow(ridge(x, z, 240, 973), 2.4) * smooth(-0.2, 0.3, noise(x / 500, z / 500, 974));
+            double deep = 28 + 5 * fbm(x, z, 150, 3, 975) + reefs + 1.2 * noise(x / 9, z / 9, 976);
+            double water = lerp(smooth(10, shelf * 0.7, b), flats, shallow);
+            water = lerp(smooth(shelf, shelf + 160, b), water, deep);
+            // above it: a beach, dunes behind it, then the land
+            double wide = 26 + 16 * noise(x / 120, z / 120, 977);
+            double dunes = 7.5 * smooth(-0.15, 0.55, noise(x / 31, z / 47, 978)) * smooth(-wide - 95, -wide - 55, b) * (1 - smooth(-wide - 12, -wide + 4, b))
+                    + 1.4 * noise(x / 11, z / 11, 979);
+            double plain = 66.5 + 2 * fbm(x, z, 70, 2, 980);
+            double sand = lerp(smooth(8, -wide, b), flats + 0.3, 65.2) + Math.max(0, dunes);
+            double low = b > 8 ? water : b > -wide - 100 ? sand : lerp(smooth(-wide - 100, -wide - 170, b), sand, plain);
+            low = lerp(smooth(-wide - 120, -280, b), low, h);
+            // headlands: the land stays high and ends in a white cliff with the sea at its foot
+            double edge = -10 + 9 * noise(x / 46, z / 46, 981) + 3 * noise(x / 13, z / 13, 982);
+            double top = Math.max(h, 82 + 24 * fbm(x, z, 210, 2, 983) + 5 * noise(x / 23, z / 23, 984));
+            top = lerp(smooth(-280, -110, b), h, top);
+            double drop = Math.min(water, 58 + 2 * noise(x / 15, z / 15, 985));
+            double high = lerp(smooth(edge - 2, edge + 3, b), top, b > edge + 3 ? water : drop);
+            h = lerp(coast, h, lerp(head, low, high));
+            // sea stacks: pillars left standing in the shallows, most of them off the headlands
+            double field = smooth(-4, 24, b) * (1 - smooth(shelf + 30, shelf + 110, b)) * (0.08 + 0.92 * smooth(0.0, 0.35, head + 0.25 * noise(x / 160, z / 160, 986)));
+            if (field > 0.02) {
+                h = Math.max(h, 60 + stackHeight(x, z, field));
+            }
+            towers *= 1 - coast;
+            tower *= 1 - coast;
+            highland *= 1 - coast;
+            cliff = lerp(coast, cliff, -200);
         }
 
         // Volcano: the strongest one wins.
@@ -450,8 +547,13 @@ public final class DeltaTerrain {
         double shore = smooth(62.6, 67, h);
         Zone zone;
         boolean offBluff = bluff < 0.3;
+        double out = brine + 14 * noise(x / 29, z / 29, 987);
         if (volcanoness > 0.28) {
             zone = Zone.VOLCANO;
+        } else if (out > shelf + 60) {
+            zone = Zone.SEA;
+        } else if (out > -75 && chill < 0) {
+            zone = Zone.COAST;
         } else if (h < 62.9) {
             zone = chill > SNOW_LINE ? Zone.SNOWFIELD : chill > 0 ? Zone.LAKE : Zone.RIVER;
         } else if (chill + 40 * noise(x / 37, z / 37, 904) + 22 * noise(x / 9, z / 9, 905) > 0) {
@@ -539,6 +641,36 @@ public final class DeltaTerrain {
         return best;
     }
 
+    private static final double STACK_CELL = 40;
+
+    /** Height above the water of the sea stacks here: sheer, a ragged top, a skirt of rock just above the waves. */
+    private double stackHeight(double x, double z, double field) {
+        double best = 0;
+        double wx = x + 4 * noise(x / 13, z / 13, 991) + 1.5 * noise(x / 5, z / 5, 992);
+        double wz = z + 4 * noise(x / 13, z / 13, 993) + 1.5 * noise(x / 5, z / 5, 994);
+        int cx = (int) Math.floor(x / STACK_CELL);
+        int cz = (int) Math.floor(z / STACK_CELL);
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                long k = hash(cx + i, cz + j, 995);
+                if (unit(k) > 0.7 * field) {
+                    continue;
+                }
+                double tx = (cx + i + 0.2 + 0.6 * unit(mix(k + 1))) * STACK_CELL;
+                double tz = (cz + j + 0.2 + 0.6 * unit(mix(k + 2))) * STACK_CELL;
+                double size = unit(mix(k + 3));
+                double radius = 4 + 8 * size;
+                double tall = 12 + 46 * size * (0.5 + 0.5 * unit(mix(k + 4)));
+                double d = Math.hypot(wx - tx, wz - tz) / radius;
+                if (d < 1.8) {
+                    double body = smooth(1, 0.78, d) * tall * (1 - 0.12 * d * d) + 3 * noise(x / 4, z / 4, 996) * smooth(0.9, 0.5, d);
+                    best = Math.max(best, body + 4.5 * smooth(1.8, 0.9, d));
+                }
+            }
+        }
+        return best;
+    }
+
     private double cliffEdge(double v) {
         double wander = smooth(3, 12, Math.abs(v));      // keep the lookout itself predictable
         return 17 + wander * (5 * noise(v / 17, 3.3, 61) + 2.5 * noise(v / 6.0, 8.1, 62));
@@ -617,7 +749,7 @@ public final class DeltaTerrain {
         long h = hash(cellX, cellZ, 301);
         double x = (cellX + 0.2 + 0.6 * unit(mix(h + 1))) * VOLCANO_CELL;
         double z = (cellZ + 0.2 + 0.6 * unit(mix(h + 2))) * VOLCANO_CELL;
-        if (unit(h) > 0.42 || Math.hypot(x, z) < 700 || chill(x, z) > -420) {
+        if (unit(h) > 0.42 || Math.hypot(x, z) < 700 || chill(x, z) > -420 || brine(x, z) > -520) {
             return null;
         }
         double radius = 140 + 80 * unit(mix(h + 3));

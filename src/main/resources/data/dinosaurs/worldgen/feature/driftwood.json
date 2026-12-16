@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:fallen_tree",
+  "trunk_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "dinosaurs:araucaria_log",
+        "weight": 2
+      },
+      {
+        "data": "minecraft:pale_oak_log",
+        "weight": 1
+      }
+    ]
+  },
+  "log_length": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 4,
+    "max_inclusive": 8
+  },
+  "stump_decorators": [],
+  "log_decorators": []
+}

@@ -138,7 +138,7 @@ public final class Bond {
         dino.heal(dino.getMaxHealth() * 0.08F);
         if (ready) {
             fedAt = now;
-            dino.setTrust(dino.trust() + (dino.isTame() ? 8 : 12));
+            dino.setTrust(dino.trust() + (dino.isTame() ? 8 : dino.mealTrust()));
             if (grown < 1) {
                 grow(0.05F);
             }

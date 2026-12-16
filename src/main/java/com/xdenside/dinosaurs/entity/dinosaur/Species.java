@@ -59,8 +59,22 @@ public final class Species {
             "diplodocus", Era.JURASSIC, BehaviorClass.GIANT,
             3.4F, 4.6F, 300.0, 0.18, 14.0, 24.0);
 
+    // the little thief that turns up everywhere
+    public static final DinosaurSpecies COMPSOGNATHUS = new DinosaurSpecies(
+            "compsognathus", Era.JURASSIC, BehaviorClass.SMALL_CRITTER,
+            0.5F, 0.7F, 8.0, 0.3, 1.0, 20.0);
+
+    // the Sea; both are marine reptiles, not dinosaurs, but nobody in the valley minds
+    public static final DinosaurSpecies PLESIOSAURUS = new DinosaurSpecies(
+            "plesiosaurus", Era.JURASSIC, BehaviorClass.SWIMMER,
+            2.2F, 1.5F, 70.0, 0.3, 6.0, 24.0);
+
+    public static final DinosaurSpecies MOSASAURUS = new DinosaurSpecies(
+            "mosasaurus", Era.CRETACEOUS, BehaviorClass.SWIMMER,
+            3.0F, 2.2F, 180.0, 0.3, 12.0, 40.0);
+
     public static final List<DinosaurSpecies> ALL = List.of(TYRANNOSAURUS, TRICERATOPS, BRACHIOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS,
-            VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS, DIPLODOCUS);
+            VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS, DIPLODOCUS, COMPSOGNATHUS, PLESIOSAURUS, MOSASAURUS);
 
     /** Thick fur or feathers: nothing keeps a friend warmer. */
     public static boolean shaggy(DinosaurSpecies species) {

@@ -15,8 +15,14 @@ public enum Note {
         return species.id() + "/" + id();
     }
 
-    /** Nobody rides a raptor. */
+    /** Nobody rides a raptor or a compy; the sea animals have no nests, and nobody befriends a Mosasaurus. */
     public boolean fits(DinosaurSpecies species) {
-        return this != RIDDEN || species != com.xdenside.dinosaurs.entity.dinosaur.Species.VELOCIRAPTOR;
+        var swims = species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.SWIMMER;
+        return switch (this) {
+            case SEEN -> true;
+            case NEST -> !swims;
+            case RIDDEN -> species != com.xdenside.dinosaurs.entity.dinosaur.Species.VELOCIRAPTOR && species != com.xdenside.dinosaurs.entity.dinosaur.Species.COMPSOGNATHUS && species != com.xdenside.dinosaurs.entity.dinosaur.Species.MOSASAURUS;
+            default -> species != com.xdenside.dinosaurs.entity.dinosaur.Species.MOSASAURUS;
+        };
     }
 }

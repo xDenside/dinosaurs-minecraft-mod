@@ -80,6 +80,27 @@ crags = lambda top: seq(when(FLOOR, when(band(0.42, 9), block(top))), *greys, bl
 ices = seq(when(band(-0.06, 0.02), block('blue_ice')), *[when(y_above(t), when(no(y_above(t + 2)), block('blue_ice'))) for t in (70, 79, 85, 94, 103, 109, 121)], block('packed_ice'))
 CONIFER, PEAKS, LAKE, SNOW, SNOW_WOOD, GLACIER = (biome(b) for b in ('conifer_valleys', 'misty_peaks', 'mountain_lake', 'snowfields', 'snow_forest', 'ice_sheet'))
 def either(*conds, then): return seq(*[when(c, then) for c in conds])
+# The coast and the sea: sand, dunes held by grass, pebble streaks, white limestone cliffs and stacks; a floor of sand, gravel and rock reefs.
+COAST, SEA = biome('cretaceous_coast'), biome('open_sea')
+# Chalk: white limestone with thin dark flint bands, so the cliffs and stacks read pale from far out.
+chalks, y = [], 236
+for thick, rock in ((10, LIME), (1, 'calcite'), (7, LIME), (2, 'calcite'), (12, LIME), (1, BAND), (6, LIME), (1, 'calcite'), (9, LIME), (3, 'calcite'), (8, LIME), (1, 'tuff')) * 4:
+    y -= thick
+    if y < 40: break
+    chalks.append(when(y_above(y), block(rock)))
+chalk = seq(when(FLOOR, when(band(0.1, 9), block(MOSSY))), *chalks, block(LIME))
+sea_ground = either(COAST, SEA, then=seq(
+    when(level('slope', 1.15), when(y_above(54), chalk)),
+    when(FLOOR, seq(
+        when(no(DRY), seq(
+            when(level('height', -1e6, 45), seq(when(band(0.5, 9), block('stone')), when(band(-9, -0.55), block('tuff')), when(band(-0.12, 0.12), block('gravel')),
+                                               when(band(0.3, 0.5), block('clay')), block('sand'))),
+            when(band(-0.07, 0.05), block('gravel')), when(band(0.62, 9), block('clay')), when(band(-9, -0.72), block('mossy_cobblestone')), block('sand'))),
+        when(level('height', 74), seq(when(level('slope', 0.85), seq(when(band(-0.3, 0.3), block(MOSSY)), block(LIME))),
+                                      when(band(0.45, 9), block('coarse_dirt')), when(band(-0.2, -0.05), block(LITTER)), block('grass_block'))),
+        when(level('shore', -1e6, 0.45), seq(when(band(-0.04, 0.03), block('gravel')), block('sand'))),
+        when(band(0.2, 9), block('grass_block')), when(band(-0.5, -0.35), block('coarse_dirt')), block('sand'))),
+    when(UNDER, seq(when(level('height', 74), block('dirt')), block('sandstone')))))
 cold_ground = seq(
     when(GLACIER, seq(when(level('slope', 1.0), when(y_above(60), ices)), when(FLOOR, seq(when(no(DRY), block('packed_ice')), block('snow_block'))), when(UNDER, ices))),
     either(SNOW, SNOW_WOOD, then=seq(
@@ -115,6 +136,7 @@ write('material_rule/delta', seq(
                 block('dinosaurs:volcanic_ash'))),
             when(UNDER, seq(when(level('volcano', 0.6), block('basalt')), block('tuff'))))),
         cold_ground,
+        sea_ground,
         when(level('slope', 1.35), when(y_above(60), strata)),
         when(FLOOR, seq(
             when(no(DRY), seq(when(band(-0.18, 0.12), block('gravel')), when(band(0.35, 9), block('clay')), when(band(-9, -0.45), block('sand')), block('mud'))),
@@ -129,6 +151,7 @@ write('material_rule/delta', seq(
         when(UNDER, seq(when(level('shore', -1e6, 0.16), block('sandstone')), block('dirt'))))),
     # Tall walls reach below what the game takes for the surface; without this they show plain stone.
     when(GLACIER, when(level('slope', 0.9), when(y_above(64), ices))),
+    either(COAST, SEA, then=when(level('slope', 1.0), when(y_above(56), chalk))),
     either(CONIFER, PEAKS, LAKE, SNOW, SNOW_WOOD, then=when(level('slope', 1.0), when(y_above(64), crags('stone')))),
     when(no(biome('volcano_slopes')), when(level('slope', 1.0), when(y_above(64), strata))),
     'minecraft:overworld/underground'))
@@ -209,6 +232,10 @@ place('ash_scrub', plants((state('dead_bush'), 3), (state('fern'), 1)), rarity=3
 place('forest_cover', plants((state('fern'), 9), (state('large_fern', half='lower'), 4), (state('short_grass'), 4), (state('leaf_litter', segment_amount='3', facing='north'), 3),
       (state('sweet_berry_bush', age='3'), 1), (state('brown_mushroom'), 1)), count=6, patch=34, reach=7)
 place('peak_cover', plants((state('short_grass'), 5), (state('fern'), 2), (state('azure_bluet'), 1)), count=2, patch=22, reach=6)
+place('dune_cover', plants((state('short_grass'), 6), (state('tall_grass', **low), 3), (state('fern'), 1)), count=5, patch=30, reach=6)
+place('beach_scrub', plants((state('dead_bush'), 3), (state('short_dry_grass'), 2)), rarity=2, patch=10, reach=7)
+place('driftwood', {'type': 'minecraft:fallen_tree', 'trunk_provider': weighted((state('dinosaurs:araucaria_log'), 2), (state('pale_oak_log'), 1)),
+      'log_length': {'type': 'minecraft:uniform', 'min_inclusive': 4, 'max_inclusive': 8}, 'stump_decorators': [], 'log_decorators': []}, rarity=9)
 place('snow_cover', plants((state('fern'), 3), (state('sweet_berry_bush', age='2'), 2), (state('short_grass'), 2)), rarity=2, patch=16, reach=6)
 
 # ---- biomes ----------------------------------------------------------------------------------------------------
@@ -216,12 +243,12 @@ ORES = [f for f in vanilla('biome/jungle')['features'][6] if 'magma' not in f]
 ORDER = ['dinosaurs:waterfall', 'dinosaurs:hot_spring', 'dinosaurs:hot_spring_rare', 'dinosaurs:ice_blocks', 'dinosaurs:bones', 'dinosaurs:boulders', 'dinosaurs:boulders_many', 'dinosaurs:fallen_giant', 'dinosaurs:tree_redwood_grove', 'dinosaurs:tree_redwood', 'dinosaurs:tree_redwood_sparse', 'dinosaurs:tree_ginkgo', 'dinosaurs:tree_fir', 'dinosaurs:tree_fir_snow', 'dinosaurs:tree_fir_few',
          'dinosaurs:tree_araucaria', 'dinosaurs:tree_araucaria_sparse', 'dinosaurs:tree_snag', 'dinosaurs:tree_redwood_young', 'dinosaurs:tree_giant', 'dinosaurs:tree_canopy', 'dinosaurs:tree_canopy_sparse', 'dinosaurs:tree_magnolia', 'dinosaurs:tree_magnolia_sparse',
          'dinosaurs:tree_fern', 'dinosaurs:tree_fern_sparse', 'dinosaurs:fallen_log', 'dinosaurs:horsetails', 'dinosaurs:cycads', 'dinosaurs:grove_flowers',
-         'dinosaurs:meadow_flowers', 'dinosaurs:ash_scrub', 'dinosaurs:big_ferns', 'dinosaurs:big_ferns_few', 'dinosaurs:big_leaves', 'dinosaurs:forest_cover', 'dinosaurs:peak_cover', 'dinosaurs:snow_cover', 'dinosaurs:ground_ferns', 'dinosaurs:meadow_cover', 'minecraft:patch_sugar_cane',
-         'minecraft:patch_waterlily', 'minecraft:seagrass_river', 'minecraft:patch_firefly_bush_near_water', 'minecraft:vines']
+         'dinosaurs:meadow_flowers', 'dinosaurs:ash_scrub', 'dinosaurs:big_ferns', 'dinosaurs:big_ferns_few', 'dinosaurs:big_leaves', 'dinosaurs:forest_cover', 'dinosaurs:peak_cover', 'dinosaurs:snow_cover', 'dinosaurs:dune_cover', 'dinosaurs:beach_scrub', 'dinosaurs:driftwood', 'dinosaurs:ground_ferns', 'dinosaurs:meadow_cover', 'minecraft:patch_sugar_cane',
+         'minecraft:patch_waterlily', 'minecraft:kelp_cold', 'minecraft:kelp_warm', 'minecraft:seagrass_warm', 'minecraft:seagrass_deep', 'minecraft:seagrass_river', 'minecraft:patch_firefly_bush_near_water', 'minecraft:vines']
 def spawn(t, lo, hi, w): return {'type': t, 'weight': w, 'count': {'type': 'minecraft:uniform', 'min_inclusive': lo, 'max_inclusive': hi}}
 SMALL = [spawn('minecraft:chicken', 2, 3, 2), spawn('minecraft:rabbit', 2, 3, 2)]
 FISH = [spawn('minecraft:tropical_fish', 4, 8, 20), spawn('minecraft:salmon', 2, 4, 8)]
-def make_biome(name, veg, grass, leaves, sky, fog, water, creatures, air, particles=None, temp=0.95, haze=(30, 480)):
+def make_biome(name, veg, grass, leaves, sky, fog, water, creatures, air, particles=None, temp=0.95, haze=(30, 480), deep='#2c5f50', fish=None):
     names = {v if ':' in v else f'dinosaurs:{v}' for v in veg}
     assert names <= set(ORDER), names - set(ORDER)
     attrs = {
@@ -230,24 +257,24 @@ def make_biome(name, veg, grass, leaves, sky, fog, water, creatures, air, partic
         # Wildlife.java fills new land with herds; these spawns only refill it later.
         'minecraft:gameplay/creature_world_gen_spawn_probability': 0.03,
         'minecraft:gameplay/natural_mob_spawns': {'modifier': 'overlay', 'argument': {'spawn_costs': {}, 'spawns_by_category': {
-            'creature': creatures, 'monster': [], 'water_creature': [], 'water_ambient': FISH[1:] if temp < 0.6 else FISH}}},
-        'minecraft:visual/sky_color': sky, 'minecraft:visual/fog_color': fog, 'minecraft:visual/water_fog_color': '#2c5f50',
+            'creature': creatures, 'monster': [], 'water_creature': [], 'water_ambient': fish if fish is not None else FISH[1:] if temp < 0.6 else FISH}}},
+        'minecraft:visual/sky_color': sky, 'minecraft:visual/fog_color': fog, 'minecraft:visual/water_fog_color': deep,
         'minecraft:visual/fog_start_distance': float(haze[0]), 'minecraft:visual/fog_end_distance': float(haze[1]), 'minecraft:visual/sky_fog_end_distance': 420.0}
     if particles: attrs['minecraft:visual/ambient_particles'] = {'modifier': 'append', 'argument': [{'particle': {'type': p}, 'probability': c} for p, c in particles]}
     write(f'biome/{name}', {'attributes': attrs, 'carvers': ['minecraft:cave', 'minecraft:cave_extra_underground'], 'downfall': 0.9, 'temperature': temp,
         'has_precipitation': True, 'effects': {'water_color': water, 'grass_color': grass, 'foliage_color': leaves},
         'features': [[], [], [], [], [], [], ORES, [], [] if name == 'volcano_slopes' or temp < 0 else ['minecraft:spring_water'], [f for f in ORDER if f in names], ['minecraft:freeze_top_layer']]})
 
-REX, TRIKE, BRACHIO, PARA, ANKY, RAPTOR, PTERA, GALLI, STEGO, ALLO, PACHY, NANUQ, DIPLO = (f'dinosaurs:{n}' for n in ('tyrannosaurus', 'triceratops', 'brachiosaurus', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'pteranodon', 'gallimimus',
-    'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus', 'diplodocus'))
+REX, TRIKE, BRACHIO, PARA, ANKY, RAPTOR, PTERA, GALLI, STEGO, ALLO, PACHY, NANUQ, DIPLO, COMPY = (f'dinosaurs:{n}' for n in ('tyrannosaurus', 'triceratops', 'brachiosaurus', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'pteranodon', 'gallimimus',
+    'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus', 'diplodocus', 'compsognathus'))
 POLLEN, MIST = ('dinosaurs:pollen', 0.004), ('dinosaurs:mist', 0.0003)
 make_biome('cretaceous_delta', ['bones', 'boulders', 'tree_redwood_sparse', 'tree_araucaria_sparse', 'tree_canopy_sparse', 'tree_magnolia_sparse', 'tree_fern_sparse', 'horsetails', 'cycads',
            'meadow_flowers', 'big_ferns_few', 'meadow_cover', 'fallen_log', 'minecraft:patch_sugar_cane', 'minecraft:patch_firefly_bush_near_water'],
-           '#86b049', '#5f9a34', '#86bfe6', '#dfdcc4', '#3f8f86', SMALL + [spawn(TRIKE, 4, 6, 5), spawn(PARA, 4, 6, 5), spawn(BRACHIO, 1, 3, 3), spawn(REX, 1, 1, 2), spawn(GALLI, 6, 9, 5), spawn(DIPLO, 3, 4, 1)], 'delta', [POLLEN], haze=(40, 560))
+           '#86b049', '#5f9a34', '#86bfe6', '#dfdcc4', '#3f8f86', SMALL + [spawn(TRIKE, 4, 6, 5), spawn(PARA, 4, 6, 5), spawn(BRACHIO, 1, 3, 3), spawn(REX, 1, 1, 2), spawn(GALLI, 6, 9, 5), spawn(DIPLO, 3, 4, 1), spawn(COMPY, 4, 7, 3)], 'delta', [POLLEN], haze=(40, 560))
 make_biome('delta_river', ['horsetails', 'minecraft:patch_waterlily', 'minecraft:seagrass_river', 'minecraft:patch_sugar_cane', 'minecraft:patch_firefly_bush_near_water'],
            '#86b049', '#5f9a34', '#86bfe6', '#d8dcc8', '#3f8f86', SMALL + [spawn(PTERA, 2, 4, 2)], 'delta', [('dinosaurs:mist', 0.0002)], haze=(30, 480))
 make_biome('magnolia_grove', ['boulders', 'tree_magnolia', 'tree_redwood_sparse', 'tree_fern_sparse', 'cycads', 'grove_flowers', 'big_ferns_few', 'meadow_cover', 'fallen_log'],
-           '#93b850', '#6ca23c', '#92c3e8', '#ecd9cb', '#48958c', SMALL + [spawn(PARA, 4, 6, 5), spawn(TRIKE, 3, 5, 3), spawn(RAPTOR, 3, 3, 1), spawn(GALLI, 5, 7, 2)], 'delta', [('dinosaurs:pollen', 0.006)], haze=(30, 420))
+           '#93b850', '#6ca23c', '#92c3e8', '#ecd9cb', '#48958c', SMALL + [spawn(PARA, 4, 6, 5), spawn(TRIKE, 3, 5, 3), spawn(RAPTOR, 3, 3, 1), spawn(GALLI, 5, 7, 2), spawn(COMPY, 4, 8, 4)], 'delta', [('dinosaurs:pollen', 0.006)], haze=(30, 420))
 make_biome('jungle_edge', ['waterfall', 'boulders', 'tree_redwood', 'tree_redwood_young', 'tree_giant', 'tree_canopy', 'tree_fern', 'fallen_giant', 'fallen_log', 'cycads', 'big_ferns', 'big_leaves', 'ground_ferns', 'minecraft:vines'],
            '#5f9a35', '#3f8427', '#7fb3d6', '#b9c9a8', '#37806c', SMALL + [spawn(RAPTOR, 3, 5, 5), spawn(REX, 1, 1, 3), spawn(ANKY, 1, 2, 2), spawn(PARA, 3, 5, 2)], 'jungle', [POLLEN, MIST], haze=(12, 300))
 make_biome('volcano_slopes', ['boulders', 'tree_snag', 'ash_scrub', 'tree_fern_sparse'], '#8c9a52', '#6f8740', '#a7adb0', '#b9a596', '#4c7f7c', [spawn('minecraft:rabbit', 1, 2, 1), spawn(ANKY, 2, 3, 4), spawn(PTERA, 2, 3, 2)], 'volcano',
@@ -262,7 +289,7 @@ make_biome('hidden_valley', ['boulders', 'tree_magnolia_sparse', 'tree_araucaria
 
 # The Conifer Valleys and the Snowlands.
 make_biome('conifer_valleys', ['waterfall', 'boulders', 'hot_spring_rare', 'tree_redwood_grove', 'tree_fir', 'tree_fir_few', 'tree_ginkgo', 'fallen_giant', 'horsetails', 'big_ferns_few', 'forest_cover'],
-           '#6f9a4e', '#4f8040', '#8fb4cf', '#c2cfd0', '#3a7788', SMALL + [spawn(STEGO, 2, 4, 5), spawn(ALLO, 2, 2, 2), spawn(PTERA, 2, 3, 1), spawn(DIPLO, 3, 4, 1)], 'conifer', [('dinosaurs:mist', 0.0002), ('dinosaurs:pollen', 0.001)], temp=0.5, haze=(16, 330))
+           '#6f9a4e', '#4f8040', '#8fb4cf', '#c2cfd0', '#3a7788', SMALL + [spawn(STEGO, 2, 4, 5), spawn(ALLO, 2, 2, 2), spawn(PTERA, 2, 3, 1), spawn(DIPLO, 3, 4, 1), spawn(COMPY, 4, 6, 3)], 'conifer', [('dinosaurs:mist', 0.0002), ('dinosaurs:pollen', 0.001)], temp=0.5, haze=(16, 330))
 make_biome('misty_peaks', ['waterfall', 'boulders_many', 'tree_fir_few', 'peak_cover'],
            '#7a9a5a', '#58824a', '#a3bfd4', '#d3dce0', '#3a7788', [spawn('minecraft:goat', 1, 3, 2), spawn(PTERA, 2, 4, 4)], 'highlands', [('dinosaurs:mist', 0.0004)], temp=0.22, haze=(10, 300))
 make_biome('mountain_lake', ['horsetails', 'minecraft:patch_waterlily', 'minecraft:seagrass_river'],
@@ -274,8 +301,16 @@ make_biome('snow_forest', ['boulders', 'hot_spring', 'tree_fir_snow', 'tree_fir_
 make_biome('ice_sheet', ['ice_blocks'],
            '#8fa58a', '#6f9080', '#b4d2ec', '#e2eef6', '#3d6f94', [], 'snow', [('minecraft:snowflake', 0.002)], temp=-0.7, haze=(30, 420))
 
+# The coast and the open sea. Animals for them come from the main session.
+SEA_FISH = [spawn('minecraft:cod', 3, 6, 15), spawn('minecraft:salmon', 2, 4, 5)]
+make_biome('cretaceous_coast', ['bones', 'boulders', 'driftwood', 'tree_araucaria_sparse', 'tree_fern_sparse', 'cycads', 'beach_scrub', 'dune_cover', 'meadow_cover',
+           'minecraft:patch_sugar_cane', 'minecraft:kelp_warm', 'minecraft:seagrass_warm'],
+           '#8db552', '#64a03c', '#86c3ea', '#e3e6d6', '#2fa5ad', [], 'delta', [('dinosaurs:mist', 0.0001)], haze=(40, 560), deep='#1f6a74', fish=FISH)
+make_biome('open_sea', ['minecraft:kelp_cold', 'minecraft:seagrass_deep'],
+           '#8db552', '#64a03c', '#83bde8', '#dde6ea', '#2378a8', [], 'highlands', haze=(40, 600), deep='#143f5c', fish=SEA_FISH)
+
 ZONES = ['delta_river', 'cretaceous_delta', 'magnolia_grove', 'jungle_edge', 'volcano_slopes', 'stone_towers', 'cloud_highlands', 'hidden_valley',
-         'conifer_valleys', 'misty_peaks', 'mountain_lake', 'snowfields', 'snow_forest', 'ice_sheet']
+         'conifer_valleys', 'misty_peaks', 'mountain_lake', 'snowfields', 'snow_forest', 'ice_sheet', 'cretaceous_coast', 'open_sea']
 preset = vanilla('world_preset/normal')
 preset['dimensions']['minecraft:overworld']['generator'] = {'type': 'minecraft:noise', 'settings': 'dinosaurs:prehistoric', 'biome_source': {
     'type': 'minecraft:multi_noise', 'biomes': [{'biome': f'dinosaurs:{b}', 'parameters': {'temperature': 0.0, 'humidity': 0.0,

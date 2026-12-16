@@ -71,12 +71,23 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
     private static final HerdStyle PACHYRHINOSAURUS = new HerdStyle(Temper.FIGHTS, 10, 14, 0.06F, 0.34F, 3.0,
             ModSounds.PACHYRHINOSAURUS_AMBIENT, ModSounds.PACHYRHINOSAURUS_WARN, ModSounds.PACHYRHINOSAURUS_HURT, ModSounds.PACHYRHINOSAURUS_DEATH, 1.4F, 400);
 
+    private static final HerdStyle COMPSOGNATHUS = new HerdStyle(Temper.FLEES, 7, 7, 0, 0, 0.6,
+            ModSounds.COMPSOGNATHUS_AMBIENT, ModSounds.COMPSOGNATHUS_WARN, ModSounds.COMPSOGNATHUS_HURT, ModSounds.COMPSOGNATHUS_DEATH, 0.5F, 700);
+
     /** Runs on two legs, and the whole flock turns as one. */
     public boolean runner() {
         return this == GALLIMIMUS;
     }
 
+    /** Walks on two legs. */
+    public boolean biped() {
+        return this == GALLIMIMUS || this == COMPSOGNATHUS;
+    }
+
     public static HerdStyle of(DinosaurSpecies species) {
+        if (species == Species.COMPSOGNATHUS) {
+            return COMPSOGNATHUS;
+        }
         if (species == Species.DIPLODOCUS) {
             return DIPLODOCUS;
         }

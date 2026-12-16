@@ -118,6 +118,13 @@ public final class ShotRunner {
     }
 
     private void tick(Minecraft mc) {
+        // Picture runs never make a sound, even if options.txt was reset: Denis works next to them.
+        var master = mc.options.getSoundSourceOptionInstance(net.minecraft.sounds.SoundSource.MASTER);
+        if (master.get() > 0.0) {
+            master.set(0.0);
+            mc.options.save();
+            DinosaursMod.LOGGER.info("SHOTS muted the game (master volume 0)");
+        }
         if (mc.player != null && mc.player.tickCount % 20 == 0 && !asked.isEmpty()) {
             if (asked.values().stream().mapToInt(Integer::intValue).sum() > 20) {
                 DinosaursMod.LOGGER.info("SHOTS sounds asked for in a second: {}", asked);
@@ -201,6 +208,14 @@ public final class ShotRunner {
             case "respawn" -> mc.player.respawn();
             case "subject" -> subject = a[1];
             case "face" -> face = a[1].equals("on");
+            case "herd" -> server.execute(() -> {     // herd SPECIES N: a wild group placed like new land places them, round the player
+                var player = server.getPlayerList().getPlayers().getFirst();
+                var kind = com.xdenside.dinosaurs.entity.dinosaur.Species.ALL.stream().filter(s -> s.id().equals(a[1])).findFirst().orElseThrow();
+                var random = net.minecraft.util.RandomSource.create(7);
+                for (int i = 0; i < Integer.parseInt(a[2]); i++) {
+                    com.xdenside.dinosaurs.world.Wildlife.place(server.overworld(), kind, player.blockPosition().offset(random.nextInt(30) - 15, 0, random.nextInt(30) - 15), random, false);
+                }
+            });
             case "states" -> server.execute(() -> server.overworld().getAllEntities().forEach(e -> {
                 if (e instanceof HeavyDinosaurEntity d) {
                     DinosaursMod.LOGGER.info("SHOTS state {} {} x{} {} {} health {} at {}", d.species().id(), d.getId(), d.getScale(),

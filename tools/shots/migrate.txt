@@ -1,0 +1,16 @@
+seed 1
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd gamemode spectator @a
+land FLATS 2 30 18
+wait 200
+cmd kill @e[type=!player]
+herd diplodocus 4
+wait 40
+states
+wait 1200
+states
+shot mig_later
+wait 1200
+states

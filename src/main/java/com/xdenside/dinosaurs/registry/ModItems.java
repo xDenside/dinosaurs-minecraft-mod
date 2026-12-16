@@ -74,15 +74,33 @@ public final class ModItems {
     public static final DeferredItem<Item> LEAF_HAT = ITEMS.registerSimpleItem("leaf_hat", props -> hint(props, "leaf_hat", 1).stacksTo(1)
             .component(DataComponents.EQUIPPABLE, Equippable.builder(EquipmentSlot.HEAD).setEquipSound(SoundEvents.ARMOR_EQUIP_LEATHER).setDamageOnHurt(false).build()));
 
+    // Trophies of the far lands, and what they make
+    public static final DeferredItem<Item> STEGOSAURUS_PLATE = ITEMS.registerSimpleItem("stegosaurus_plate");
+    public static final DeferredItem<Item> ALLOSAURUS_TOOTH = ITEMS.registerSimpleItem("allosaurus_tooth");
+    public static final DeferredItem<Item> SHAGGY_FUR = ITEMS.registerSimpleItem("shaggy_fur");
+    // A ShieldItem, so the game holds it up like a shield in first person.
+    public static final DeferredItem<net.minecraft.world.item.ShieldItem> PLATE_SHIELD = ITEMS.registerItem("plate_shield", props -> new net.minecraft.world.item.ShieldItem(ToolKit.shield(hint(props, "plate_shield", 2))));
+    public static final DeferredItem<Item> TOOTH_AXE = ITEMS.registerSimpleItem("tooth_axe", props -> hint(props, "tooth_axe", 2).axe(ToolKit.TOOTH, 6.2F, -3.0F));
+    public static final DeferredItem<Item> FUR_COAT = ITEMS.registerSimpleItem("fur_coat", props -> hint(props, "fur_coat", 2).humanoidArmor(ToolKit.FUR, ArmorType.CHESTPLATE));
+
     private static DeferredItem<Item> clothing(String name, ArmorType type) {
         return ITEMS.registerSimpleItem(name, props -> hint(props, "hide_clothing", 1).humanoidArmor(ToolKit.HIDE, type));
     }
 
+    /** One saddle for every kind: on the animal it takes the shape that kind needs (seats, deck, baskets). */
+    public static final DeferredItem<Item> DINOSAUR_SADDLE = ITEMS.registerItem("dinosaur_saddle", props -> new Item(hint(props, "dinosaur_saddle", 3).stacksTo(1)));
+
     private static final Map<DinosaurSpecies, DeferredItem<Item>> ALL_SADDLES = new LinkedHashMap<>();
+    /** The old saddles, one per kind: no longer made and not in the creative tab, but one from an older world still fits its animal. */
     public static final Map<DinosaurSpecies, DeferredItem<Item>> SADDLES = Collections.unmodifiableMap(ALL_SADDLES);
 
+    /** The kinds that can wear a saddle. */
+    public static boolean rideable(DinosaurSpecies species) {
+        return MountStyle.carries(species) || species == Species.PTERANODON || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR;
+    }
+
     static {
-        ModEntities.DINOSAURS.keySet().stream().filter(species -> MountStyle.carries(species) || species == Species.PTERANODON || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR).forEach(species -> {
+        ModEntities.DINOSAURS.keySet().stream().filter(species -> rideable(species) && species != Species.DIPLODOCUS).forEach(species -> {
             String name = species.id() + "_saddle";
             ALL_SADDLES.put(species, ITEMS.registerItem(name, props -> new Item(hint(props, name, 3).stacksTo(1))));
         });
@@ -99,8 +117,9 @@ public final class ModItems {
     private ModItems() {}
 
     /** Everything the mod adds, for the creative tab. */
+    /** Everything for the creative tab, without the old saddles. */
     public static java.util.Collection<? extends java.util.function.Supplier<? extends net.minecraft.world.item.Item>> all() {
-        return ITEMS.getEntries();
+        return ITEMS.getEntries().stream().filter(item -> !ALL_SADDLES.containsValue(item)).toList();
     }
 
     public static void register(IEventBus modBus) {

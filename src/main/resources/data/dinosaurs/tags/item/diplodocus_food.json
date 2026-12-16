@@ -1,0 +1,16 @@
+{
+  "values": [
+    "dinosaurs:cycad",
+    "dinosaurs:horsetail",
+    "dinosaurs:giant_fern",
+    "dinosaurs:giant_leaf",
+    "minecraft:fern",
+    "minecraft:large_fern",
+    "minecraft:short_grass",
+    "minecraft:tall_grass",
+    "minecraft:wheat",
+    "minecraft:hay_block",
+    "minecraft:sweet_berries",
+    "minecraft:kelp"
+  ]
+}

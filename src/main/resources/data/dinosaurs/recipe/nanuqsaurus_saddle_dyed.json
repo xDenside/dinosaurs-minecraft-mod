@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_dye",
-  "dye": "#minecraft:dyes",
-  "group": "dyed_saddle",
-  "result": {
-    "id": "dinosaurs:nanuqsaurus_saddle"
-  },
-  "target": "dinosaurs:nanuqsaurus_saddle"
-}

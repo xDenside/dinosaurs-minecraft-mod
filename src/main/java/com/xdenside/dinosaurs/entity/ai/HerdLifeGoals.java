@@ -101,6 +101,9 @@ final class HerdLifeGoals {
             if (dino.action() != Action.NONE) {
                 return false;
             }
+            if (dino.journey() != null && !dino.isTame() && !dino.isInWater()) {
+                return false;       // Migrate walks it on
+            }
             setInterval(dino.isInWater() ? 50 : 260);
             return (dino.leader() == dino && (!dino.isTame() || dino.order() == Bond.Order.WANDER) || dino.isInWater()) && super.canUse();
         }
@@ -119,6 +122,54 @@ final class HerdLifeGoals {
         }
     }
 
+    /**
+     * The leader of a herd that never settles walks on, a stretch at a time, along its heading; it turns aside where the land
+     * will not let it on. Unlike a stroll it does not stop when nobody is watching, so the herd really gets somewhere.
+     */
+    static final class Migrate extends Goal {
+        private final HerdGrazerEntity dino;
+        private int next;
+
+        Migrate(HerdGrazerEntity dino) {
+            this.dino = dino;
+            setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return !dino.isTame() && dino.journey() != null && dino.leader() == dino && dino.action() == Action.NONE && dino.onGround()
+                    && dino.getNavigation().isDone() && dino.tickCount >= next;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return dino.action() == Action.NONE && !dino.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            Vec3 journey = dino.journey();
+            Vec3 ahead = journey.subtract(dino.position()).multiply(1, 0, 1).normalize();
+            RandomSource random = dino.getRandom();
+            boolean open = false;
+            // A stretch straight on, a little to one side or the other; where that is water or a cliff, any way that gets closer.
+            for (int tries = 0; tries < 3 && !open; tries++) {
+                double side = (random.nextDouble() - 0.5) * 12;
+                double x = dino.getX() + ahead.x * 22 - ahead.z * side;
+                double z = dino.getZ() + ahead.z * 22 + ahead.x * side;
+                int y = dino.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(x), Mth.floor(z));
+                open = dino.level().getFluidState(BlockPos.containing(x, y - 1, z)).isEmpty() && Math.abs(y - dino.getY()) < 9
+                        && dino.getNavigation().moveTo(x, y, z, 0.9);
+            }
+            if (!open) {
+                Vec3 on = LandRandomPos.getPosTowards(dino, 24, 8, journey);
+                open = on != null && on.distanceToSqr(journey) < dino.position().distanceToSqr(journey) - 40 && dino.getNavigation().moveTo(on.x, on.y, on.z, 0.9);
+            }
+            dino.journeyGoes(open);
+            next = dino.tickCount + (open ? 10 + random.nextInt(40) : 20);
+        }
+    }
+
     static final class Graze extends Goal {
         private final HerdGrazerEntity dino;
 
@@ -129,7 +180,8 @@ final class HerdLifeGoals {
 
         @Override
         public boolean canUse() {
-            if (dino.action() != Action.NONE || dino.getRandom().nextInt(reducedTickDelay(70)) != 0 || !dino.onGround()
+            boolean travelling = !dino.isTame() && dino.journey() != null && dino.leader() == dino;
+            if (dino.action() != Action.NONE || dino.getRandom().nextInt(reducedTickDelay(travelling ? 220 : 70)) != 0 || !dino.onGround()
                     || dino.isInWater() || !dino.getNavigation().isDone()) {
                 return false;
             }
@@ -364,6 +416,56 @@ final class HerdLifeGoals {
         @Override
         public void stop() {
             dino.getNavigation().stop();
+        }
+    }
+
+    /** A Diplodocus that has been hurt turns its back on whatever did it, and the tail does the rest. */
+    static final class Whip extends Goal {
+        private final HerdGrazerEntity dino;
+        private int next;
+
+        Whip(HerdGrazerEntity dino) {
+            this.dino = dino;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private @org.jspecify.annotations.Nullable LivingEntity enemy() {
+            LivingEntity enemy = dino.getLastHurtByMob();
+            return enemy != null && enemy.isAlive() && dino.tickCount - dino.getLastHurtByMobTimestamp() < 200
+                    && dino.distanceTo(enemy) < dino.style().tailReach() * dino.getScale() + 5 ? enemy : null;
+        }
+
+        @Override
+        public boolean canUse() {
+            return !dino.young() && dino.onGround() && enemy() != null && !(dino.isTame() && enemy() == dino.bond().friend());
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return dino.action() == Action.SWING || canUse();
+        }
+
+        @Override
+        public void start() {
+            dino.getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity enemy = enemy();
+            if (enemy == null || dino.action() == Action.SWING) {
+                return;
+            }
+            double dx = enemy.getX() - dino.getX();
+            double dz = enemy.getZ() - dino.getZ();
+            float away = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90 + 180;
+            dino.setYRot(Mth.approachDegrees(dino.getYRot(), away, 4.5F));
+            dino.yBodyRot = dino.getYRot();
+            boolean behind = Math.abs(Mth.wrapDegrees(away - dino.yBodyRot)) < 55;
+            if (behind && dino.tickCount >= next && dino.distanceTo(enemy) < dino.style().tailReach() * dino.getScale() + enemy.getBbWidth()) {
+                dino.startAction(Action.SWING);
+                next = dino.tickCount + 50;
+            }
         }
     }
 

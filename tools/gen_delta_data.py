@@ -238,12 +238,12 @@ def make_biome(name, veg, grass, leaves, sky, fog, water, creatures, air, partic
         'has_precipitation': True, 'effects': {'water_color': water, 'grass_color': grass, 'foliage_color': leaves},
         'features': [[], [], [], [], [], [], ORES, [], [] if name == 'volcano_slopes' or temp < 0 else ['minecraft:spring_water'], [f for f in ORDER if f in names], ['minecraft:freeze_top_layer']]})
 
-REX, TRIKE, BRACHIO, PARA, ANKY, RAPTOR, PTERA, GALLI, STEGO, ALLO, PACHY, NANUQ = (f'dinosaurs:{n}' for n in ('tyrannosaurus', 'triceratops', 'brachiosaurus', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'pteranodon', 'gallimimus',
-    'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus'))
+REX, TRIKE, BRACHIO, PARA, ANKY, RAPTOR, PTERA, GALLI, STEGO, ALLO, PACHY, NANUQ, DIPLO = (f'dinosaurs:{n}' for n in ('tyrannosaurus', 'triceratops', 'brachiosaurus', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'pteranodon', 'gallimimus',
+    'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus', 'diplodocus'))
 POLLEN, MIST = ('dinosaurs:pollen', 0.004), ('dinosaurs:mist', 0.0003)
 make_biome('cretaceous_delta', ['bones', 'boulders', 'tree_redwood_sparse', 'tree_araucaria_sparse', 'tree_canopy_sparse', 'tree_magnolia_sparse', 'tree_fern_sparse', 'horsetails', 'cycads',
            'meadow_flowers', 'big_ferns_few', 'meadow_cover', 'fallen_log', 'minecraft:patch_sugar_cane', 'minecraft:patch_firefly_bush_near_water'],
-           '#86b049', '#5f9a34', '#86bfe6', '#dfdcc4', '#3f8f86', SMALL + [spawn(TRIKE, 4, 6, 5), spawn(PARA, 4, 6, 5), spawn(BRACHIO, 1, 3, 3), spawn(REX, 1, 1, 2), spawn(GALLI, 6, 9, 5)], 'delta', [POLLEN], haze=(40, 560))
+           '#86b049', '#5f9a34', '#86bfe6', '#dfdcc4', '#3f8f86', SMALL + [spawn(TRIKE, 4, 6, 5), spawn(PARA, 4, 6, 5), spawn(BRACHIO, 1, 3, 3), spawn(REX, 1, 1, 2), spawn(GALLI, 6, 9, 5), spawn(DIPLO, 3, 4, 1)], 'delta', [POLLEN], haze=(40, 560))
 make_biome('delta_river', ['horsetails', 'minecraft:patch_waterlily', 'minecraft:seagrass_river', 'minecraft:patch_sugar_cane', 'minecraft:patch_firefly_bush_near_water'],
            '#86b049', '#5f9a34', '#86bfe6', '#d8dcc8', '#3f8f86', SMALL + [spawn(PTERA, 2, 4, 2)], 'delta', [('dinosaurs:mist', 0.0002)], haze=(30, 480))
 make_biome('magnolia_grove', ['boulders', 'tree_magnolia', 'tree_redwood_sparse', 'tree_fern_sparse', 'cycads', 'grove_flowers', 'big_ferns_few', 'meadow_cover', 'fallen_log'],
@@ -262,7 +262,7 @@ make_biome('hidden_valley', ['boulders', 'tree_magnolia_sparse', 'tree_araucaria
 
 # The Conifer Valleys and the Snowlands.
 make_biome('conifer_valleys', ['waterfall', 'boulders', 'hot_spring_rare', 'tree_redwood_grove', 'tree_fir', 'tree_fir_few', 'tree_ginkgo', 'fallen_giant', 'horsetails', 'big_ferns_few', 'forest_cover'],
-           '#6f9a4e', '#4f8040', '#8fb4cf', '#c2cfd0', '#3a7788', SMALL + [spawn(STEGO, 2, 4, 5), spawn(ALLO, 2, 2, 2), spawn(PTERA, 2, 3, 1)], 'conifer', [('dinosaurs:mist', 0.0002), ('dinosaurs:pollen', 0.001)], temp=0.5, haze=(16, 330))
+           '#6f9a4e', '#4f8040', '#8fb4cf', '#c2cfd0', '#3a7788', SMALL + [spawn(STEGO, 2, 4, 5), spawn(ALLO, 2, 2, 2), spawn(PTERA, 2, 3, 1), spawn(DIPLO, 3, 4, 1)], 'conifer', [('dinosaurs:mist', 0.0002), ('dinosaurs:pollen', 0.001)], temp=0.5, haze=(16, 330))
 make_biome('misty_peaks', ['waterfall', 'boulders_many', 'tree_fir_few', 'peak_cover'],
            '#7a9a5a', '#58824a', '#a3bfd4', '#d3dce0', '#3a7788', [spawn('minecraft:goat', 1, 3, 2), spawn(PTERA, 2, 4, 4)], 'highlands', [('dinosaurs:mist', 0.0004)], temp=0.22, haze=(10, 300))
 make_biome('mountain_lake', ['horsetails', 'minecraft:patch_waterlily', 'minecraft:seagrass_river'],

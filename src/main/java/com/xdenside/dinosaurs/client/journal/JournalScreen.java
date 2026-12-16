@@ -27,7 +27,7 @@ import net.minecraft.util.Mth;
  * shadow on the paper, one that was seen is a sketch, and one that has been tamed is painted.
  */
 public final class JournalScreen extends Screen {
-    private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS, Species.GALLIMIMUS,
+    private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS, Species.DIPLODOCUS, Species.GALLIMIMUS,
             Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.VELOCIRAPTOR, Species.PTERANODON, Species.ALLOSAURUS, Species.NANUQSAURUS, Species.TYRANNOSAURUS);
     private static final Identifier BOOK = DinosaursMod.id("textures/gui/journal/book.png");
     private static final int WIDTH = 320;
@@ -174,7 +174,7 @@ public final class JournalScreen extends Screen {
                     y = part(graphics, LEFT, y, part);
                 }
                 y = title(graphics, RIGHT, say("weather"));
-                for (String part : new String[] {"cold", "hot"}) {
+                for (String part : new String[] {"cold", "hot", "trophies"}) {
                     y = part(graphics, RIGHT, y, part);
                 }
             }

@@ -212,8 +212,10 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         return 0;
     }
 
-    private Item saddle() {
-        return ModItems.SADDLES.get(species()).get();
+    /** The one saddle fits every kind that can be ridden; an old saddle of its own kind still does too. */
+    private boolean fits(ItemStack held) {
+        var old = ModItems.SADDLES.get(species());
+        return ModItems.rideable(species()) && (held.is(ModItems.DINOSAUR_SADDLE.get()) || old != null && held.is(old.get()));
     }
 
     /** Whether somebody can climb on right now. */
@@ -231,7 +233,7 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
 
     /** Saddling, unsaddling and climbing on. */
     private boolean saddlery(Player player, ItemStack held) {
-        if (held.is(saddle()) && !isSaddled()) {
+        if (fits(held) && !isSaddled()) {
             if (!level().isClientSide()) {
                 if (bond.adult()) {
                     setSaddled(true);
@@ -283,7 +285,7 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
 
     /** Drops the saddle and whatever was on it. */
     protected void unsaddle(ServerLevel level) {
-        ItemStack saddle = new ItemStack(saddle());
+        ItemStack saddle = new ItemStack(ModItems.DINOSAUR_SADDLE.get());
         if (cloth() != UNDYED) {
             saddle.set(DataComponents.DYED_COLOR, new DyedItemColor(cloth()));
         }

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "F": "dinosaurs:shaggy_fur",
+    "H": "dinosaurs:dinosaur_hide"
+  },
+  "pattern": [
+    "F F",
+    "FHF",
+    "FFF"
+  ],
+  "result": {
+    "id": "dinosaurs:fur_coat"
+  }
+}

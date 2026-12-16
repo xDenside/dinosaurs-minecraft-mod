@@ -38,7 +38,7 @@ public class HerdGrazerEntity extends CompanionEntity {
     public HerdGrazerEntity(EntityType<? extends DinosaurEntity> type, Level level) {
         super(type, level);
         getAttribute(Attributes.ATTACK_KNOCKBACK).setBaseValue(1.5);
-        if (style().temper() == HerdStyle.Temper.IGNORES) {
+        if (style().giant()) {
             getAttribute(Attributes.SAFE_FALL_DISTANCE).setBaseValue(16);
         } else if (style().temper() == HerdStyle.Temper.SWINGS) {
             getAttribute(Attributes.ARMOR).setBaseValue(14);
@@ -62,7 +62,7 @@ public class HerdGrazerEntity extends CompanionEntity {
     @Override
     protected float adultStep() {
         return switch (style().temper()) {
-            case IGNORES -> 3.1F;
+            case IGNORES, WHIPS -> 3.1F;
             case SWINGS -> 1.6F;
             default -> 2.1F;
         };
@@ -97,6 +97,14 @@ public class HerdGrazerEntity extends CompanionEntity {
     public @Nullable LivingEntity alarm() {
         return alarm != null && alarm.isAlive() && tickCount < alarmUntil ? alarm : null;
     }
+
+    /** Where a herd that never settles is walking to, or null for one that stays in its valley. */
+    public net.minecraft.world.phys.@Nullable Vec3 journey() {
+        return null;
+    }
+
+    /** Told whether the way on is open; a wandering herd turns aside when it is not. */
+    public void journeyGoes(boolean open) {}
 
     /** Makes this one a calf. */
     public void makeYoung() {
@@ -228,10 +236,14 @@ public class HerdGrazerEntity extends CompanionEntity {
         }
     }
 
-    /** The club sweeps the half circle behind it. */
+    /** The club (or the whip) sweeps the half circle behind it. */
     private void swing(ServerLevel level) {
         boolean hit = false;
-        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(5.2, 0.5, 5.2), this::swats)) {
+        double reach = style().tailReach() * getScale();
+        for (LivingEntity near : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 0.5 + (reach > 6 ? 1.5 : 0), reach), this::swats)) {
+            if (near.distanceTo(this) > reach + near.getBbWidth()) {
+                continue;
+            }
             net.minecraft.world.phys.Vec3 to = near.position().subtract(position());
             float angle = Math.abs(Mth.wrapDegrees((float) Math.toDegrees(Math.atan2(-to.x, to.z)) - yBodyRot));
             if (angle > (isVehicle() ? 35 : 75)) {
@@ -239,6 +251,11 @@ public class HerdGrazerEntity extends CompanionEntity {
                 fling(near, 1.2, 0.5);
                 hit = true;
             }
+        }
+        if (style().temper() == HerdStyle.Temper.WHIPS) {      // a long hiss through the air and a crack at the end
+            playSound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.2F, 0.45F);
+            playSound(hit ? net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_KNOCKBACK : net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, 1.4F, 0.6F);
+            return;
         }
         playSound(hit ? ModSounds.TRICERATOPS_GORE.get() : net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, hit ? 1.6F : 0.8F, 0.6F);
     }
@@ -252,7 +269,7 @@ public class HerdGrazerEntity extends CompanionEntity {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (level() instanceof ServerLevel level && style().temper() == HerdStyle.Temper.IGNORES && !young() && !isTame() && tickCount % 10 == 0
+        if (level() instanceof ServerLevel level && style().giant() && !young() && !isTame() && tickCount % 10 == 0
                 && getDeltaMovement().horizontalDistanceSqr() > 0.002) {
             for (LivingEntity under : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().setMaxY(getY() + 1.2).deflate(0.6, 0, 0.6),
                     e -> e.getBbHeight() < 2.3 && e.getType() != getType() && e.isAlive())) {
@@ -263,7 +280,7 @@ public class HerdGrazerEntity extends CompanionEntity {
 
     @Override
     protected boolean smashes() {
-        return super.smashes() || style().temper() == HerdStyle.Temper.IGNORES;
+        return super.smashes() || style().giant();
     }
 
     /** A tame one only pushes through leaves; it must not walk through its family's house. */
@@ -274,7 +291,7 @@ public class HerdGrazerEntity extends CompanionEntity {
 
     @Override
     protected float turnLimit() {
-        return style().temper() == HerdStyle.Temper.IGNORES ? 1.6F : super.turnLimit();
+        return style().giant() ? 1.6F : super.turnLimit();
     }
 
     /** Share of a stride during which a foot is on the ground. */

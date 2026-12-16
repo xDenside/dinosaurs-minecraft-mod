@@ -11,6 +11,7 @@ import com.xdenside.dinosaurs.client.journal.JournalClient;
 import com.xdenside.dinosaurs.client.model.AnkylosaurusModel;
 import com.xdenside.dinosaurs.client.model.StegosaurusModel;
 import com.xdenside.dinosaurs.client.model.BrachiosaurusModel;
+import com.xdenside.dinosaurs.client.model.DiplodocusModel;
 import com.xdenside.dinosaurs.client.model.GallimimusModel;
 import com.xdenside.dinosaurs.client.model.ParasaurolophusModel;
 import com.xdenside.dinosaurs.client.model.PteranodonModel;
@@ -55,6 +56,7 @@ public final class DinosaursModClient {
         RideControls.register();
         JournalClient.register(modBus);
         WarmthOverlay.register(modBus);
+        com.xdenside.dinosaurs.client.Aurora.register(modBus);
         CompanionEntity.namer = NameScreen::open;
         if (!FMLEnvironment.isProduction() && System.getProperty("dinosaurs.shots") != null) {
             ShotRunner.start(System.getProperty("dinosaurs.shots"));
@@ -74,6 +76,7 @@ public final class DinosaursModClient {
         event.registerLayerDefinition(ModModelLayers.ALLOSAURUS, TyrannosaurusModel::createAllosaurus);
         event.registerLayerDefinition(ModModelLayers.PACHYRHINOSAURUS, TriceratopsModel::createPachyrhinosaurus);
         event.registerLayerDefinition(ModModelLayers.NANUQSAURUS, TyrannosaurusModel::createNanuqsaurus);
+        event.registerLayerDefinition(ModModelLayers.DIPLODOCUS, DiplodocusModel::createBodyLayer);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -89,6 +92,7 @@ public final class DinosaursModClient {
         dinosaur(event, ModEntities.STEGOSAURUS.get(), ModModelLayers.STEGOSAURUS, StegosaurusModel::new, 1.6F);
         dinosaur(event, ModEntities.ALLOSAURUS.get(), ModModelLayers.ALLOSAURUS, part -> new TyrannosaurusModel(part, TyrannosaurusModel.Build.ALLOSAURUS), 1.7F);
         dinosaur(event, ModEntities.PACHYRHINOSAURUS.get(), ModModelLayers.PACHYRHINOSAURUS, part -> new TriceratopsModel(part, TriceratopsModel.Build.PACHYRHINOSAURUS), 1.7F);
+        dinosaur(event, ModEntities.DIPLODOCUS.get(), ModModelLayers.DIPLODOCUS, DiplodocusModel::new, 2.6F);
         dinosaur(event, ModEntities.NANUQSAURUS.get(), ModModelLayers.NANUQSAURUS, part -> new TyrannosaurusModel(part, TyrannosaurusModel.Build.NANUQSAURUS), 1.6F);
     }
 

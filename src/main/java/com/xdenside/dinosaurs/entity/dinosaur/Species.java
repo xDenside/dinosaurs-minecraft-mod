@@ -54,8 +54,13 @@ public final class Species {
             "nanuqsaurus", Era.CRETACEOUS, BehaviorClass.APEX_PREDATOR,
             2.1F, 3.4F, 70.0, 0.28, 8.0, 40.0);
 
+    // the long-necked wanderer that crosses every land
+    public static final DinosaurSpecies DIPLODOCUS = new DinosaurSpecies(
+            "diplodocus", Era.JURASSIC, BehaviorClass.GIANT,
+            3.4F, 4.6F, 300.0, 0.18, 14.0, 24.0);
+
     public static final List<DinosaurSpecies> ALL = List.of(TYRANNOSAURUS, TRICERATOPS, BRACHIOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS,
-            VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS);
+            VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS, DIPLODOCUS);
 
     /** Thick fur or feathers: nothing keeps a friend warmer. */
     public static boolean shaggy(DinosaurSpecies species) {

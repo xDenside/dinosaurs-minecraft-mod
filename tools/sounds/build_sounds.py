@@ -237,6 +237,16 @@ def sounds():
     yield 'brachiosaurus.death', 'Brachiosaurus falls', [
         mix(clip('crane', 9.1, 11.0, 0.24, 1.0, 0.0, high=1400, fade=(0.3, 3.0)), clip('body', 0.05, 1.5, 0.42, 1.3, 2.4, high=1200), clip('log', 3.87, 4.5, 0.4, 0.8, 2.4, high=700), air=0.3),
     ]
+    yield 'diplodocus.ambient', 'Diplodocus rumbles', [         # lower and softer than the Brachiosaurus: a long breath down a long neck
+        mix(clip('elephant2', 1.7, 5.5, 0.45, 0.8, 0.0, high=380, fade=(1.0, 2.4)), clip('cow', 1.3, 2.5, 0.24, 0.5, 0.6, high=500, fade=(0.8, 1.8)), air=0.6, peak=0.55),
+        mix(clip('gators', 27.4, 29.1, 0.36, 0.8, 0.0, high=420, fade=(0.8, 1.6)), clip('cows', 23.45, 24.0, 0.3, 0.4, 0.5, high=600, fade=(0.3, 1.0)), air=0.6, peak=0.55),
+    ]
+    yield 'diplodocus.hurt', 'Diplodocus groans', [
+        mix(clip('cows', 23.45, 24.0, 0.32, 1.0, fade=(0.03, 0.5)), clip('elephant2', 1.7, 2.6, 0.5, 0.7, high=600, fade=(0.05, 0.5)), drive=1.15, peak=0.7),
+    ]
+    yield 'diplodocus.death', 'Diplodocus falls', [
+        mix(clip('elephant2', 1.7, 5.5, 0.4, 1.0, high=500, fade=(0.3, 3.0)), clip('body', 0.05, 1.5, 0.4, 1.3, 2.6, high=1200), clip('log', 3.87, 4.5, 0.38, 0.8, 2.6, high=700), air=0.3),
+    ]
     yield 'parasaurolophus.ambient', 'Parasaurolophus hums', [   # a trumpet through a long hollow crest
         mix(clip('crane', 4.7, 5.6, 0.42, 0.9, high=1500, fade=(0.15, 0.7)), clip('cow', 1.3, 2.3, 0.6, 0.4, 0.1, high=600, fade=(0.3, 0.7)), air=0.35, peak=0.55),
         mix(clip('crane', 6.1, 7.1, 0.38, 0.9, high=1400, fade=(0.2, 0.8)), air=0.35, peak=0.55),

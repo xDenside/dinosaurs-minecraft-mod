@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_dye",
-  "dye": "#minecraft:dyes",
-  "group": "dyed_saddle",
-  "result": {
-    "id": "dinosaurs:stegosaurus_saddle"
-  },
-  "target": "dinosaurs:stegosaurus_saddle"
-}

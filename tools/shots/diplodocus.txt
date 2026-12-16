@@ -1,0 +1,115 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd tp @a 0 156 0
+wait 60
+cmd kill @e[type=!player]
+cmd fill -40 150 -75 40 150 40 grass_block
+wait 20
+cmd difficulty normal
+subject diplodocus
+cmd gamemode creative @a
+cmd tp @a 0 152 30
+cmd summon dinosaurs:diplodocus 0 151 0 {NoAI:1b,Rotation:[90f,0f]}
+hatch 0 6:6
+cmd gamemode spectator @a
+cmd tp @a 2 156 24 facing 0 153.5 0
+wait 15
+shot di_stand
+cmd tp @a -14 156 16 facing 0 153 0
+wait 5
+shot di_quarter
+cmd tp @a -17 155.5 2 facing -9 154 0
+wait 5
+shot di_head
+cmd tp @a 2 156 24 facing 0 153.5 0
+act GRAZE
+wait 34
+shot di_graze
+wait 100
+act DRINK
+wait 40
+shot di_drink
+wait 110
+act STOMP
+wait 26
+shot di_rear
+wait 60
+act SWING
+wait 9
+shot di_swing_wind
+wait 5
+shot di_swing_crack
+wait 4
+shot di_swing_after
+wait 60
+act WARN
+wait 18
+shot di_warn
+wait 60
+cmd kill @e[type=!player]
+cmd setblock 20 151 20 dinosaurs:diplodocus_nest[eggs=3]
+cmd tp @a 21.6 152.4 22.2 facing 20 150.8 20
+wait 10
+shot di_nest
+cmd setblock 20 151 20 air
+cmd summon dinosaurs:diplodocus 0 151 -60
+cmd gamemode creative @a
+cmd tp @a 0 151 -57 0 10
+wait 10
+ride
+camera THIRD_PERSON_BACK
+wait 20
+turn 0 10
+wait 10
+shot di_ride_stand
+keys forward
+wait 30
+where
+shot di_ride_walk
+keys forward sprint
+wait 40
+where
+shot di_ride_run
+camera FIRST_PERSON
+wait 2
+shot di_ride_eyes
+camera THIRD_PERSON_FRONT
+wait 2
+shot di_ride_front
+camera THIRD_PERSON_BACK
+keys off
+wait 30
+keys jump
+wait 2
+keys off
+wait 24
+shot di_ride_rear
+wait 40
+gore
+wait 12
+shot di_ride_whip
+camera FIRST_PERSON
+wait 5
+cmd kill @e[type=!player]
+wait 10
+cmd gamemode spectator @a
+cmd effect give @a instant_health 1 10
+land FLATS 1 30 18
+wait 200
+cmd execute at @p positioned ~12 ~ ~12 positioned over motion_blocking_no_leaves run summon dinosaurs:diplodocus ~ ~ ~
+cmd execute at @p positioned ~22 ~ ~8 positioned over motion_blocking_no_leaves run summon dinosaurs:diplodocus ~ ~ ~
+cmd execute at @p positioned ~8 ~ ~24 positioned over motion_blocking_no_leaves run summon dinosaurs:diplodocus ~ ~ ~
+cmd execute at @p positioned ~26 ~ ~26 positioned over motion_blocking_no_leaves run summon dinosaurs:diplodocus ~ ~ ~
+wait 40
+states
+shot di_wild_start
+wait 1200
+states
+shot di_wild_later
+wait 1200
+states
+shot di_wild_end

@@ -26,7 +26,29 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
         /** Stands its ground, turns its tail and swings the club. */
         SWINGS,
         /** Too big to care, until something hurts it. */
-        IGNORES
+        IGNORES,
+        /** Too big to care as well, but what hurts it gets the tail: a whip as long as a house. */
+        WHIPS
+    }
+
+    /** Turns its back on trouble and hits it with the tail. */
+    public boolean swings() {
+        return temper == Temper.SWINGS || temper == Temper.WHIPS;
+    }
+
+    /** So big that it walks through leaves and over small things, and eats from treetops. */
+    public boolean giant() {
+        return temper == Temper.IGNORES || temper == Temper.WHIPS;
+    }
+
+    /** How far the tail reaches from its middle, in blocks. */
+    public double tailReach() {
+        return temper == Temper.WHIPS ? 9.5 : 5.2;
+    }
+
+    /** A herd that never settles: it walks on across the land, a few blocks a minute. */
+    public boolean wanders() {
+        return this == DIPLODOCUS;
     }
 
     private static final HerdStyle TRICERATOPS = new HerdStyle(Temper.FIGHTS, 11, 16, 0.07F, 0.4F, 3.1,
@@ -37,6 +59,9 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
             ModSounds.ANKYLOSAURUS_AMBIENT, ModSounds.ANKYLOSAURUS_WARN, ModSounds.ANKYLOSAURUS_HURT, ModSounds.ANKYLOSAURUS_DEATH, 1.2F, 420);
     private static final HerdStyle BRACHIOSAURUS = new HerdStyle(Temper.IGNORES, 21, 26, 0.34F, 0.6F, 10,
             ModSounds.BRACHIOSAURUS_AMBIENT, null, ModSounds.BRACHIOSAURUS_HURT, ModSounds.BRACHIOSAURUS_DEATH, 5.5F, 700);
+
+    private static final HerdStyle DIPLODOCUS = new HerdStyle(Temper.WHIPS, 16, 21, 0.26F, 0.5F, 8.6,
+            ModSounds.DIPLODOCUS_AMBIENT, null, ModSounds.DIPLODOCUS_HURT, ModSounds.DIPLODOCUS_DEATH, 4.0F, 760);
 
     private static final HerdStyle GALLIMIMUS = new HerdStyle(Temper.FLEES, 15, 15, 0.005F, 0.06F, 2.4,
             ModSounds.GALLIMIMUS_AMBIENT, ModSounds.GALLIMIMUS_WARN, ModSounds.GALLIMIMUS_HURT, ModSounds.GALLIMIMUS_DEATH, 1.2F, 520);
@@ -52,6 +77,9 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
     }
 
     public static HerdStyle of(DinosaurSpecies species) {
+        if (species == Species.DIPLODOCUS) {
+            return DIPLODOCUS;
+        }
         if (species == Species.STEGOSAURUS) {
             return STEGOSAURUS;
         }

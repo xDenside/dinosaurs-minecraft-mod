@@ -1,0 +1,47 @@
+seed 7
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd gamerule spawn_mobs false
+cmd time set 18000
+cmd weather clear
+hud off
+wait 20
+cmd gamemode spectator @a
+land SNOWFIELD 1 4 10
+wait 320
+cmd execute as @p at @s run tp @s ~ ~ ~ 180 -28
+wait 20
+shot au_snow
+cmd execute as @p at @s run tp @s ~ ~ ~ 150 -45
+wait 10
+shot au_snow_up
+land SNOW_WOOD 1 14 10
+wait 120
+find dinosaurs:sinter 0 2 3
+wait 220
+cmd execute as @p at @s run tp @s ~ ~ ~ 180 -42
+wait 10
+shot au_spring
+land CONIFER 1 40 10
+wait 320
+cmd execute as @p at @s run tp @s ~ ~ ~ 180 -25
+wait 20
+shot au_conifer
+land SNOWFIELD 2 14 10
+wait 320
+cmd execute as @p at @s run tp @s ~ ~ ~ 200 -30
+wait 10
+shot au_snow2
+cmd time set 6000
+wait 40
+shot au_day
+cmd time set 18000
+cmd weather rain
+wait 200
+shot au_rain
+land FLATS 1 30 10
+cmd weather clear
+wait 400
+cmd execute as @p at @s run tp @s ~ ~ ~ 180 -28
+wait 10
+shot au_flats

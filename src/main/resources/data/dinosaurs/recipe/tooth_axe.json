@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "A": "dinosaurs:allosaurus_tooth",
+    "H": "dinosaurs:dinosaur_hide",
+    "B": "minecraft:bone"
+  },
+  "pattern": [
+    "AH",
+    "AB",
+    " B"
+  ],
+  "result": {
+    "id": "dinosaurs:tooth_axe"
+  }
+}

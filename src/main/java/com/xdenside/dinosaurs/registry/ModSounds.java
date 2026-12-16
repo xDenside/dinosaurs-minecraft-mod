@@ -47,6 +47,9 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> ANKYLOSAURUS_HURT = sound("ankylosaurus.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> ANKYLOSAURUS_DEATH = sound("ankylosaurus.death");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> DIPLODOCUS_AMBIENT = sound("diplodocus.ambient");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DIPLODOCUS_HURT = sound("diplodocus.hurt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DIPLODOCUS_DEATH = sound("diplodocus.death");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEGOSAURUS_AMBIENT = sound("stegosaurus.ambient");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEGOSAURUS_WARN = sound("stegosaurus.warn");
     public static final DeferredHolder<SoundEvent, SoundEvent> STEGOSAURUS_HURT = sound("stegosaurus.hurt");

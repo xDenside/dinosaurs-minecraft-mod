@@ -57,7 +57,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
 
     public MountEntity(EntityType<? extends DinosaurEntity> type, Level level) {
         super(type, level);
-        if (style.gift() == MountStyle.Gift.VOICE || style.gift() == MountStyle.Gift.TOWER) {
+        if (style.gift() == MountStyle.Gift.VOICE || style.gift() == MountStyle.Gift.TOWER || style.gift() == MountStyle.Gift.WHIP) {
             getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY).setBaseValue(1);      // at home in rivers
         }
     }
@@ -226,7 +226,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                 needsSync = true;
             }
             case ARMOUR -> chargeRest = Action.BRACE.ticks + BRACE_REST;
-            case TOWER -> chargeRest = Action.STOMP.ticks + BRACE_REST;
+            case TOWER, WHIP -> chargeRest = Action.STOMP.ticks + BRACE_REST;
             case SPRINT -> startBurst(power);
         }
     }
@@ -257,7 +257,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                 startAction(Action.BRACE);
                 playSound(ModSounds.GIANT_STEP.get(), 1, 1.1F);
             }
-            case TOWER -> {
+            case TOWER, WHIP -> {
                 chargeRest = Action.STOMP.ticks + BRACE_REST;
                 startAction(Action.STOMP);
             }
@@ -288,7 +288,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
                     report(CALL_REACHES, true);
                 }
             }
-            case ARMOUR -> {
+            case ARMOUR, WHIP -> {
                 if (action() != Action.SWING) {
                     startAction(Action.SWING);
                 }

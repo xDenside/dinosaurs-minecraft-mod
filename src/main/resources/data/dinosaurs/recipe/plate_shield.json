@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "P": "dinosaurs:stegosaurus_plate",
+    "H": "dinosaurs:dinosaur_hide",
+    "B": "minecraft:bone"
+  },
+  "pattern": [
+    "BPB",
+    " H "
+  ],
+  "result": {
+    "id": "dinosaurs:plate_shield"
+  }
+}

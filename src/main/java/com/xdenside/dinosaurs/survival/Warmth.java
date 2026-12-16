@@ -43,6 +43,10 @@ public final class Warmth {
     public static final float NOTICE = 0.5F;
     public static final float HARD = 1;
     public static final TagKey<Item> WARM_CLOTHES = TagKey.create(Registries.ITEM, DinosaursMod.id("warm_clothes"));
+    /** Fur: one coat of it does what a whole set of hide does, and more. */
+    public static final TagKey<Item> FUR_CLOTHES = TagKey.create(Registries.ITEM, DinosaursMod.id("fur_clothes"));
+    public static final float HIDE_WARMS = 0.24F;
+    public static final float FUR_WARMS = 1.05F;
     public static final TagKey<Item> SUN_HATS = TagKey.create(Registries.ITEM, DinosaursMod.id("sun_hats"));
 
     private static final int EVERY = 10;
@@ -99,19 +103,26 @@ public final class Warmth {
             warm -= 0.7F;
         }
         boolean fire = EggBlockEntity.warm(level, pos);
-        int clothes = 0;
-        for (EquipmentSlot slot : WORN) {
-            clothes += player.getItemBySlot(slot).is(WARM_CLOTHES) ? 1 : 0;
-        }
+        float clothes = clothes(player);
         if (warm < 0) {
-            warm = Math.min(0, warm + clothes * 0.24F);
+            warm = Math.min(0, warm + clothes);
             warm *= company(player);
             return fire ? Math.max(warm, 0.1F) : warm;
         }
         if (sky && player.getItemBySlot(EquipmentSlot.HEAD).is(SUN_HATS)) {
             warm -= 0.45F;
         }
-        return Math.max(0, warm) + clothes * 0.08F + (fire ? 0.2F : 0);
+        return Math.max(0, warm) + clothes / 3 + (fire ? 0.2F : 0);
+    }
+
+    /** How much of the cold what this player wears keeps off. */
+    public static float clothes(net.minecraft.world.entity.LivingEntity player) {
+        float warm = 0;
+        for (EquipmentSlot slot : WORN) {
+            var worn = player.getItemBySlot(slot);
+            warm += worn.is(FUR_CLOTHES) ? FUR_WARMS : worn.is(WARM_CLOTHES) ? HIDE_WARMS : 0;
+        }
+        return warm;
     }
 
     private static boolean hotSpring(ServerLevel level, BlockPos pos) {

@@ -145,6 +145,7 @@ public final class BehaviorGoals {
         switch (temper) {
             case FLEES -> dino.goalSelector.addGoal(2, new HerdLifeGoals.Flee(dino));
             case IGNORES -> dino.goalSelector.addGoal(2, new HerdLifeGoals.Stomp(dino));
+            case WHIPS -> dino.goalSelector.addGoal(2, new HerdLifeGoals.Whip(dino));
             default -> dino.goalSelector.addGoal(2, new HerdDefendGoal(dino));
         }
         dino.goalSelector.addGoal(3, new TroughGoal(dino));
@@ -154,6 +155,7 @@ public final class BehaviorGoals {
         dino.goalSelector.addGoal(4, new CompanionGoals.Stay(dino));
         dino.goalSelector.addGoal(5, new HerdLifeGoals.Graze(dino));
         dino.goalSelector.addGoal(6, new HerdLifeGoals.Lead(dino));
+        dino.goalSelector.addGoal(6, new HerdLifeGoals.Migrate(dino));
         dino.goalSelector.addGoal(7, new LookAtPlayerGoal(dino, Player.class, 16.0F));
         dino.goalSelector.addGoal(8, new RandomLookAroundGoal(dino));
 

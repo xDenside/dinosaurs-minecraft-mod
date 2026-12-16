@@ -79,6 +79,15 @@
                 "min_inclusive": 6,
                 "max_inclusive": 9
               }
+            },
+            {
+              "type": "dinosaurs:diplodocus",
+              "weight": 1,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 4
+              }
             }
           ],
           "monster": [],

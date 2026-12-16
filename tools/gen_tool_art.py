@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""First tools, hide clothes, leaf hat and the heat-and-cold pictures: textures, models, recipes and tags. Needs Pillow.
+"""First tools, hide clothes, leaf hat, the second tier (plate shield, tooth axe, fur coat) and the heat-and-cold pictures: textures, models, recipes and tags. Needs Pillow.
      python3 tools/gen_tool_art.py [preview.png]"""
 import json, math, pathlib, random, sys
 from PIL import Image
@@ -377,34 +377,209 @@ for x, rows in ((0, FLAKE), (16, SUN)):
     for y in (0, 16): marks.paste(mark(rows, y > 0), (x, y))
 save(marks, 'gui/warmth')
 
+# ---- second tier: trophies of the far lands -------------------------------------------------------------------
+# Plate colours from tools/dinos/stegosaurus.py, fur from tools/dinos/pachyrhinosaurus.py.
+INK.update({k: hexa(v) for k, v in {
+    'p': '623022', 'P': '8e4430', 'q': 'b8623a', 'Q': 'd88e52', 'z': 'eab478',             # plate
+    'n': '4c3628', 'm': '6e5240', 'M': '967a5c', 'N': 'b89a74', 'o': 'd2b994', 'O': 'e4d2b0',  # shaggy fur
+    'e': 'bea883', 'E': 'e8dfc6'}.items()})                                               # tooth enamel
+SECOND = {}
+SECOND['stegosaurus_plate'] = art('''
+.......kk.......
+......kzQk......
+.....kzQqqk.....
+.....kQqPqk.....
+....kzQqPqqk....
+....kQqqPqPk....
+...kzQqPqqPpk...
+...kQqqPqPqpk...
+..kzQqPqqPqqpk..
+..kQqqPqPqqPpk..
+..kQqPqqPqqPpk..
+...kqqPqPqPpk...
+...kpqPqqPppk...
+....kkp21pkk....
+......k12k......
+.......kk.......''')
+SECOND['allosaurus_tooth'] = art('''
+................
+................
+............kk..
+...........kEk..
+..........kEek..
+.........kEEek..
+........kEEeek..
+.......kEEee3k..
+......kEEee33k..
+.....kEEee33Kk..
+....kEEe3333k...
+....kEe33332k...
+....khhHHHhkk...
+.....khHHhk.....
+......kkkk......
+................''')
+SECOND['shaggy_fur'] = art('''
+................
+................
+....k..k...k....
+...kOk.kO.kOk...
+..kOoNkOokoNk.k.
+..koNoMoNoMoNkOk
+.kONoNMNoNMoNMok
+.koMNoMoNMNoMNk.
+kONMNMNoMNMoNMok
+.kMNmNMMmNMNmMk.
+.kmMnmMmnMmMnmk.
+..kmkmnkmMknmk..
+...k.knk.kmk.k..
+......k...k.....
+................
+................''')
+SECOND['tooth_axe'] = art('''
+................
+.........kk.....
+........kEEk....
+.......kEEEekk..
+......kEEeeKk3k.
+......kEeekRkk..
+.....kEee3kRrk..
+.....kEe3kXkk...
+....kEe3kXwk....
+.....kkkXwk.....
+.......kXwk.....
+......kXwk......
+.....kXwk.......
+....k4wk........
+...k43k.........
+....kk..........''')
+SECOND['fur_coat'] = art('''
+........
+..kkk...
+.kOoNkkk
+kONoNOoO
+kNoMNoNO
+kMNkoMNo
+kNMkNoMN
+kMmkMNoN
+kOokNMNo
+.kkkhJhJ
+...kHJHJ
+...kNoMN
+...kMNoM
+...kOoNo
+...kkkkk
+........''', True)
+for n, t in SECOND.items(): save(t, 'item/' + n)
+
+STRANDS = [random.Random(31 + k).random() for k in range(64)]
+def coat_fur(x, y):
+    """Long strands hanging down: each column keeps its tone, with a darker tip every few pixels and a light one now and then."""
+    h = STRANDS[x % 64]; tone = 'MNNo'[int(h * 4)]
+    if (y + int(h * 5)) % 5 == 4: tone = {'M': 'm', 'N': 'M', 'o': 'N'}[tone]
+    elif (y + int(h * 7)) % 7 == 0 and h > 0.6: tone = 'O'
+    return INK[tone]
+furcoat = Image.new('RGBA', (64, 32), (0, 0, 0, 0)); r = random.Random(23)
+def fcoat(side, x, y, c):
+    if side == 'bottom': return None
+    if side in ('front', 'back', 'left', 'right') and y in (8, 9): return INK['h' if (x + y) % 3 else 'J'] if y == 8 else INK['H']   # a hide belt
+    if side == 'front' and x in (3, 4) and y < 8: return INK['h'] if x == 3 else coat_fur(x, y)
+    if side == 'front' and y in (3, 6) and x in (2, 5): return INK['3']                     # bone toggles
+    return coat_fur(x, y)
+part(furcoat, r, 16, 16, 8, 12, 4, fcoat)
+def fsleeve(side, x, y, c):
+    if side == 'bottom': return None
+    if side != 'top' and y == 9: return INK['n']
+    return coat_fur(x + 1, y)
+part(furcoat, r, 40, 16, 4, 12, 4, fsleeve, range(0, 10))
+save(furcoat, 'entity/equipment/humanoid/fur')
+js(A / 'equipment/fur.json', {'layers': {'humanoid': [{'texture': 'dinosaurs:fur'}]}})
+
+# The plate shield: a Stegosaurus plate on a bone frame, with a hide grip. Same size and place as the wooden shield's model, so the vanilla poses fit;
+# the outside faces south. The wooden shield's model is drawn turned round in first person, so there the poses are turned 180 degrees
+# about the plate's middle: the same place, the outside towards you.
+ROWS = [(-11, -9, 2), (-9, -7, 6), (-7, -3, 10), (-3, 5, 12), (5, 8, 10), (8, 10, 6), (10, 11, 2)]      # bottom, top, width
+def shield_tex():
+    i = Image.new('RGBA', (32, 32), (0, 0, 0, 0)); g = random.Random(41)
+    for y0, y1, w in ROWS:
+        for y in range(y0, y1):
+            for x in range(-w // 2, w // 2):
+                py = 10 - y; e = min(x + w // 2, w // 2 - 1 - x) / 6 + 0.25 * (y - y0 > 0)
+                vein = (x == -1 or x == 0) or (abs(abs(x) - (py - 4) // 2.2) < 0.6 and py > 4)
+                t = 'QqPpz'[max(0, min(4, int(0.8 + (1 - min(1, e)) * 2.6 + g.random() * 0.8)))] if not vein else 'P'
+                if e < 0.12: t = 'p'
+                if abs(x + 0.5) > w / 2 - 1.5 and g.random() < 0.3: t = 'z'
+                i.putpixel((x + 6, py), INK[t])                      # outside
+                b = 'XWwX'[(x + 7) % 4] if abs(y) > 1 else 'J'       # inside: the plate's grain and the frame
+                if abs(x + 0.5) < 1.5 or abs(y) < 1: b = '3' if (x + y) % 2 else '2'
+                i.putpixel((19 - x, py), INK[b if abs(x + 0.5) < 1.5 or abs(y) < 1 else 'p' if (x * 3 + y) % 5 == 0 else 'P'])
+    for y in range(22):
+        for x in range(26, 28): i.putpixel((x, y), INK['p' if y % 3 else 'P'])
+    for y in range(24, 32):
+        for x in range(24, 32): i.putpixel((x, y), INK['H' if (x + y) % 3 else 'h'] if x < 30 else INK['R' if y % 2 else 'r'])
+    return i
+save(shield_tex(), 'item/plate_shield')
+def shield_model():
+    px = lambda v: round(v / 2, 3)
+    els = []
+    for y0, y1, w in ROWS:
+        x0, x1 = -w / 2, w / 2
+        f = {'south': {'uv': [px(x0 + 6), px(10 - y1 + 1), px(x1 + 6), px(10 - y0 + 1)], 'texture': '#t'},
+             'north': {'uv': [px(19 - x1 + 1), px(10 - y1 + 1), px(19 - x0 + 1), px(10 - y0 + 1)], 'texture': '#t'},
+             'east': {'uv': [13, px(10 - y1 + 1), 13.5, px(10 - y0 + 1)], 'texture': '#t'}, 'west': {'uv': [13, px(10 - y1 + 1), 13.5, px(10 - y0 + 1)], 'texture': '#t'},
+             'up': {'uv': [13, 0, 13.5, 1], 'texture': '#t'}, 'down': {'uv': [13, 0, 13.5, 1], 'texture': '#t'}}
+        els.append({'from': [x0, y0, 1], 'to': [x1, y1, 2], 'faces': f})
+    # a bone across the inside, and the grip
+    bone = {k: {'uv': [6, 0, 7, 4], 'texture': '#t'} for k in ('north', 'south', 'east', 'west', 'up', 'down')}
+    els.append({'from': [-5, -0.5, 0.2], 'to': [5, 0.5, 1], 'faces': bone})
+    grip = {k: {'uv': [12, 12, 15, 15], 'texture': '#t'} for k in ('north', 'south', 'east', 'west', 'up', 'down')}
+    els.append({'from': [-1, -3, -5], 'to': [1, 3, 1], 'faces': grip})
+    return els
+vanilla = json.loads('''{
+ "plain": {"thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [10, 6, -4], "scale": [1, 1, 1]}, "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [10, 6, 12], "scale": [1, 1, 1]},
+  "firstperson_righthand": {"rotation": [0, 180, 5], "translation": [-10, 1.75, -10], "scale": [1.25, 1.25, 1.25]}, "firstperson_lefthand": {"rotation": [0, 180, 5], "translation": [10, 0, -10], "scale": [1.25, 1.25, 1.25]},
+  "gui": {"rotation": [15, -25, -5], "translation": [2, 3, 0], "scale": [0.65, 0.65, 0.65]}, "fixed": {"rotation": [0, 180, 0], "translation": [-4.5, 4.5, -5], "scale": [0.55, 0.55, 0.55]},
+  "on_shelf": {"rotation": [0, 0, 0], "translation": [11, 18.5, 8.7], "scale": [1.4, 1.4, 1.4]}, "ground": {"rotation": [0, 0, 0], "translation": [2, 4, 2], "scale": [0.25, 0.25, 0.25]}},
+ "blocking": {"thirdperson_righthand": {"rotation": [45, 155, 0], "translation": [-3.49, 11, -2], "scale": [1, 1, 1]}, "thirdperson_lefthand": {"rotation": [45, 155, 0], "translation": [11.51, 7, 2.5], "scale": [1, 1, 1]},
+  "firstperson_righthand": {"rotation": [0, 180, -5], "translation": [-15, 3.25, -11], "scale": [1.25, 1.25, 1.25]}, "firstperson_lefthand": {"rotation": [0, 180, -5], "translation": [5, 5, -11], "scale": [1.25, 1.25, 1.25]},
+  "gui": {"rotation": [15, -25, -5], "translation": [2, 3, 0], "scale": [0.65, 0.65, 0.65]}}}''')
+for d in vanilla.values():
+    for hand, side in (('firstperson_righthand', 1), ('firstperson_lefthand', -1)):
+        t = d[hand]; t['rotation'][1] -= 180; t['translation'] = [round(t['translation'][0] + side * 20, 2), t['translation'][1], round(t['translation'][2] + 16.25, 2)]
+for n, d in (('plate_shield', 'plain'), ('plate_shield_blocking', 'blocking')):
+    js(A / f'models/item/{n}.json', {'gui_light': 'front', 'textures': {'t': I + 'plate_shield', 'particle': I + 'plate_shield'}, 'elements': shield_model(), 'display': vanilla[d]})
+
 # ---- item models -----------------------------------------------------------------------------------------------
 def item(name, parent='minecraft:item/generated'): js(A / f'models/item/{name}.json', {'parent': parent, 'textures': {'layer0': I + name}})
 def use(name): return {'type': 'minecraft:model', 'model': I + name}
-for n in ('dinosaur_claw', 'bone_whistle', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'bone_spear'): item(n)
+for n in ('dinosaur_claw', 'bone_whistle', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'bone_spear', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'fur_coat'): item(n)
+item('tooth_axe', 'minecraft:item/handheld')
 item('claw_knife', 'minecraft:item/handheld'); item('sling'); item('sling_swinging', 'minecraft:item/handheld'); item('bone_spear_in_hand', 'minecraft:item/spear_in_hand')
-for n in ('dinosaur_claw', 'claw_knife', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'leaf_hat'): js(A / f'items/{n}.json', {'model': use(n)})
+for n in ('dinosaur_claw', 'claw_knife', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'leaf_hat', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'tooth_axe', 'fur_coat'): js(A / f'items/{n}.json', {'model': use(n)})
 js(A / 'models/item/bone_whistle_blown.json', {'parent': 'minecraft:item/tooting_goat_horn', 'textures': {'layer0': I + 'bone_whistle'}})
-for n, other in (('sling', 'sling_swinging'), ('bone_whistle', 'bone_whistle_blown')):
+for n, other in (('sling', 'sling_swinging'), ('bone_whistle', 'bone_whistle_blown'), ('plate_shield', 'plate_shield_blocking')):
     js(A / f'items/{n}.json', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_true': use(other), 'on_false': use(n)}})
 js(A / 'items/bone_spear.json', {'model': {'type': 'minecraft:select', 'property': 'minecraft:display_context', 'cases': [{'when': ['gui', 'ground', 'fixed', 'on_shelf'], 'model': use('bone_spear')}], 'fallback': use('bone_spear_in_hand')}, 'swap_animation_scale': 1.95})
 
 # ---- recipes and tags ------------------------------------------------------------------------------------------
 def shaped(name, rows, category='equipment', **key):
-    names = {'H': 'dinosaurs:dinosaur_hide', 'B': 'minecraft:bone', 'S': 'minecraft:string', 'C': 'dinosaurs:dinosaur_claw', 'T': 'minecraft:stick', 'L': 'dinosaurs:giant_leaf'}
+    names = {'P': 'dinosaurs:stegosaurus_plate', 'A': 'dinosaurs:allosaurus_tooth', 'F': 'dinosaurs:shaggy_fur', 'H': 'dinosaurs:dinosaur_hide', 'B': 'minecraft:bone', 'S': 'minecraft:string', 'C': 'dinosaurs:dinosaur_claw', 'T': 'minecraft:stick', 'L': 'dinosaurs:giant_leaf'}
     js(D / f'recipe/{name}.json', {'type': 'minecraft:crafting_shaped', 'category': category, 'key': {k: v for k, v in names.items() if k in ''.join(rows)}, 'pattern': rows, 'result': {'id': f'dinosaurs:{name}'}})
 shaped('bone_spear', ['  B', ' TH', 'T  ']); shaped('claw_knife', ['C', 'H', 'B']); shaped('sling', ['S S', ' H ']); shaped('bone_whistle', [' B', 'S '])
+shaped('plate_shield', ['BPB', ' H ']); shaped('tooth_axe', ['AH', 'AB', ' B']); shaped('fur_coat', ['F F', 'FHF', 'FFF'])
 shaped('hide_hood', ['HHH', 'H H']); shaped('hide_coat', ['H H', 'HHH', 'HHH']); shaped('hide_trousers', ['HHH', 'H H', 'H H']); shaped('hide_boots', ['H H', 'H H']); shaped('leaf_hat', [' L ', 'LSL'])
 def tag(name, *values, space='dinosaurs'): js(D.parent / space / f'tags/item/{name}.json', {'values': list(values)})
 HIDES = ['dinosaurs:hide_hood', 'dinosaurs:hide_coat', 'dinosaurs:hide_trousers', 'dinosaurs:hide_boots']
-tag('bone_tool_materials', 'minecraft:bone'); tag('repairs_hide_clothing', 'dinosaurs:dinosaur_hide')
+tag('bone_tool_materials', 'minecraft:bone'); tag('tooth_tool_materials', 'dinosaurs:allosaurus_tooth'); tag('repairs_fur_clothing', 'dinosaurs:shaggy_fur'); tag('repairs_plate_shield', 'dinosaurs:stegosaurus_plate')
+tag('fur_clothes', 'dinosaurs:fur_coat'); tag('repairs_hide_clothing', 'dinosaurs:dinosaur_hide')
 tag('sling_stones', 'minecraft:flint', 'minecraft:cobblestone', 'minecraft:clay_ball', 'minecraft:brick')
-tag('sling_bait', '#minecraft:meat', '#minecraft:fishes', *(f'#dinosaurs:{k}_food' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'brachiosaurus', 'pteranodon', 'tyrannosaurus', 'velociraptor', 'gallimimus', 'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus')))
+tag('sling_bait', '#minecraft:meat', '#minecraft:fishes', *(f'#dinosaurs:{k}_food' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'brachiosaurus', 'pteranodon', 'tyrannosaurus', 'velociraptor', 'gallimimus', 'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus', 'diplodocus')))
 tag('warm_clothes', *HIDES, 'minecraft:leather_helmet', 'minecraft:leather_chestplate', 'minecraft:leather_leggings', 'minecraft:leather_boots'); tag('sun_hats', 'dinosaurs:leaf_hat')
-for name, value in (('spears', ['dinosaurs:bone_spear']), ('swords', ['dinosaurs:claw_knife']), ('head_armor', HIDES[:1]), ('chest_armor', HIDES[1:2]), ('leg_armor', HIDES[2:3]), ('foot_armor', HIDES[3:]), ('freeze_immune_wearables', HIDES),
-                    ('enchantable/durability', ['dinosaurs:sling'])): tag(name, *value, space='minecraft')
+for name, value in (('spears', ['dinosaurs:bone_spear']), ('swords', ['dinosaurs:claw_knife']), ('head_armor', HIDES[:1]), ('chest_armor', [*HIDES[1:2], 'dinosaurs:fur_coat']), ('axes', ['dinosaurs:tooth_axe']), ('leg_armor', HIDES[2:3]), ('foot_armor', HIDES[3:]), ('freeze_immune_wearables', [*HIDES, 'dinosaurs:fur_coat']),
+                    ('enchantable/durability', ['dinosaurs:sling', 'dinosaurs:plate_shield'])): tag(name, *value, space='minecraft')
+tag('tools/shield', 'dinosaurs:plate_shield', space='c')
 
 if len(sys.argv) > 1:
-    show = [*TEX.values(), leafy(), cord(), outer, legs, marks, haze()]
+    show = [*TEX.values(), *SECOND.values(), shield_tex(), furcoat, leafy(), cord(), outer, legs, marks, haze()]
     sheet = Image.new('RGB', (6 * 210, -(-len(show) // 6) * 210), (139, 139, 139))
     for k, t in enumerate(show): s = 200 / max(t.size); t = t.resize((int(t.width * s), int(t.height * s)), Image.NEAREST); sheet.paste(t, (5 + k % 6 * 210, 5 + k // 6 * 210), t)
     sheet.save(sys.argv[1])

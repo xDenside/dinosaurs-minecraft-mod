@@ -66,6 +66,8 @@ public final class CompanionTests {
         TESTS.register("gallimimus_sprints_and_kicks", () -> CompanionTests::sprinter);
         TESTS.register("whistle_gives_orders", () -> CompanionTests::whistle);
         TESTS.register("claw_knife_gives_more_hide", () -> CompanionTests::knife);
+        TESTS.register("far_lands_give_shield_axe_and_fur", () -> CompanionTests::trophies);
+        TESTS.register("fur_coat_keeps_out_the_snow", () -> CompanionTests::furCoat);
         TESTS.register("sling_throws_stones_and_food", () -> CompanionTests::sling);
         TESTS.register("clothes_and_fire_against_cold", () -> CompanionTests::warmth);
         TESTS.register("saddle_and_two_riders", () -> CompanionTests::saddle);
@@ -75,6 +77,7 @@ public final class CompanionTests {
         TESTS.register("ankylosaurus_armour_and_club", () -> CompanionTests::armour);
         TESTS.register("raptor_hunts_for_its_friend", () -> CompanionTests::raptor);
         TESTS.register("brachiosaurus_looks_out_and_carries", () -> CompanionTests::tower);
+        TESTS.register("diplodocus_rears_whips_and_wanders", () -> CompanionTests::diplodocus);
         TESTS.register("pteranodon_flies", () -> CompanionTests::flyer);
         TESTS.register("tyrannosaurus_roars_and_spares_friends", () -> CompanionTests::king);
         TESTS.register("allosaurus_roars_nanuqsaurus_leaps", () -> CompanionTests::hunters);
@@ -178,6 +181,66 @@ public final class CompanionTests {
             dino.discard();
         }
         check(test, hides[0] == 0 && hides[1] >= 1, "only the knife skins it, got " + hides[0] + " and " + hides[1]);
+        test.succeed();
+    }
+
+    /** Grown ones leave their plate, tooth or fur; the young do not. What they make is better than the first tools. */
+    private static void trophies(GameTestHelper test) {
+        for (var kind : List.of(Species.STEGOSAURUS, Species.ALLOSAURUS, Species.PACHYRHINOSAURUS)) {
+            CompanionEntity dino = animal(test, kind);
+            ItemStack trophy = ToolKit.trophy(dino);
+            check(test, !trophy.isEmpty(), "a grown " + kind.id() + " leaves something");
+            dino.discard();
+        }
+        com.xdenside.dinosaurs.entity.dinosaur.HerdGrazerEntity calf = (com.xdenside.dinosaurs.entity.dinosaur.HerdGrazerEntity) animal(test, Species.STEGOSAURUS);
+        calf.makeYoung();
+        check(test, ToolKit.trophy(calf).isEmpty(), "a calf leaves no plate");
+        calf.discard();
+        check(test, ToolKit.trophy(animal(test, Species.TRICERATOPS)).isEmpty(), "and the others nothing new");
+
+        ItemStack shield = new ItemStack(ModItems.PLATE_SHIELD.get());
+        check(test, shield.has(net.minecraft.core.component.DataComponents.BLOCKS_ATTACKS), "the plate shield blocks");
+        check(test, shield.getMaxDamage() > new ItemStack(Items.SHIELD).getMaxDamage(), "and lasts longer than a wooden one");
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemInHand(InteractionHand.OFF_HAND, shield);
+        player.startUsingItem(InteractionHand.OFF_HAND);
+        for (int tick = 0; tick < 8; tick++) {
+            player.tick();
+        }
+        check(test, player.isBlocking(), "held up, it is blocking");
+        CompanionEntity rex = animal(test, Species.ALLOSAURUS);
+        rex.snapTo(player.getX(), player.getY(), player.getZ() + 2, 180, 0);
+        player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, rex.getEyePosition());
+        float health = player.getHealth();
+        player.hurtServer(test.getLevel(), test.getLevel().damageSources().mobAttack(rex), 8);
+        check(test, player.getHealth() == health, "a bite from the front is stopped, health " + player.getHealth());
+        check(test, player.getOffhandItem().getDamageValue() > 0, "and the shield takes the wear");
+
+        double axe = attack(ModItems.TOOTH_AXE.get());
+        check(test, axe > attack(ModItems.CLAW_KNIFE.get()) && axe >= attack(Items.STONE_AXE) && axe <= attack(Items.IRON_AXE), "the tooth axe hits close to iron, " + axe);
+        test.succeed();
+    }
+
+    private static double attack(net.minecraft.world.item.Item item) {
+        var modifiers = new ItemStack(item).getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY);
+        return modifiers.modifiers().stream().filter(entry -> entry.attribute().is(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE))
+                .mapToDouble(entry -> entry.modifier().amount()).sum();
+    }
+
+    /** One fur coat beats all the hide together; with hide for the rest, a snow night is comfortable. */
+    private static void furCoat(GameTestHelper test) {
+        float night = Warmth.climate(DeltaTerrain.Zone.SNOWFIELD, 90, true, true, false);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new ItemStack(ModItems.FUR_COAT.get()));
+        float coat = night + Warmth.clothes(player);
+        check(test, coat < -Warmth.NOTICE && coat > -Warmth.HARD, "the coat alone leaves a snow night a little cold, " + coat);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(ModItems.HIDE_HOOD.get()));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, new ItemStack(ModItems.HIDE_TROUSERS.get()));
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET, new ItemStack(ModItems.HIDE_BOOTS.get()));
+        float dressed = Math.min(0, night + Warmth.clothes(player));
+        check(test, dressed > -0.1F, "with hide for the rest it is fine, " + dressed);
+        float glacier = Math.min(0, Warmth.climate(DeltaTerrain.Zone.GLACIER, 140, true, true, true) + Warmth.clothes(player));
+        check(test, glacier > -Warmth.HARD, "even on the glacier in the rain it is bearable, " + glacier);
         test.succeed();
     }
 
@@ -293,7 +356,7 @@ public final class CompanionTests {
         dino.interact(first, InteractionHand.MAIN_HAND, dino.position());
         check(test, !dino.isVehicle(), "nobody rides a wild one");
         dino.bond().join(first);
-        first.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.TRICERATOPS_SADDLE.get()));
+        first.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DINOSAUR_SADDLE.get()));
         dino.interact(first, InteractionHand.MAIN_HAND, dino.position());
         check(test, dino.isSaddled() && first.getMainHandItem().isEmpty(), "the saddle is on");
         for (Player player : new Player[] {first, second, third}) {
@@ -304,7 +367,17 @@ public final class CompanionTests {
         dino.positionRider(second);
         check(test, first.getY() > dino.getY() + 2 && first.distanceTo(second) > 0.5, "they sit on its back, one behind the other");
         dino.ejectPassengers();
-        dino.discard();
+        // The same saddle fits every kind that can be ridden, an old one of its own kind still fits, and a raptor takes none.
+        CompanionEntity giant = animal(test, Species.DIPLODOCUS);
+        CompanionEntity rex = animal(test, Species.TYRANNOSAURUS);
+        CompanionEntity raptor = animal(test, Species.VELOCIRAPTOR);
+        for (CompanionEntity other : List.of(giant, rex, raptor)) {
+            other.bond().join(third);
+            third.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(other == rex ? ModItems.SADDLES.get(Species.TYRANNOSAURUS).get() : ModItems.DINOSAUR_SADDLE.get()));
+            other.interact(third, InteractionHand.MAIN_HAND, other.position());
+        }
+        check(test, giant.isSaddled() && rex.isSaddled() && !raptor.isSaddled(), "one saddle for all that can be ridden");
+        List.of(dino, giant, rex, raptor).forEach(net.minecraft.world.entity.Entity::discard);
         test.succeed();
     }
 
@@ -452,6 +525,58 @@ public final class CompanionTests {
         dino.ejectPassengers();
         List.of(parent, dino, copy).forEach(CompanionEntity::discard);
         test.succeed();
+    }
+
+    /** Two seats one behind the other, a rider lifted when it rears, a tail that hits what is behind and not what is in front, and a herd that keeps a heading. */
+    private static void diplodocus(GameTestHelper test) {
+        var dino = (com.xdenside.dinosaurs.entity.dinosaur.DiplodocusEntity) animal(test, Species.DIPLODOCUS);
+        Player first = test.makeMockPlayer(GameType.SURVIVAL);
+        Player second = test.makeMockPlayer(GameType.SURVIVAL);
+        dino.bond().join(first);
+        dino.setSaddled(true);
+        dino.interact(first, InteractionHand.MAIN_HAND, dino.position());
+        dino.interact(second, InteractionHand.MAIN_HAND, dino.position());
+        dino.positionRider(first);
+        dino.positionRider(second);
+        var ahead = net.minecraft.world.phys.Vec3.directionFromRotation(0, dino.yBodyRot);
+        check(test, dino.getPassengers().size() == 2, "it carries two");
+        check(test, first.getY() > dino.getY() + 5 && first.position().subtract(second.position()).dot(ahead) > 0.6, "high up, one behind the other");
+        double sitting = first.getY();
+        var behind = net.minecraft.world.entity.EntityTypes.IRON_GOLEM.create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        behind.snapTo(dino.position().add(ahead.scale(-7.5)));
+        var before = net.minecraft.world.entity.EntityTypes.IRON_GOLEM.create(test.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        before.snapTo(dino.position().add(ahead.scale(7.5)));
+        for (var golem : List.of(behind, before)) {
+            golem.setNoAi(true);
+            test.getLevel().addFreshEntity(golem);
+        }
+        dino.handleStartJump(50);
+        test.runAfterDelay(26, () -> {
+            dino.positionRider(first);
+            check(test, first.getY() > sitting + 0.8, "rearing lifts the rider");
+        });
+        test.runAfterDelay(58, () -> {
+            behind.setHealth(behind.getMaxHealth());
+            before.setHealth(before.getMaxHealth());
+            dino.rideAttack();
+        });
+        test.runAfterDelay(80, () -> {
+            check(test, behind.getHealth() < behind.getMaxHealth(), "the tail reaches far behind it");
+            check(test, before.getHealth() == before.getMaxHealth(), "and not in front");
+            dino.setHeading(90);
+            check(test, Math.abs(dino.journey().subtract(dino.position()).normalize().dot(net.minecraft.world.phys.Vec3.directionFromRotation(0, 90)) - 1) < 0.01, "it walks where it heads");
+            dino.journeyGoes(false);
+            dino.journeyGoes(false);
+            check(test, Math.abs(net.minecraft.util.Mth.wrapDegrees(dino.heading() - 90)) >= 59, "and turns aside where the way is shut");
+            TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, test.getLevel().registryAccess());
+            dino.saveWithoutId(out);
+            var copy = (com.xdenside.dinosaurs.entity.dinosaur.DiplodocusEntity) animal(test, Species.DIPLODOCUS);
+            copy.load(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), out.buildResult()));
+            check(test, copy.heading() == dino.heading(), "the heading is saved");
+            dino.ejectPassengers();
+            List.of(dino, copy, behind, before).forEach(net.minecraft.world.entity.Entity::discard);
+            test.succeed();
+        });
     }
 
     private static void flyer(GameTestHelper test) {
@@ -708,7 +833,7 @@ public final class CompanionTests {
         MountEntity dino = triceratops(test);
         Player player = test.makeMockPlayer(GameType.SURVIVAL);
         dino.bond().join(player);
-        ItemStack saddle = new ItemStack(ModItems.TRICERATOPS_SADDLE.get());
+        ItemStack saddle = new ItemStack(ModItems.DINOSAUR_SADDLE.get());
         saddle.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(0x123456));
         player.setItemInHand(InteractionHand.MAIN_HAND, saddle);
         dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
@@ -722,7 +847,7 @@ public final class CompanionTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
         dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
         var dropped = test.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, dino.getBoundingBox().inflate(3),
-                item -> item.getItem().is(ModItems.TRICERATOPS_SADDLE.get()));        // the next test may have put its own things nearby
+                item -> item.getItem().is(ModItems.DINOSAUR_SADDLE.get()));        // the next test may have put its own things nearby
         check(test, !dino.isSaddled() && dropped.stream().anyMatch(item -> net.minecraft.world.item.component.DyedItemColor.getOrDefault(item.getItem(), 0) == (0xFF000000 | purple)), "and it comes off in that colour");
         dropped.forEach(net.minecraft.world.entity.Entity::discard);
         dino.discard();

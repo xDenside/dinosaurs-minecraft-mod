@@ -31,7 +31,7 @@ First run downloads Minecraft and NeoForge, so it takes a few minutes.
    the last moment. Sneaking lets you get nearer. Hurt one and the nearby adults join in.
 5. The T. rex is rare and never starts near spawn. Walk into the jungle to find one, or use the **Tyrannosaurus Spawn Egg**
    from the creative tab. Put one next to a herd to see them fight. Nothing attacks players in Creative.
-6. Every biome has its own mix of twelve species. Parasaurolophus run from hunters, Gallimimus flocks flee as one, Ankylosaurus swings its tail club,
+6. Every biome has its own mix of thirteen species. Diplodocus herds never settle: they walk on across the land, through every kind of country. Parasaurolophus run from hunters, Gallimimus flocks flee as one, Ankylosaurus swings its tail club,
    Brachiosaurus stomps when hurt, and Velociraptors hunt in packs.
 
 Phase 1 gate: you stop and stare at spawn, and the T. rex is scary. Still to come in this phase: a test with two players.
@@ -50,21 +50,24 @@ Use a new world: nests are placed when the land is made.
    dinosaur drops some meat. It is grown in about 25 minutes, a T. rex in about 40, sooner if fed. More trust makes it stronger.
    Or win over a wild plant eater: sneak up with food in your hand and feed it every 30 seconds, about nine times. Raptors, Pteranodons, Allosaurus, Nanuqsaurus and T. rexes only from the egg.
 4. **Orders.** Sneak and click with an empty hand: follow, stay, wander. Both players can give orders and ride.
-5. **Saddle** a grown tame one, two seats each (Gallimimus has one); shears take it off.
+5. **Saddle** a grown tame one with the **Dinosaur Saddle** (bone, planks, bone / hide, hide, hide / hide, gap, hide). One saddle fits
+   every kind you can ride and takes that kind's shape once it is on: seats, a lookout deck, baskets. Two seats each (Gallimimus has one);
+   shears take it off.
 
-| Animal | Saddle | Jump (hold and release) | Attack |
-| --- | --- | --- | --- |
-| Triceratops | bone, planks, bone / hide, hide, hide / hide, gap, hide | charge | horns |
-| Parasaurolophus, fast | bone, string, bone / hide, hide, hide / string, gap, string | long leap | a call: hunters within 64 blocks glow |
-| Gallimimus, the fastest on land, one seat | bone, string, bone / hide, hide, hide / gap, string, gap | a burst of speed, then a rest | kick |
-| Ankylosaurus, slow and tough | bone, planks, bone / planks, planks, planks / hide, hide, hide | drops flat, armour covers you both | tail club, sides and back |
-| Brachiosaurus, a walking lookout tower | bone, wool, bone / planks, chest, planks / hide, hide, hide | rears up and stomps | look-out: smoke rises over nests with eggs within 240 blocks |
-| Stegosaurus, slow, a basket on each side | bone, string, bone / planks, hide, planks / planks, hide, planks | drops flat, plates cover you both | tail spikes, sides and back |
-| Pachyrhinosaurus, its coat keeps you warm | bone, planks, bone / hide, hide, hide / hide, wool, hide | charge | horns |
-| Allosaurus, faster than the T. rex | bone, string, bone / hide, hide, hide / hide, string, hide | a roar: everything wild within 20 blocks runs | bite |
-| Nanuqsaurus, its feathers keep you warm | bone, wool, bone / hide, hide, hide / hide, string, hide | a long leap | bite |
-| Pteranodon, flies | bone, string, bone / string, hide, string / hide, gap, hide | takes off, climbs | claws |
-| Tyrannosaurus | iron, bone, iron / hide, hide, hide / hide, string, hide | a roar: everything wild within 30 blocks runs | bite |
+| Animal | Jump (hold and release) | Attack |
+| --- | --- | --- |
+| Triceratops | charge | horns |
+| Parasaurolophus, fast | long leap | a call: hunters within 64 blocks glow |
+| Gallimimus, the fastest on land, one seat | a burst of speed, then a rest | kick |
+| Ankylosaurus, slow and tough | drops flat, armour covers you both | tail club, sides and back |
+| Brachiosaurus, a walking lookout tower | rears up and stomps | look-out: smoke rises over nests with eggs within 240 blocks |
+| Diplodocus, long and steady, two seats one behind the other | rears up and stomps | tail whip, far behind it |
+| Stegosaurus, slow, a basket on each side | drops flat, plates cover you both | tail spikes, sides and back |
+| Pachyrhinosaurus, its coat keeps you warm | charge | horns |
+| Allosaurus, faster than the T. rex | a roar: everything wild within 20 blocks runs | bite |
+| Nanuqsaurus, its feathers keep you warm | a long leap | bite |
+| Pteranodon, flies | takes off, climbs | claws |
+| Tyrannosaurus | a roar: everything wild within 30 blocks runs | bite |
 
 On the Brachiosaurus you sit side by side, and the inventory key opens its 54 cargo slots.
 
@@ -88,10 +91,10 @@ There are eight loose pages. They always come in order, and pages 2, 3 and 5 say
 | Land | What is there |
 | --- | --- |
 | Conifer valleys | redwoods, firs and yellow ginkgos between snowy peaks, lakes and waterfalls. Stegosaurus, and Allosaurus that hunt in pairs |
-| The snow | snowfields, snowy woods and a glacier with blue ice. Pachyrhinosaurus herds and the white Nanuqsaurus; both kinds really lived in Alaska |
+| The snow | snowfields, snowy woods and a glacier with blue ice. Pachyrhinosaurus herds and the white Nanuqsaurus; both kinds really lived in Alaska. On clear nights the northern lights hang over it |
 
-The snow is too cold without help. A full set of hide clothes is enough by day. At night add a fire, sit in a hot spring (pale stone pools that never
-freeze), or stay close to a tame Pachyrhinosaurus or Nanuqsaurus.
+The snow is too cold without help. A full set of hide clothes is enough by day. At night wear a fur coat, add a fire, sit in a hot spring (pale stone
+pools that never freeze), or stay close to a tame Pachyrhinosaurus or Nanuqsaurus.
 
 **Making it yours.** These also work in worlds you already have.
 
@@ -113,8 +116,17 @@ freeze), or stay close to a tame Pachyrhinosaurus or Nanuqsaurus.
 | Hide hood, coat, trousers, boots | like leather armour, from hide | warm |
 | Leaf hat | leaf / leaf, string, leaf (giant leaves) | shade |
 
+**From the far lands.** Grown animals leave a trophy, whatever killed them: a Stegosaurus a plate (sometimes two), an Allosaurus one or two teeth,
+a Pachyrhinosaurus one to three pieces of shaggy fur.
+
+| What | How | What it does |
+| --- | --- | --- |
+| Plate shield | bone, plate, bone / gap, hide, gap | a shield with 520 uses (wood: 336) that wears a quarter more slowly. Mend it with a plate |
+| Tooth axe | tooth, hide / tooth, bone / gap, bone | hits like an iron axe and swings a little faster; mines like stone |
+| Fur coat | fur, gap, fur / fur, hide, fur / fur, fur, fur | warmer than all four hide pieces together. With hide hood, trousers and boots a night in the snow is fine |
+
 **Heat and cold.** The highlands, nights, rain and high air are cold; the volcano is hot. Frost or haze creeps in at the edges of the screen.
-It slows you and makes you hungry but never hurts. Against cold: a fire, hide clothes, or standing by a big tame dinosaur. Against heat: shade,
+It slows you and makes you hungry but never hurts. Against cold: a fire, hide clothes, a fur coat, or standing by a big tame dinosaur. Against heat: shade,
 water, a leaf hat. The `survival` section of the mod's config switches it off.
 
 **Flying.** Jump takes off, then it goes where you look. Forward beats the wings, sprint beats them harder, no key glides, looking down gathers

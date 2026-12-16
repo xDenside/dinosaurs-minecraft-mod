@@ -45,3 +45,6 @@ run-shots/
 
 # downloaded source recordings, fetched again by tools/sounds/build_sounds.py
 tools/sounds/cache/
+
+# helper copies of the repo
+.claude/worktrees/

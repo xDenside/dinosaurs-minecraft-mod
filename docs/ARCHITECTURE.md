@@ -76,7 +76,14 @@ from the dinosaur models.
 
 `tool/` holds the sling, whistle, spear and clothes materials; what the sling throws is set by the tags `sling_stones` and `sling_bait`.
 `Warmth.climate` gives a zone's temperature, `target` adds the player's fire, clothes and friends, `step` moves the felt value towards it.
-The felt value is a synced attachment and `WarmthOverlay` draws it. Icons, recipes and tags: `tools/gen_tool_art.py`.
+The felt value is a synced attachment and `WarmthOverlay` draws it.
+`client/Aurora` draws the northern lights over the cold lands (how bright per biome: `LANDS`) on clear nights, in its own render pass right after the sky
+(`RenderLevelStageEvent.AfterSky`, additive, no depth), so land, trees and clouds cover it. No texture: the curtains are coloured strips built each frame.
+Icons, recipes and tags: `tools/gen_tool_art.py`.
+`Warmth.clothes` counts what is worn: tag `warm_clothes` (hide, leather) 0.24 a piece, `fur_clothes` (the fur coat) 1.05.
+Trophies (plate, tooth, fur) come from `ToolKit.trophy`, in code so the young can be left out. The plate shield is a `ShieldItem` with a
+`blocks_attacks` component: the game only holds a `ShieldItem` up like a shield in first person. Its model is plain JSON in the place of the
+wooden shield's special model, and its first-person poses are turned 180 degrees, because that model is drawn turned round there.
 
 ## Game tests
 
@@ -106,7 +113,7 @@ The files in `data/dinosaurs/worldgen` are generated: edit `tools/gen_delta_data
 
 - `java tools/PreviewTerrain.java` style map: see the comment at the top of the file.
 - `python3 tools/dinos/tyrannosaurus.py preview.png` (or `triceratops.py`): rebuild a dinosaur and draw it.
-- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`, `tools`, `gallimimus`, `warmth`, `cold`, `coldherds`, `fourmore`, `spring`, `feel`): the game builds a world, follows `tools/shots/<name>.txt`,
+- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`, `tools`, `gallimimus`, `warmth`, `cold`, `coldherds`, `fourmore`, `spring`, `feel`, `aurora`, `gear`, `diplodocus`, `migrate`): the game builds a world, follows `tools/shots/<name>.txt`,
   saves pictures in `run-shots/screenshots` and quits. Muted, and its window stays in the background.
 
 ## Sounds

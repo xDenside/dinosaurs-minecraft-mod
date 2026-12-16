@@ -54,6 +54,7 @@ public final class SpawnVista {
         herd(level, t, random, Species.BRACHIOSAURUS, 3, 92, 150, 44);
         herd(level, t, random, Species.PARASAUROLOPHUS, 5, 56, 125, 30);
         herd(level, t, random, Species.GALLIMIMUS, 7, 60, 130, 34);
+        herd(level, t, random, Species.DIPLODOCUS, 4, 120, 190, 46);      // passing through, far off
         for (int i = 0; i < 4; i++) {
             Wildlife.place(level, Species.PTERANODON, column(t, 60 + random.nextInt(30), random.nextInt(50) - 25), random, false);
         }

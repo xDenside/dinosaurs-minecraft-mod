@@ -1,9 +1,0 @@
-{
-  "type": "minecraft:crafting_dye",
-  "dye": "#minecraft:dyes",
-  "group": "dyed_saddle",
-  "result": {
-    "id": "dinosaurs:pteranodon_saddle"
-  },
-  "target": "dinosaurs:pteranodon_saddle"
-}

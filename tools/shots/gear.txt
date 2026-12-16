@@ -1,0 +1,81 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule send_command_feedback false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -70 150 -70 70 150 70 grass_block
+wait 20
+cmd tp @a 0 151 0 180 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode creative @a
+cmd summon minecraft:mannequin -2 151 -5 {Rotation:[20f,0f],equipment:{chest:{id:"dinosaurs:fur_coat"},mainhand:{id:"dinosaurs:tooth_axe"},offhand:{id:"dinosaurs:plate_shield"}}}
+cmd summon minecraft:mannequin 0 151 -5 {Rotation:[0f,0f],equipment:{head:{id:"dinosaurs:hide_hood"},chest:{id:"dinosaurs:fur_coat"},legs:{id:"dinosaurs:hide_trousers"},feet:{id:"dinosaurs:hide_boots"},mainhand:{id:"dinosaurs:plate_shield"}}}
+cmd summon minecraft:mannequin 2 151 -5 {Rotation:[160f,0f],equipment:{chest:{id:"dinosaurs:fur_coat"},offhand:{id:"dinosaurs:plate_shield"}}}
+cmd tp @a 0 151 -1 180 8
+wait 20
+shot g_worn
+cmd tp @a 0 152.5 -3.5 180 20
+wait 10
+shot g_worn_close
+hud on
+cmd item replace entity @a hotbar.0 with dinosaurs:tooth_axe
+cmd item replace entity @a hotbar.1 with dinosaurs:plate_shield
+cmd item replace entity @a hotbar.2 with dinosaurs:fur_coat
+cmd item replace entity @a hotbar.3 with dinosaurs:stegosaurus_plate
+cmd item replace entity @a hotbar.4 with dinosaurs:allosaurus_tooth
+cmd item replace entity @a hotbar.5 with dinosaurs:shaggy_fur 3
+cmd item replace entity @a hotbar.6 with dinosaurs:claw_knife
+cmd item replace entity @a hotbar.7 with dinosaurs:hide_coat
+cmd item replace entity @a hotbar.8 with minecraft:shield
+cmd tp @a 0 151 10 180 10
+wait 60
+shot g_axe
+cmd item replace entity @a weapon.offhand with dinosaurs:plate_shield
+wait 10
+shot g_offhand
+sling on
+wait 15
+shot g_block_offhand
+sling off
+cmd item replace entity @a weapon.offhand with air
+cmd item replace entity @a hotbar.0 with dinosaurs:plate_shield
+wait 10
+shot g_hold
+sling on
+wait 15
+shot g_block
+sling off
+hud off
+camera THIRD_PERSON_FRONT
+wait 10
+shot g_third
+sling on
+wait 15
+shot g_third_block
+sling off
+camera THIRD_PERSON_BACK
+cmd item replace entity @a armor.chest with dinosaurs:fur_coat
+cmd item replace entity @a hotbar.0 with dinosaurs:tooth_axe
+cmd item replace entity @a weapon.offhand with dinosaurs:plate_shield
+wait 10
+shot g_back
+sling on
+wait 15
+shot g_back_block
+sling off
+camera FIRST_PERSON
+cmd kill @e[type=minecraft:mannequin]
+hud off
+cmd summon minecraft:mannequin 0 151 -3 {Rotation:[0f,0f],equipment:{head:{id:"dinosaurs:hide_hood"},chest:{id:"dinosaurs:fur_coat"},legs:{id:"dinosaurs:hide_trousers"},feet:{id:"dinosaurs:hide_boots"},offhand:{id:"dinosaurs:plate_shield"},mainhand:{id:"dinosaurs:tooth_axe"}}}
+cmd summon minecraft:mannequin 1.5 151 -3 {Rotation:[180f,0f],equipment:{chest:{id:"dinosaurs:fur_coat"}}}
+cmd tp @a 0.7 152.4 0.5 180 12
+wait 20
+shot g_coat
+hud on
+journal 3
+wait 10
+shot g_journal

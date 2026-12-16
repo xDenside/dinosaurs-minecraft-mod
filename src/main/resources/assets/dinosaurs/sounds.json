@@ -117,6 +117,25 @@
       "dinosaurs:brachiosaurus/death1"
     ]
   },
+  "diplodocus.ambient": {
+    "subtitle": "subtitles.dinosaurs.diplodocus.ambient",
+    "sounds": [
+      "dinosaurs:diplodocus/ambient1",
+      "dinosaurs:diplodocus/ambient2"
+    ]
+  },
+  "diplodocus.hurt": {
+    "subtitle": "subtitles.dinosaurs.diplodocus.hurt",
+    "sounds": [
+      "dinosaurs:diplodocus/hurt1"
+    ]
+  },
+  "diplodocus.death": {
+    "subtitle": "subtitles.dinosaurs.diplodocus.death",
+    "sounds": [
+      "dinosaurs:diplodocus/death1"
+    ]
+  },
   "parasaurolophus.ambient": {
     "subtitle": "subtitles.dinosaurs.parasaurolophus.ambient",
     "sounds": [

@@ -22,7 +22,6 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.HasCustomInventoryScreen;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.level.Level;
@@ -35,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  * The Brachiosaurus as a walking lookout: two sit side by side on a deck above its back, with a big chest behind them.
  * From up there the attack key looks for nests and marks them with smoke; the jump key makes it rear up and stamp.
  */
-public class TowerEntity extends MountEntity implements HasCustomInventoryScreen {
+public class TowerEntity extends MountEntity {
     private static final double SIGHT = 240;
     private static final int LOOK_REST = 200;
     private static final int SMOKE = 240;
@@ -140,6 +139,12 @@ public class TowerEntity extends MountEntity implements HasCustomInventoryScreen
     }
 
     // --- cargo ------------------------------------------------------------------------------------------------------
+
+    /** The deck chest is part of its saddle. */
+    @Override
+    public boolean hasCustomInventory() {
+        return isSaddled();
+    }
 
     @Override
     public void openCustomInventoryScreen(Player player) {

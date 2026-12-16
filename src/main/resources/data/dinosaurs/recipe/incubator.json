@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "G": "minecraft:glass",
+    "B": "minecraft:bone",
+    "H": "minecraft:hay_block",
+    "P": "#minecraft:planks"
+  },
+  "pattern": [
+    "GGG",
+    "BHB",
+    "PPP"
+  ],
+  "result": {
+    "id": "dinosaurs:incubator"
+  }
+}

@@ -107,7 +107,7 @@ public final class Warmth {
             }
             warm -= 0.7F;
         }
-        boolean fire = EggBlockEntity.warm(level, pos);
+        boolean fire = EggBlockEntity.warm(level, pos) || player.hasEffect(com.xdenside.dinosaurs.registry.ModEffects.WARM_BELLY);
         float clothes = clothes(player);
         if (warm < 0) {
             warm = Math.min(0, warm + clothes);

@@ -13,7 +13,9 @@ public enum Site {
     CAMP(620, 190, Set.of(Zone.FLATS, Zone.GROVE, Zone.CONIFER, Zone.SNOWFIELD), 14, 17, 34, 1),
     TAR_PIT(720, 280, Set.of(Zone.FLATS, Zone.GROVE), 15, 18, 34, 1),
     TITAN(1050, 360, Set.of(Zone.FLATS, Zone.GROVE, Zone.HIGHLANDS, Zone.BADLANDS, Zone.CANYON), 42, 40, 52, 3),
-    VALLEY(0, 0, Set.of(Zone.VALLEY), 0, 14, 0, 1);
+    VALLEY(0, 0, Set.of(Zone.VALLEY), 0, 14, 0, 1),
+    /** Last, so that the places of the others stay where they were in older worlds. */
+    DIG(560, 300, Set.of(Zone.BADLANDS, Zone.CANYON, Zone.SWAMP), 12, 15, 30, 1);
 
     final int square;
     /** Never this close to the start. */
@@ -36,6 +38,11 @@ public enum Site {
         this.clearing = clearing;
         this.keepOff = keepOff;
         this.chunks = chunks;
+    }
+
+    /** The swamp lies only just above the water; a dig there stands on boards. */
+    boolean wet() {
+        return this == DIG;
     }
 
     public String id() {

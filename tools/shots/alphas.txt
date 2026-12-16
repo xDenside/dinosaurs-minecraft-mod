@@ -1,0 +1,83 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 4000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd tp @a 0 170 0
+wait 60
+cmd kill @e[type=!player]
+cmd kill @e[type=item]
+cmd fill -40 130 -40 41 160 41 air
+cmd fill -40 129 -40 41 129 41 grass_block
+wait 20
+cmd gamemode spectator @a
+subject tyrannosaurus
+cmd summon dinosaurs:tyrannosaurus -8 130 0 {NoAI:1b,Rotation:[90f,0f]}
+cmd summon dinosaurs:tyrannosaurus 9 130 0 {NoAI:1b,Rotation:[90f,0f],Alpha:1b}
+wait 40
+cmd tp @a 0 134 30 facing 0 133 0
+wait 10
+shot alpha_rex_pair
+cmd tp @a 14 135 13 facing 8 134 0
+wait 5
+shot alpha_rex_close
+cmd tp @a 3 136 -9 facing 9 135 0
+wait 5
+shot alpha_rex_front
+cmd kill @e[type=!player]
+cmd kill @e[type=item]
+cmd summon dinosaurs:allosaurus -6 130 0 {NoAI:1b,Rotation:[90f,0f]}
+cmd summon dinosaurs:allosaurus 6 130 0 {NoAI:1b,Rotation:[90f,0f],Alpha:1b}
+cmd summon dinosaurs:velociraptor -5 130 8 {NoAI:1b,Rotation:[90f,0f]}
+cmd summon dinosaurs:velociraptor 3 130 8 {NoAI:1b,Rotation:[90f,0f],Alpha:1b}
+wait 40
+cmd tp @a 0 134 26 facing 0 131 2
+wait 10
+shot alpha_allo_raptor
+cmd kill @e[type=!player]
+cmd kill @e[type=item]
+subject triceratops
+cmd summon dinosaurs:triceratops 0 130 0 {NoAI:1b,Rotation:[90f,0f],Tame:1b,Saddled:1b,Bags:1b,Cloth:3949738}
+wait 40
+cmd tp @a 0 132.5 7 facing 0 131.5 0
+wait 10
+shot bags_tri_side
+cmd tp @a -5 133.5 6 facing 0 131.5 0
+wait 5
+shot bags_tri_quarter
+cmd tp @a 5 133 -6 facing 0 131.5 0
+wait 5
+shot bags_tri_other
+cmd kill @e[type=!player]
+cmd kill @e[type=item]
+cmd summon dinosaurs:tyrannosaurus -7 130 0 {NoAI:1b,Rotation:[90f,0f],Tame:1b,Saddled:1b,Bags:1b}
+cmd summon dinosaurs:stegosaurus 8 130 0 {NoAI:1b,Rotation:[90f,0f],Tame:1b,Saddled:1b,Bags:1b}
+wait 40
+cmd tp @a 0 134 17 facing 0 132 0
+wait 10
+shot bags_rex_stego
+cmd kill @e[type=!player]
+cmd kill @e[type=item]
+cmd summon dinosaurs:triceratops 0 130 0 {Rotation:[90f,0f],Tame:1b,Saddled:1b,Bags:1b,Saddlebags:{Items:[{Slot:0b,id:"minecraft:apple",count:12},{Slot:4b,id:"dinosaurs:dinosaur_meat",count:5}]}}
+wait 20
+cmd tp @a 0 131 0
+ride
+wait 30
+hud on
+inventory
+wait 20
+shot bags_open
+close
+cmd kill @e[type=dinosaurs:triceratops]
+cmd kill @e[type=item]
+wait 5
+cmd summon dinosaurs:triceratops 0 130 0 {Rotation:[90f,0f],Tame:1b,Saddled:1b}
+wait 20
+cmd tp @a 0 131 0
+ride
+wait 30
+inventory
+wait 20
+shot bags_none_own_inventory
+close

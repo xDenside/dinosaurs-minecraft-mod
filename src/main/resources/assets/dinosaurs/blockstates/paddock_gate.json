@@ -1,0 +1,118 @@
+{
+  "variants": {
+    "facing=north,open=false,part=left": {
+      "model": "dinosaurs:block/paddock_gate_left",
+      "uvlock": false
+    },
+    "facing=north,open=true,part=left": {
+      "model": "dinosaurs:block/paddock_gate_left_open",
+      "uvlock": false
+    },
+    "facing=north,open=false,part=middle": {
+      "model": "dinosaurs:block/paddock_gate_middle",
+      "uvlock": false
+    },
+    "facing=north,open=true,part=middle": {
+      "model": "dinosaurs:block/paddock_gate_middle_open",
+      "uvlock": false
+    },
+    "facing=north,open=false,part=right": {
+      "model": "dinosaurs:block/paddock_gate_right",
+      "uvlock": false
+    },
+    "facing=north,open=true,part=right": {
+      "model": "dinosaurs:block/paddock_gate_right_open",
+      "uvlock": false
+    },
+    "facing=east,open=false,part=left": {
+      "model": "dinosaurs:block/paddock_gate_left",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=east,open=true,part=left": {
+      "model": "dinosaurs:block/paddock_gate_left_open",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=east,open=false,part=middle": {
+      "model": "dinosaurs:block/paddock_gate_middle",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=east,open=true,part=middle": {
+      "model": "dinosaurs:block/paddock_gate_middle_open",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=east,open=false,part=right": {
+      "model": "dinosaurs:block/paddock_gate_right",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=east,open=true,part=right": {
+      "model": "dinosaurs:block/paddock_gate_right_open",
+      "y": 90,
+      "uvlock": false
+    },
+    "facing=south,open=false,part=left": {
+      "model": "dinosaurs:block/paddock_gate_left",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=south,open=true,part=left": {
+      "model": "dinosaurs:block/paddock_gate_left_open",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=south,open=false,part=middle": {
+      "model": "dinosaurs:block/paddock_gate_middle",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=south,open=true,part=middle": {
+      "model": "dinosaurs:block/paddock_gate_middle_open",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=south,open=false,part=right": {
+      "model": "dinosaurs:block/paddock_gate_right",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=south,open=true,part=right": {
+      "model": "dinosaurs:block/paddock_gate_right_open",
+      "y": 180,
+      "uvlock": false
+    },
+    "facing=west,open=false,part=left": {
+      "model": "dinosaurs:block/paddock_gate_left",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=west,open=true,part=left": {
+      "model": "dinosaurs:block/paddock_gate_left_open",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=west,open=false,part=middle": {
+      "model": "dinosaurs:block/paddock_gate_middle",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=west,open=true,part=middle": {
+      "model": "dinosaurs:block/paddock_gate_middle_open",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=west,open=false,part=right": {
+      "model": "dinosaurs:block/paddock_gate_right",
+      "y": 270,
+      "uvlock": false
+    },
+    "facing=west,open=true,part=right": {
+      "model": "dinosaurs:block/paddock_gate_right_open",
+      "y": 270,
+      "uvlock": false
+    }
+  }
+}

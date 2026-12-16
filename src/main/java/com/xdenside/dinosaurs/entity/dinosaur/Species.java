@@ -117,9 +117,26 @@ public final class Species {
             "pachycephalosaurus", Era.CRETACEOUS, BehaviorClass.HERD_GRAZER,
             1.2F, 2.1F, 45.0, 0.26, 3.0, 24.0);
 
+    // the forests by night and by day, and the badlands
+    /** Taller than a T. rex and eats leaves; hooks branches down with claws as long as swords. */
+    public static final DinosaurSpecies THERIZINOSAURUS = new DinosaurSpecies(
+            "therizinosaurus", Era.CRETACEOUS, BehaviorClass.HERD_GRAZER,
+            2.4F, 5.4F, 160.0, 0.17, 14.0, 24.0);
+
+    /** A small feathered night hunter with big eyes: nips, steals, and keeps out of the light. */
+    public static final DinosaurSpecies TROODON = new DinosaurSpecies(
+            "troodon", Era.CRETACEOUS, BehaviorClass.SMALL_CRITTER,
+            0.6F, 1.0F, 12.0, 0.3, 2.0, 24.0);
+
+    /** The horned bull of the badlands: very fast in a straight line, very bad at turning. Never won. */
+    public static final DinosaurSpecies CARNOTAURUS = new DinosaurSpecies(
+            "carnotaurus", Era.CRETACEOUS, BehaviorClass.SKIRMISHER,
+            1.5F, 3.0F, 70.0, 0.3, 10.0, 36.0);
+
     public static final List<DinosaurSpecies> ALL = List.of(TYRANNOSAURUS, TRICERATOPS, BRACHIOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS,
             VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS, DIPLODOCUS, COMPSOGNATHUS, PLESIOSAURUS, MOSASAURUS,
-            SPINOSAURUS, QUETZALCOATLUS, ICHTHYOSAURUS, ARCHELON, SARCOSUCHUS, BARYONYX, PROTOCERATOPS, OVIRAPTOR, DILOPHOSAURUS, PACHYCEPHALOSAURUS);
+            SPINOSAURUS, QUETZALCOATLUS, ICHTHYOSAURUS, ARCHELON, SARCOSUCHUS, BARYONYX, PROTOCERATOPS, OVIRAPTOR, DILOPHOSAURUS, PACHYCEPHALOSAURUS,
+            THERIZINOSAURUS, TROODON, CARNOTAURUS);
 
     /** Thick fur or feathers: nothing keeps a friend warmer. */
     public static boolean shaggy(DinosaurSpecies species) {

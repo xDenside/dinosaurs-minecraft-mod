@@ -78,6 +78,24 @@ public class EggBlock extends BaseEntityBlock {
         return InteractionResult.SUCCESS;
     }
 
+    /** A picked-up egg keeps its parents' coats (and whether it came from the lab) and gives them back when put down. */
+    @Override
+    protected java.util.List<net.minecraft.world.item.ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        java.util.List<net.minecraft.world.item.ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY) instanceof EggBlockEntity egg) {
+            drops.stream().filter(stack -> stack.is(asItem())).forEach(egg::toItem);
+        }
+        return drops;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, net.minecraft.world.entity.@Nullable LivingEntity by, net.minecraft.world.item.ItemStack stack) {
+        super.setPlacedBy(level, pos, state, by, stack);
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof EggBlockEntity egg) {
+            egg.fromItem(stack);
+        }
+    }
+
     @Override
     public @Nullable BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new EggBlockEntity(pos, state);

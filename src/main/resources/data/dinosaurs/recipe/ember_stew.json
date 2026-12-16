@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "dinosaurs:cooked_dinosaur_meat",
+    "minecraft:magma_cream",
+    "dinosaurs:cycad"
+  ],
+  "result": {
+    "id": "dinosaurs:ember_stew",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "minecraft:leather",
+    "C": "minecraft:chest"
+  },
+  "pattern": [
+    "LCL"
+  ],
+  "result": {
+    "id": "dinosaurs:saddlebags"
+  }
+}

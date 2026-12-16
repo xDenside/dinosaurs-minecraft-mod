@@ -47,8 +47,11 @@ public record MountStyle(Gift gift, double[] seats, double aside, double high, d
     /** One rider, low on its back; the attack key and the jump key both put its head down and charge. */
     private static final MountStyle PACHYCEPHALOSAURUS = new MountStyle(Gift.HORNS, new double[] {0.12}, 0, 2.32, 0.07, 0, 0.115F, 0.25F, 0.009F, 8, 5);
 
+    /** One rider, high up behind the shoulders; slow, steady, and the jump key rears it up to stamp. */
+    private static final MountStyle THERIZINOSAURUS = new MountStyle(Gift.TOWER, new double[] {0.35}, 0, 3.55, 0.08, 0, 0.1F, 0.17F, 0.004F, 3.6F, 2.6F);
+
     public static MountStyle of(DinosaurSpecies species) {
-        return species == Species.PACHYCEPHALOSAURUS ? PACHYCEPHALOSAURUS : species == Species.DIPLODOCUS ? DIPLODOCUS : species == Species.STEGOSAURUS ? STEGOSAURUS : species == Species.PACHYRHINOSAURUS ? PACHYRHINOSAURUS : species == Species.PARASAUROLOPHUS ? PARASAUROLOPHUS : species == Species.ANKYLOSAURUS ? ANKYLOSAURUS
+        return species == Species.THERIZINOSAURUS ? THERIZINOSAURUS : species == Species.PACHYCEPHALOSAURUS ? PACHYCEPHALOSAURUS : species == Species.DIPLODOCUS ? DIPLODOCUS : species == Species.STEGOSAURUS ? STEGOSAURUS : species == Species.PACHYRHINOSAURUS ? PACHYRHINOSAURUS : species == Species.PARASAUROLOPHUS ? PARASAUROLOPHUS : species == Species.ANKYLOSAURUS ? ANKYLOSAURUS
                 : species == Species.BRACHIOSAURUS ? BRACHIOSAURUS : species == Species.GALLIMIMUS ? GALLIMIMUS : TRICERATOPS;
     }
 
@@ -56,6 +59,6 @@ public record MountStyle(Gift gift, double[] seats, double aside, double high, d
     public static boolean carries(DinosaurSpecies species) {
         return species == Species.TRICERATOPS || species == Species.PARASAUROLOPHUS || species == Species.ANKYLOSAURUS || species == Species.BRACHIOSAURUS
                 || species == Species.GALLIMIMUS || species == Species.STEGOSAURUS || species == Species.PACHYRHINOSAURUS || species == Species.DIPLODOCUS
-                || species == Species.PACHYCEPHALOSAURUS;
+                || species == Species.PACHYCEPHALOSAURUS || species == Species.THERIZINOSAURUS;
     }
 }

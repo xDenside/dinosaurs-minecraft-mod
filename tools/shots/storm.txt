@@ -1,0 +1,20 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 6000
+hud off
+wait 40
+cmd gamemode spectator @a
+land GROVE 2 22 25
+wait 240
+cmd weather thunder
+wait 40
+cmd execute as @a at @s positioned ^ ^ ^28 run summon lightning_bolt ~ ~-22 ~
+wait 3
+shot ck_storm_bolt
+cmd execute as @a at @s positioned ^-10 ^ ^34 run summon lightning_bolt ~ ~-22 ~
+cmd execute as @a at @s positioned ^12 ^ ^24 run summon lightning_bolt ~ ~-22 ~
+wait 80
+shot ck_storm_fire
+wait 400
+shot ck_storm_after

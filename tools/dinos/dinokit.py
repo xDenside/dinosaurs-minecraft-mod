@@ -157,6 +157,8 @@ class Model:
     def save_texture(s, name):
         f = ROOT / f'src/main/resources/assets/dinosaurs/textures/entity/{name}.png'; Image.fromarray(s.tex).save(f, optimize=True)
         s.save_armour(name)
+        if name in s.BAGGED: s.save_bags(name)
+        if name in s.ALPHAS: s.save_alpha(name)
 
     ARMOURED = ('body', 'torso', 'hips', 'chest', 'neck', 'neck2', 'neck3', 'tail', 'tail1', 'head')
 
@@ -193,6 +195,91 @@ class Model:
                     area[..., :3] = np.where(cover[..., None], rgb, area[..., :3]); area[..., 3] = np.where(cover, 255, area[..., 3])
         if out[..., 3].any():
             Image.fromarray(out).save(ROOT / f'src/main/resources/assets/dinosaurs/textures/entity/{name}_armour.png', optimize=True)
+
+    # the kinds big enough for saddlebags, and the hunters that can grow into an alpha; CompanionEntity has the same lists
+    BAGGED = ('triceratops', 'pachyrhinosaurus', 'parasaurolophus', 'diplodocus', 'stegosaurus', 'ankylosaurus', 'tyrannosaurus', 'spinosaurus', 'allosaurus', 'nanuqsaurus', 'therizinosaurus')
+    ALPHAS = ('tyrannosaurus', 'allosaurus', 'nanuqsaurus', 'spinosaurus', 'sarcosuchus', 'baryonyx', 'velociraptor', 'dilophosaurus', 'carnotaurus')
+
+    def _bag_panels(s):
+        """The outermost side panel of the saddle on each flank (blanket flap, basket wall or chest): bags hang there."""
+        best = {}
+        for bone in s.bones:
+            if not bone.name.startswith('saddle'): continue
+            for b in bone.boxes:
+                if b.mat not in ('blanket', 'wood', 'chest') or hasattr(b, 'twin') or b.h < 7 or b.d < 9 or b.w > 5: continue
+                side = 1 if b.x + b.w / 2 > 0 else -1; out = abs(b.x + b.w / 2)
+                if side not in best or out > best[side][0]: best[side] = (out, b)
+        return [(side, b) for side, (_, b) in sorted(best.items())]
+
+    def save_bags(s, name):
+        """A leather saddlebag on each flank, hung on the outside of the saddle: a flap with a stitched edge and a brass
+        buckle, the strap running up to the top. Painted over the saddle's side panel, transparent everywhere else."""
+        out = np.zeros_like(s.tex)
+        LEATHER = [(40, 24, 16), (66, 40, 24), (92, 58, 34), (118, 78, 46), (146, 100, 60), (170, 124, 78)]
+        BRASS = [(96, 70, 26), (178, 140, 52), (232, 200, 100)]; THREAD = (212, 186, 140)
+        for side, b in s._bag_panels():
+            W = int(np.clip(round(b.d * 0.76), 7, 16)); H = int(np.clip(round(b.h * 0.74), 6, 13)); flap = max(2, round(H * 0.4))
+            z0 = b.z + round((b.d - W) / 2); bottom = b.y + max(0, round(b.h * 0.12)); top = bottom + H
+            strap = (z0 + W // 2 - 1, z0 + W // 2 + 1)
+            for face, c, du, dv, u0, v0, cu, cv in s.faces(b):
+                if face != ('east' if side > 0 else 'west'): continue
+                j, i = np.mgrid[0:cv, 0:cu]
+                p = (c + du * (i[..., None] + 0.5) + dv * (j[..., None] + 0.5)) * np.array([1, -1, 1])
+                y, z = p[..., 1], p[..., 2]
+                u = np.floor(z - z0).astype(int); v = np.floor(top - y).astype(int)      # texel in the bag, v down from its top
+                bag = (u >= 0) & (u < W) & (v >= 0) & (v < H) & ~(((u == 0) | (u == W - 1)) & (v == H - 1))
+                hang = (z >= strap[0]) & (z < strap[1]) & (y > top)
+                tone = 3 + (u <= 1) * 0.6 - (u >= W - 2) * 0.8 - (v >= H - 2) * 0.9 + (hash2(u, v, 77) - 0.5) * 0.7
+                tone = np.where(v < flap, tone + 0.7, tone - 0.3)
+                rgb = ramp(LEATHER, tone).astype(int)
+                rgb[(u == 0) | (u == W - 1) | (v == H - 1) | ((u == 1) | (u == W - 2)) & (v == H - 2)] = LEATHER[0]
+                rgb[v == flap] = LEATHER[1]                                              # shadow under the flap
+                rgb[(v == flap - 1) & ((u == 1) | (u == W - 2))] = LEATHER[1]
+                if flap >= 3:
+                    rgb[(v == flap - 2) & (u >= 2) & (u <= W - 3) & (u % 2 == 0)] = THREAD
+                mid = W // 2
+                rgb[(u >= mid - 1) & (u <= mid) & (v >= flap - 1) & (v <= min(H - 3, flap + 2))] = LEATHER[4]
+                buckle = (u >= mid - 2) & (u <= mid + 1) & (v >= flap) & (v <= flap + 1)
+                rgb[buckle] = BRASS[1]; rgb[buckle & (v == flap) & (u <= mid - 1)] = BRASS[2]
+                rgb[buckle & (u >= mid - 1) & (u <= mid) & (v == flap + 1)] = BRASS[0]
+                strip = ramp(LEATHER, 2.4 + (np.floor(top - y) % 3 == 0) * 0.6 - (z < strap[0] + 1) * 0.8).astype(int)
+                rgb = np.where((hang & ~bag)[..., None], strip, rgb)
+                cover = bag | hang
+                area = out[v0:v0 + cv, u0:u0 + cu]
+                area[..., :3] = np.where(cover[..., None], rgb, area[..., :3]); area[..., 3] = np.where(cover, 255, area[..., 3])
+        assert out[..., 3].any(), 'no room for bags'
+        Image.fromarray(out).save(ROOT / f'src/main/resources/assets/dinosaurs/textures/entity/{name}_bags.png', optimize=True)
+
+    def save_alpha(s, name):
+        """An alpha's old fights: three healed claw slashes down each flank, one across the snout. Pale raised scar with a
+        dark edge under it, laid over its own hide (the renderer darkens the whole animal as well)."""
+        out = np.zeros_like(s.tex)
+        SCAR = [(92, 52, 46), (176, 136, 120), (214, 182, 160)]
+        flank = next(b for b in s.bones if b.name in ('torso', 'body'))
+        head = next(b for b in s.bones if b.name == 'head')
+        for bone, slashes in ((flank, 3), (head, 1)):
+            boxes = [b for b in bone.boxes if b.mat == 'hide' and not hasattr(b, 'twin') and b.h >= 5 and b.d >= 6]
+            if not boxes: continue
+            b = max(boxes, key=lambda b: b.h * b.d)
+            for face, c, du, dv, u0, v0, cu, cv in s.faces(b):
+                if face not in ('west', 'east'): continue
+                j, i = np.mgrid[0:cv, 0:cu]
+                p = (c + du * (i[..., None] + 0.5) + dv * (j[..., None] + 0.5)) * np.array([1, -1, 1])
+                y, z = p[..., 1], p[..., 2]
+                cz, cy = b.z + b.d * 0.45, b.y + b.h * 0.58
+                L = min(b.d * 0.6, b.h * 0.75, 14); gap = max(1.8, min(3.0, b.h / 7))
+                a = (z - cz) * 0.8 + (y - cy) * 0.6; o = -(z - cz) * 0.6 + (y - cy) * 0.8    # along and across a slash, tipped 37 degrees
+                rgb = np.zeros(z.shape + (3,), int); cover = np.zeros(z.shape, bool)
+                for k in range(slashes):
+                    off = (k - (slashes - 1) / 2) * gap * 1.6; ln = L * (1 - 0.18 * abs(k - (slashes - 1) / 2))
+                    inside = np.abs(a - k * 0.8) < ln / 2
+                    ridge = inside & (np.abs(o - off) < 0.7); shade = inside & (o - off >= 0.7) & (o - off < 1.6)
+                    tip = np.abs(a - k * 0.8) > ln / 2 - 1.5
+                    rgb[shade] = SCAR[0]; rgb[ridge] = np.where(tip[ridge][..., None], SCAR[1], SCAR[2]); cover |= ridge | shade
+                area = out[v0:v0 + cv, u0:u0 + cu]
+                area[..., :3] = np.where(cover[..., None], rgb, area[..., :3]); area[..., 3] = np.where(cover, 255, area[..., 3])
+        assert out[..., 3].any(), 'no scars drawn'
+        Image.fromarray(out).save(ROOT / f'src/main/resources/assets/dinosaurs/textures/entity/{name}_alpha.png', optimize=True)
 
     def save_cloth(s, name, ground):
         """The part of the saddle blanket that takes a dye, in greys; the pattern woven into it keeps its colours."""

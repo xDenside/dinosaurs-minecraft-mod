@@ -40,6 +40,9 @@ public class CartItem extends Item {
             CartEntity cart = place(level, behind, target.yBodyRot, stack, player);
             if (cart != null) {
                 cart.hitch(target);
+                if (player instanceof net.minecraft.server.level.ServerPlayer driver) {
+                    com.xdenside.dinosaurs.journal.Achievements.award(driver, "heavy_haul");
+                }
                 level.playSound(null, target.blockPosition(), SoundEvents.LEAD_TIED, target.getSoundSource(), 0.8F, 1);
             }
         }

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dinosaurs:fossil_lab"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "dinosaurs:blocks/fossil_lab"
+}

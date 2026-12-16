@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "dinosaurs:block/heat_lamp"
+    },
+    "hanging=true": {
+      "model": "dinosaurs:block/heat_lamp_hanging"
+    }
+  }
+}

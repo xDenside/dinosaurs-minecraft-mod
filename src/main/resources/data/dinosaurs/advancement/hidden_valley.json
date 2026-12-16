@@ -1,0 +1,27 @@
+{
+  "parent": "dinosaurs:far_lands",
+  "display": {
+    "icon": {
+      "id": "dinosaurs:magnolia_leaves"
+    },
+    "title": {
+      "translate": "advancement.dinosaurs.hidden_valley"
+    },
+    "description": {
+      "translate": "advancement.dinosaurs.hidden_valley.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

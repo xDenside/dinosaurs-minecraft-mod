@@ -19,7 +19,7 @@ final class ArmourLayer<M extends EntityModel<HeavyRenderState>> extends RenderL
     @Override
     public void submit(PoseStack pose, SubmitNodeCollector collector, int light, HeavyRenderState state, float yRot, float xRot) {
         if (state.armoured && !state.isInvisible) {
-            renderColoredCutoutModel(getParentModel(), texture, pose, collector, light, state, -1, 1);
+            renderColoredCutoutModel(getParentModel(), texture, pose, collector, light, state, -1, 2);      // over an alpha's scars
         }
     }
 }

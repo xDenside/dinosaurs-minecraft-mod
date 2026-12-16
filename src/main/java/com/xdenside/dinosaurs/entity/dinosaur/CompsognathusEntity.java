@@ -61,6 +61,11 @@ public class CompsognathusEntity extends HerdGrazerEntity {
         eatAt = tickCount + eatIn;
     }
 
+    /** Whether a wild one eats this once it has carried it long enough; a Troodon keeps what it stole. */
+    protected boolean eats(ItemStack held) {
+        return true;
+    }
+
     /** Lets go of what it carries. */
     public void dropCarried() {
         if (level() instanceof ServerLevel level && !carried().isEmpty()) {
@@ -93,7 +98,7 @@ public class CompsognathusEntity extends HerdGrazerEntity {
         if (!held.isEmpty() && eatAt == 0 && tickCount > 200) {
             eatAt = tickCount + 100;        // brought back from a save with something in its mouth
         }
-        if (!held.isEmpty() && !isTame() && eatAt > 0 && tickCount >= eatAt && alarm() == null) {
+        if (!held.isEmpty() && !isTame() && eatAt > 0 && tickCount >= eatAt && alarm() == null && eats(held)) {
             level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, held.getItem()), getX(), getY() + 0.5, getZ(), 6, 0.1, 0.1, 0.1, 0.05);
             playSound(SoundEvents.GENERIC_EAT.value(), 0.35F, 1.7F);
             setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);

@@ -29,4 +29,7 @@ public class HeavyRenderState extends LivingEntityRenderState {
     /** ARGB tint of its coat; white for the usual colour. */
     public int coat = -1;
     public boolean armoured;
+    /** A rare wild alpha: darker, scarred. */
+    public boolean alpha;
+    public boolean bags;
 }

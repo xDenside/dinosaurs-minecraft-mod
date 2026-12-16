@@ -17,7 +17,10 @@ public final class ModCreativeTabs {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup." + DinosaursMod.MOD_ID))
                     .icon(() -> ModItems.SPAWN_EGGS.get(Species.TYRANNOSAURUS).get().getDefaultInstance())
-                    .displayItems((params, output) -> ModItems.all().forEach(item -> output.accept(item.get())))
+                    .displayItems((params, output) -> {
+                        ModItems.all().forEach(item -> output.accept(item.get()));
+                        com.xdenside.dinosaurs.ranch.Ranch.items().forEach(item -> output.accept(item.get()));
+                    })
                     .build());
 
     private ModCreativeTabs() {}

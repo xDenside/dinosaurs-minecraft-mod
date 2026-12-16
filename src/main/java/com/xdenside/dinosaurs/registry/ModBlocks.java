@@ -105,7 +105,7 @@ public final class ModBlocks {
                 Species.BRACHIOSAURUS, Species.PTERANODON, Species.TYRANNOSAURUS, Species.GALLIMIMUS,
                 Species.STEGOSAURUS, Species.ALLOSAURUS, Species.PACHYRHINOSAURUS, Species.NANUQSAURUS, Species.DIPLODOCUS, Species.COMPSOGNATHUS,
                 Species.BARYONYX, Species.PROTOCERATOPS, Species.OVIRAPTOR, Species.DILOPHOSAURUS, Species.PACHYCEPHALOSAURUS,
-                Species.SPINOSAURUS, Species.QUETZALCOATLUS)) {
+                Species.SPINOSAURUS, Species.QUETZALCOATLUS, Species.THERIZINOSAURUS, Species.TROODON)) {
             ALL_NESTS.put(species, BLOCKS.registerBlock(species.id() + "_nest", props -> new NestBlock(species, props),
                     () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.ROOTED_DIRT).noOcclusion()));
             ALL_EGGS.put(species, BLOCKS.registerBlock(species.id() + "_egg", props -> new EggBlock(species, props),

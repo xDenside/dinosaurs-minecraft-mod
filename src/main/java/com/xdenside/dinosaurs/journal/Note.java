@@ -16,7 +16,8 @@ public enum Note {
     }
 
     private static final java.util.Set<DinosaurSpecies> BEASTS_ON_FOOT = java.util.Set.of(com.xdenside.dinosaurs.entity.dinosaur.Species.BARYONYX,
-            com.xdenside.dinosaurs.entity.dinosaur.Species.PROTOCERATOPS, com.xdenside.dinosaurs.entity.dinosaur.Species.OVIRAPTOR, com.xdenside.dinosaurs.entity.dinosaur.Species.DILOPHOSAURUS);
+            com.xdenside.dinosaurs.entity.dinosaur.Species.PROTOCERATOPS, com.xdenside.dinosaurs.entity.dinosaur.Species.OVIRAPTOR, com.xdenside.dinosaurs.entity.dinosaur.Species.DILOPHOSAURUS,
+            com.xdenside.dinosaurs.entity.dinosaur.Species.TROODON);
 
     /** Nobody rides a raptor, a compy, an Ichthyosaurus or an Archelon; the sea animals have no nests, and nobody befriends a Mosasaurus. */
     public boolean fits(DinosaurSpecies species) {
@@ -24,7 +25,7 @@ public enum Note {
         if (BEASTS_ON_FOOT.contains(species)) {      // of the swamp, badlands and canyon only the Pachycephalosaurus is ridden
             return this != RIDDEN;
         }
-        if (species == com.xdenside.dinosaurs.entity.dinosaur.Species.SARCOSUCHUS) {     // never won, never a nest anyone finds
+        if (species == com.xdenside.dinosaurs.entity.dinosaur.Species.SARCOSUCHUS || species == com.xdenside.dinosaurs.entity.dinosaur.Species.CARNOTAURUS) {     // never won, never a nest anyone finds
             return this == SEEN;
         }
         return switch (this) {

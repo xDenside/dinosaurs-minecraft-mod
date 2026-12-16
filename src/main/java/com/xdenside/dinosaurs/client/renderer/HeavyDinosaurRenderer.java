@@ -27,7 +27,9 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         } else {
             addLayer(new ClothLayer<>(this, texture.withPath(path -> path.replace(".png", "_cloth.png"))));
         }
+        addLayer(new FlagLayer<>(this, texture.withPath(path -> path.replace(".png", "_alpha.png")), 1, state -> state.alpha));
         addLayer(new ArmourLayer<>(this, texture.withPath(path -> path.replace(".png", "_armour.png"))));
+        addLayer(new FlagLayer<>(this, texture.withPath(path -> path.replace(".png", "_bags.png")), 3, state -> state.bags && state.saddled));      // over the dyed blanket
     }
 
     @Override
@@ -51,6 +53,8 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         state.cloth = dino instanceof CompanionEntity companion ? companion.cloth() : CompanionEntity.UNDYED;
         state.armoured = dino instanceof CompanionEntity companion && companion.isArmoured();
         state.coat = dino instanceof CompanionEntity companion ? companion.coat().tint : -1;
+        state.alpha = dino instanceof CompanionEntity companion && companion.isAlpha();
+        state.bags = dino instanceof CompanionEntity companion && companion.hasBags();
         items.updateForLiving(state.carried, dino.getMainHandItem(), ItemDisplayContext.GROUND, dino);
         state.action = dino.action();
         state.actionTime = dino.actionAnimation.isStarted() ? dino.actionAnimation.getTimeInMillis(state.ageInTicks) / 50F : 0;
@@ -75,7 +79,17 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
     /** Its coat colour, laid over the species texture. */
     @Override
     protected int getModelTint(HeavyRenderState state) {
-        return state.coat;
+        return state.alpha ? net.minecraft.util.ARGB.multiply(state.coat, ALPHA_TINT) : state.coat;
+    }
+
+    /** An alpha is darker than the rest of its kind, a little towards red. */
+    private static final int ALPHA_TINT = 0xFFC4ACA4;
+
+    /** Up close, an alpha's name says what it is. */
+    @Override
+    protected boolean shouldShowName(DinosaurEntity entity, double distanceToCameraSq) {
+        return super.shouldShowName(entity, distanceToCameraSq) || entity instanceof CompanionEntity companion && companion.isAlpha() && !companion.isInvisible()
+                && distanceToCameraSq < 24 * 24 && entity == entityRenderDispatcher.crosshairPickEntity && !net.minecraft.client.Minecraft.getInstance().gui.hud.isHidden() && !entity.isVehicle();
     }
 
     @Override

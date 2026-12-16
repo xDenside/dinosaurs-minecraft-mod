@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "L": "#minecraft:logs"
+  },
+  "pattern": [
+    "N",
+    "L",
+    "L"
+  ],
+  "result": {
+    "id": "dinosaurs:hitching_post"
+  }
+}

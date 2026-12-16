@@ -28,8 +28,8 @@ import net.minecraft.util.Mth;
  */
 public final class JournalScreen extends Screen {
     private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS, Species.DIPLODOCUS, Species.GALLIMIMUS,
-            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.PROTOCERATOPS, Species.PACHYCEPHALOSAURUS, Species.ARCHELON, Species.PLESIOSAURUS, Species.ICHTHYOSAURUS,
-            Species.COMPSOGNATHUS, Species.OVIRAPTOR, Species.VELOCIRAPTOR, Species.DILOPHOSAURUS, Species.PTERANODON, Species.QUETZALCOATLUS, Species.BARYONYX, Species.ALLOSAURUS,
+            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.PROTOCERATOPS, Species.PACHYCEPHALOSAURUS, Species.THERIZINOSAURUS, Species.ARCHELON, Species.PLESIOSAURUS, Species.ICHTHYOSAURUS,
+            Species.COMPSOGNATHUS, Species.OVIRAPTOR, Species.TROODON, Species.VELOCIRAPTOR, Species.DILOPHOSAURUS, Species.PTERANODON, Species.QUETZALCOATLUS, Species.BARYONYX, Species.CARNOTAURUS, Species.ALLOSAURUS,
             Species.NANUQSAURUS, Species.SARCOSUCHUS, Species.MOSASAURUS, Species.SPINOSAURUS, Species.TYRANNOSAURUS);
     private static final Identifier BOOK = DinosaursMod.id("textures/gui/journal/book.png");
     private static final int WIDTH = 320;
@@ -47,7 +47,8 @@ public final class JournalScreen extends Screen {
     private static final int PLACES = FIRST + ORDER.size();    // after the animals
     private static final int LOOSE = PLACES + 2;
     private static final int LAST = LOOSE + 1;
-    private static final int ROW = 8;
+    /** Eight pixels a line while the contents fit; a little closer once the list would run into the page buttons. */
+    private static final int ROW = ORDER.size() + 2 <= (HEIGHT - 14 - (TOP + 108)) / 8 + 20 ? 8 : 7;
     private static final int FOSSILS = 4;   // fossils and the old map
     private static final int LIST = TOP + 108;      // where the contents start on the left page; they go on at the top of the right one
     private static final int LIST_LEFT = (HEIGHT - 14 - LIST) / ROW;

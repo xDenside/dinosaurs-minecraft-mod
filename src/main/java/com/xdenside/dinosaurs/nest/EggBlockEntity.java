@@ -33,6 +33,8 @@ public class EggBlockEntity extends BlockEntity {
     /** The parents' coats, or -1 for an egg found in the wild. */
     private int mother = -1;
     private int father = -1;
+    /** Brought back in the fossil lab: a better chance of a rare coat. */
+    private boolean lab;
 
     /** Puts a fresh egg on free ground next to a parent; returns where, or null when there was no room. */
     public static @org.jspecify.annotations.Nullable BlockPos lay(ServerLevel level, BlockPos near, float width, com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies species,
@@ -64,20 +66,47 @@ public class EggBlockEntity extends BlockEntity {
         super(ModBlocks.EGG_ENTITY.get(), pos, state);
     }
 
-    /** Something burning or glowing hot within three blocks. */
+    /** Something burning or glowing hot within three blocks, or a heat lamp within three blocks, above or below too. */
     public static boolean warm(Level level, BlockPos pos) {
         return BlockPos.betweenClosedStream(pos.offset(-3, -2, -3), pos.offset(3, 2, 3)).anyMatch(near -> {
             BlockState state = level.getBlockState(near);
             return state.is(WARMS) && (!state.hasProperty(BlockStateProperties.LIT) || state.getValue(BlockStateProperties.LIT));
-        });
+        }) || com.xdenside.dinosaurs.ranch.HeatLampBlock.near(level, pos);
     }
 
-    private static int needed() {
+    public static int needed() {
         return Math.max(3, (int) (DinoConfig.HATCH_MINUTES.get() * 60));
     }
 
     public int minutesLeft() {
         return Math.max(1, Mth.ceil((needed() - warmSeconds) / 60F));
+    }
+
+    /** Takes the parents' coats (and the lab mark) from an egg item; see {@link #toItem}. */
+    public void fromItem(net.minecraft.world.item.ItemStack stack) {
+        net.minecraft.nbt.CompoundTag tag = stack.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY).copyTag();
+        mother = tag.getIntOr("Mother", -1);
+        father = tag.getIntOr("Father", -1);
+        lab = tag.getBooleanOr("Lab", false);
+        setChanged();
+    }
+
+    /** Writes the parents' coats and the lab mark on an egg item, so they are not lost when the egg is picked up and put down again. */
+    public static void toItem(net.minecraft.world.item.ItemStack stack, int mother, int father, boolean lab) {
+        if (mother < 0 && father < 0 && !lab) {
+            return;
+        }
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, stack, tag -> {
+            tag.putInt("Mother", mother);
+            tag.putInt("Father", father);
+            if (lab) {
+                tag.putBoolean("Lab", true);
+            }
+        });
+    }
+
+    public void toItem(net.minecraft.world.item.ItemStack stack) {
+        toItem(stack, mother, father, lab);
     }
 
     /** For tests. */
@@ -111,12 +140,19 @@ public class EggBlockEntity extends BlockEntity {
     }
 
     private static void hatch(ServerLevel level, BlockPos pos, BlockState state) {
-        com.xdenside.dinosaurs.entity.dinosaur.Coat coat = level.getBlockEntity(pos) instanceof EggBlockEntity found
-                ? com.xdenside.dinosaurs.entity.dinosaur.Coat.hatch(found.mother, found.father, level.getRandom()) : com.xdenside.dinosaurs.entity.dinosaur.Coat.wild(level.getRandom());
+        EggBlockEntity found = level.getBlockEntity(pos) instanceof EggBlockEntity egg ? egg : null;
         shell(level, pos, state, 40);
         level.removeBlock(pos, false);
+        if (state.getBlock() instanceof EggBlock egg) {
+            hatchAt(level, pos, egg.species(), found == null ? -1 : found.mother, found == null ? -1 : found.father, found != null && found.lab);
+        }
+    }
+
+    /** A hatchling of that kind steps out at pos, coloured after its parents, and takes the nearest player for its family. */
+    public static @org.jspecify.annotations.Nullable CompanionEntity hatchAt(ServerLevel level, BlockPos pos, com.xdenside.dinosaurs.entity.dinosaur.DinosaurSpecies species, int mother, int father, boolean lab) {
+        com.xdenside.dinosaurs.entity.dinosaur.Coat coat = com.xdenside.dinosaurs.entity.dinosaur.Coat.hatch(mother, father, lab, level.getRandom());
         level.playSound(null, pos, SoundEvents.SNIFFER_EGG_HATCH, SoundSource.BLOCKS, 0.9F, 0.8F);
-        if (state.getBlock() instanceof EggBlock egg && ModEntities.DINOSAURS.get(egg.species()).get().create(level, EntitySpawnReason.BREEDING) instanceof CompanionEntity baby) {
+        if (ModEntities.DINOSAURS.get(species).get().create(level, EntitySpawnReason.BREEDING) instanceof CompanionEntity baby) {
             Player family = level.getNearestPlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, FAMILY_RANGE, p -> !p.isSpectator());
             float yaw = family == null ? level.getRandom().nextFloat() * 360
                     : (float) Math.toDegrees(Math.atan2(pos.getX() + 0.5 - family.getX(), family.getZ() - pos.getZ() - 0.5));
@@ -128,12 +164,20 @@ public class EggBlockEntity extends BlockEntity {
             baby.playAmbientSound();
             if (family != null) {
                 baby.bond().tell(family, "hatched", net.minecraft.ChatFormatting.GREEN);
+                if (family instanceof net.minecraft.server.level.ServerPlayer near) {
+                    com.xdenside.dinosaurs.journal.Achievements.award(near, "hatchling");
+                    if (coat.rare) {
+                        com.xdenside.dinosaurs.journal.Achievements.award(near, "rare_coat");
+                    }
+                }
                 if (coat.rare) {
                     family.sendSystemMessage(net.minecraft.network.chat.Component.translatable("bond.dinosaurs.rare_coat", baby.getDisplayName(),
                             net.minecraft.network.chat.Component.translatable(coat.key())).withStyle(net.minecraft.ChatFormatting.GOLD));
                 }
             }
+            return baby;
         }
+        return null;
     }
 
     @Override
@@ -142,6 +186,7 @@ public class EggBlockEntity extends BlockEntity {
         output.putInt("Mother", mother);
         output.putInt("Father", father);
         output.putInt("WarmSeconds", warmSeconds);
+        output.putBoolean("Lab", lab);
     }
 
     @Override
@@ -150,5 +195,6 @@ public class EggBlockEntity extends BlockEntity {
         mother = input.getIntOr("Mother", -1);
         father = input.getIntOr("Father", -1);
         warmSeconds = input.getIntOr("WarmSeconds", 0);
+        lab = input.getBooleanOr("Lab", false);
     }
 }

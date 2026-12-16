@@ -1,0 +1,630 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "dinosaurs:block/incubator"
+      }
+    },
+    {
+      "when": {
+        "egg": "1",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/triceratops_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "1",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/triceratops_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "1",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/triceratops_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "2",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/parasaurolophus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "2",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/parasaurolophus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "2",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/parasaurolophus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "3",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/ankylosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "3",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/ankylosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "3",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/ankylosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "4",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/velociraptor_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "4",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/velociraptor_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "4",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/velociraptor_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "5",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/brachiosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "5",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/brachiosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "5",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/brachiosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "6",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pteranodon_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "6",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pteranodon_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "6",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pteranodon_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "7",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/tyrannosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "7",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/tyrannosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "7",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/tyrannosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "8",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/gallimimus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "8",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/gallimimus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "8",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/gallimimus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "9",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/stegosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "9",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/stegosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "9",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/stegosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "10",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/allosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "10",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/allosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "10",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/allosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "11",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pachyrhinosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "11",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pachyrhinosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "11",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pachyrhinosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "12",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nanuqsaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "12",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nanuqsaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "12",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/nanuqsaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "13",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/diplodocus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "13",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/diplodocus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "13",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/diplodocus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "14",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/compsognathus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "14",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/compsognathus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "14",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/compsognathus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "15",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/baryonyx_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "15",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/baryonyx_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "15",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/baryonyx_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "16",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/protoceratops_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "16",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/protoceratops_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "16",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/protoceratops_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "17",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/oviraptor_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "17",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/oviraptor_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "17",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/oviraptor_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "18",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/dilophosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "18",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/dilophosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "18",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/dilophosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "19",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pachycephalosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "19",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pachycephalosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "19",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/pachycephalosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "20",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/spinosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "20",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/spinosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "20",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/spinosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "21",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/quetzalcoatlus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "21",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/quetzalcoatlus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "21",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/quetzalcoatlus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "22",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/therizinosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "22",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/therizinosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "22",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/therizinosaurus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "23",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/troodon_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "23",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/troodon_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "23",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/troodon_egg_hatching"
+      }
+    }
+  ]
+}

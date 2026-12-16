@@ -1,0 +1,27 @@
+{
+  "parent": "dinosaurs:field_notes",
+  "display": {
+    "icon": {
+      "id": "dinosaurs:giant_leaf"
+    },
+    "title": {
+      "translate": "advancement.dinosaurs.new_friend"
+    },
+    "description": {
+      "translate": "advancement.dinosaurs.new_friend.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

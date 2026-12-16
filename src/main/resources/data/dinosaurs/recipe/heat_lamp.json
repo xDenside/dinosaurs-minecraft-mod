@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "N": "minecraft:iron_nugget",
+    "B": "minecraft:bone",
+    "C": "#minecraft:coals"
+  },
+  "pattern": [
+    " N ",
+    "BCB",
+    "NBN"
+  ],
+  "result": {
+    "id": "dinosaurs:heat_lamp"
+  }
+}

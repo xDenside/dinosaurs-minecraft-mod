@@ -4,6 +4,10 @@
     "dinosaurs:redwood_wood",
     "dinosaurs:araucaria_log",
     "dinosaurs:araucaria_wood",
-    "dinosaurs:trough"
+    "dinosaurs:trough",
+    "dinosaurs:incubator",
+    "dinosaurs:fossil_lab",
+    "dinosaurs:paddock_gate",
+    "dinosaurs:hitching_post"
   ]
 }

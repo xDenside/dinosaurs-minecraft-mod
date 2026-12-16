@@ -30,7 +30,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** An animal that can join the players. What it thinks of them is kept in its {@link Bond}. */
-public abstract class CompanionEntity extends HeavyDinosaurEntity {
+public abstract class CompanionEntity extends HeavyDinosaurEntity implements net.minecraft.world.entity.HasCustomInventoryScreen {
     private static final EntityDataAccessor<Float> TRUST = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> TAME = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SADDLED = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
@@ -39,6 +39,20 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     private static final EntityDataAccessor<Integer> ORDER = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> ARMOURED = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> COAT = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> ALPHA = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BAGS = SynchedEntityData.defineId(CompanionEntity.class, EntityDataSerializers.BOOLEAN);
+
+    /** How many wild hunters in a hundred come out as an alpha. */
+    public static final float ALPHA_CHANCE = 0.03F;
+    private static final net.minecraft.resources.Identifier ALPHA_BOOST = com.xdenside.dinosaurs.DinosaursMod.id("alpha");
+    /** What an alpha leaves on top of twice the usual drops. */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> ALPHA_LOOT =
+            net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, com.xdenside.dinosaurs.DinosaursMod.id("entities/alpha"));
+    /** The kinds big enough to carry saddlebags; tools/dinos/dinokit.py paints bags for the same list. The Brachiosaurus has its own big chest. */
+    private static final java.util.Set<DinosaurSpecies> BAGGED = java.util.Set.of(Species.TRICERATOPS, Species.PACHYRHINOSAURUS, Species.PARASAUROLOPHUS,
+            Species.DIPLODOCUS, Species.STEGOSAURUS, Species.ANKYLOSAURUS, Species.TYRANNOSAURUS, Species.SPINOSAURUS, Species.ALLOSAURUS, Species.NANUQSAURUS,
+            Species.THERIZINOSAURUS);
+    public static final int BAG_SLOTS = 18;
 
     public static final int UNDYED = -1;
     public static final int LONGEST_NAME = 32;
@@ -46,6 +60,12 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     public static java.util.function.Consumer<CompanionEntity> namer = dino -> {};
 
     private final Bond bond = new Bond(this);
+    private final net.minecraft.world.SimpleContainer bags = new net.minecraft.world.SimpleContainer(BAG_SLOTS) {
+        @Override
+        public boolean stillValid(Player player) {
+            return isAlive() && hasBags() && player.distanceTo(CompanionEntity.this) < 8 + getBbWidth();
+        }
+    };
 
     protected CompanionEntity(EntityType<? extends DinosaurEntity> type, Level level) {
         super(type, level);
@@ -61,6 +81,8 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         builder.define(ORDER, 0);
         builder.define(COAT, 0);
         builder.define(ARMOURED, false);
+        builder.define(ALPHA, false);
+        builder.define(BAGS, false);
     }
 
     public Bond bond() {
@@ -104,7 +126,7 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         return Bond.Order.values()[entityData.get(ORDER)];
     }
 
-    void setOrder(Bond.Order order) {
+    public void setOrder(Bond.Order order) {
         entityData.set(ORDER, order.ordinal());
     }
 
@@ -142,6 +164,9 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
                 if (bond.adult()) {
                     setArmoured(true);
                     held.consume(1, player);
+                    if (player instanceof net.minecraft.server.level.ServerPlayer armourer) {
+                        com.xdenside.dinosaurs.journal.Achievements.award(armourer, "bone_armour");
+                    }
                     playSound(SoundEvents.ARMOR_EQUIP_WOLF.value(), 0.8F, 0.7F);
                 } else {
                     bond.tell(player, "too_young", ChatFormatting.GRAY);
@@ -160,6 +185,144 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         return false;
     }
 
+    // --- alphas -------------------------------------------------------------------------------------------------------
+
+    /** The hunters: now and then a wild one grows bigger and meaner than the rest. tools/dinos/dinokit.py paints scars for the same kinds. */
+    public static boolean alphaKind(DinosaurSpecies species) {
+        BehaviorClass kind = species.behaviorClass();
+        return kind == BehaviorClass.APEX_PREDATOR || kind == BehaviorClass.PACK_HUNTER || kind == BehaviorClass.SKIRMISHER;
+    }
+
+    /** A rare wild one: a quarter bigger, twice the health, half again the bite. Never tamed, never wanders off. */
+    public boolean isAlpha() {
+        return entityData.get(ALPHA);
+    }
+
+    /** Sets the flag and the strength that goes with it; leaves its health alone. */
+    public void setAlpha(boolean alpha) {
+        alpha &= alphaKind(species());
+        entityData.set(ALPHA, alpha);
+        boost(Attributes.SCALE, 0.25, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE, alpha);
+        boost(Attributes.MAX_HEALTH, 1.0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE, alpha);
+        boost(Attributes.ATTACK_DAMAGE, 0.5, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE, alpha);
+        boost(Attributes.KNOCKBACK_RESISTANCE, 0.5, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE, alpha);
+        if (alpha) {
+            setPersistenceRequired();
+        }
+        if (getHealth() > getMaxHealth()) {
+            setHealth(getMaxHealth());
+        }
+    }
+
+    private void boost(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute, double amount,
+                       net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation operation, boolean on) {
+        var instance = getAttribute(attribute);
+        if (instance != null) {
+            instance.removeModifier(ALPHA_BOOST);
+            if (on) {
+                instance.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(ALPHA_BOOST, amount, operation));
+            }
+        }
+    }
+
+    /**
+     * Only a grown wild hunter that the world itself put there can be an alpha: never one from an egg, a spawn egg or a
+     * command (a command can still ask for one with {@code Alpha:1b}).
+     * @return whether it became one
+     */
+    public boolean rollAlpha(net.minecraft.world.entity.EntitySpawnReason reason, float chance) {
+        boolean wild = reason == net.minecraft.world.entity.EntitySpawnReason.NATURAL || reason == net.minecraft.world.entity.EntitySpawnReason.CHUNK_GENERATION;
+        if (!wild || isTame() || young() || !alphaKind(species()) || random.nextFloat() >= chance) {
+            return false;
+        }
+        setAlpha(true);
+        setHealth(getMaxHealth());
+        return true;
+    }
+
+    @Override
+    protected net.minecraft.network.chat.Component getTypeName() {
+        return isAlpha() ? net.minecraft.network.chat.Component.translatable("entity.dinosaurs.alpha", super.getTypeName()) : super.getTypeName();
+    }
+
+    /** Twice the usual, and a tooth to show for it. */
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
+        super.dropFromLootTable(level, source, playerKilled);
+        if (isAlpha()) {
+            super.dropFromLootTable(level, source, playerKilled);
+            dropFromLootTable(level, source, playerKilled, ALPHA_LOOT);
+        }
+    }
+
+    // --- saddlebags --------------------------------------------------------------------------------------------------
+
+    public static boolean bagsFit(DinosaurSpecies species) {
+        return BAGGED.contains(species);
+    }
+
+    public boolean hasBags() {
+        return entityData.get(BAGS);
+    }
+
+    public void setBags(boolean bags) {
+        entityData.set(BAGS, bags && bagsFit(species()));
+    }
+
+    /** What is in the bags; 18 places. */
+    public net.minecraft.world.SimpleContainer bags() {
+        return bags;
+    }
+
+    /** Whether the inventory key opens something of its own for a rider; otherwise the rider gets their own inventory. */
+    public boolean hasCustomInventory() {
+        return hasBags();
+    }
+
+    /** A rider pressed the inventory key. */
+    @Override
+    public void openCustomInventoryScreen(Player player) {
+        if (!level().isClientSide() && hasBags() && hasPassenger(player)) {
+            player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, who) -> new net.minecraft.world.inventory.ChestMenu(
+                    net.minecraft.world.inventory.MenuType.GENERIC_9x2, id, inventory, bags, 2),
+                    net.minecraft.network.chat.Component.translatable("container.dinosaurs.saddlebags", getDisplayName())));
+        }
+    }
+
+    /** Saddlebags go on over the saddle of a big tame one and come off with shears (after the armour, before the saddle). */
+    private boolean bagging(Player player, ItemStack held) {
+        if (held.is(ModItems.SADDLEBAGS.get()) && !hasBags()) {
+            if (!level().isClientSide()) {
+                if (!bagsFit(species())) {
+                    bond.tell(player, "bags_too_small", ChatFormatting.GRAY);
+                } else if (!isSaddled()) {
+                    bond.tell(player, "bags_need_saddle", ChatFormatting.GRAY);
+                } else {
+                    setBags(true);
+                    held.consume(1, player);
+                    playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.8F, 0.8F);
+                }
+            }
+            return true;
+        }
+        if (held.is(Items.SHEARS) && hasBags() && !isVehicle()) {
+            if (level() instanceof ServerLevel level) {
+                dropBags(level);
+                playSound(SoundEvents.SADDLE_UNEQUIP.value(), 0.8F, 0.9F);
+            }
+            return true;
+        }
+        return false;
+    }
+
+    /** Drops the bags and everything in them. */
+    protected void dropBags(ServerLevel level) {
+        setBags(false);
+        net.minecraft.world.Containers.dropContents(level, this, bags);
+        bags.clearContent();
+        spawnAtLocation(level, new ItemStack(ModItems.SADDLEBAGS.get()));
+    }
+
     public Coat coat() {
         return Coat.of(entityData.get(COAT));
     }
@@ -175,7 +338,9 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         if (reason != net.minecraft.world.entity.EntitySpawnReason.BREEDING) {
             setCoat(Coat.wild(random));
         }
-        return super.finalizeSpawn(level, difficulty, reason, group);
+        var result = super.finalizeSpawn(level, difficulty, reason, group);
+        rollAlpha(reason, ALPHA_CHANCE);
+        return result;
     }
 
     public float adultSize() {
@@ -218,7 +383,7 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         if (held.getItem() instanceof com.xdenside.dinosaurs.cart.CartItem) {       // the cart hitches itself
             return InteractionResult.PASS;
         }
-        boolean food = bond.likes(held) && (isTame() || canBeWon());
+        boolean food = bond.likes(held) && (isTame() || canBeWon() && !isAlpha());
         if (!food && (!isTame() || hand == InteractionHand.OFF_HAND)) {
             return super.mobInteract(player, hand);
         }
@@ -229,6 +394,9 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
             return InteractionResult.SUCCESS;
         }
         if (!food && armoury(player, held)) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!food && bagging(player, held)) {
             return InteractionResult.SUCCESS;
         }
         if (!food && seats() > 0 && saddlery(player, held)) {
@@ -267,6 +435,11 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     public void die(DamageSource source) {
         if (isTame() && !isRemoved() && level() instanceof ServerLevel level) {
             level.getServer().getPlayerList().broadcastSystemMessage(getCombatTracker().getDeathMessage(), false);
+        }
+        if (isAlpha() && !isRemoved() && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer && level() instanceof ServerLevel level) {
+            // whoever fought beside them gets it too
+            level.getEntitiesOfClass(net.minecraft.server.level.ServerPlayer.class, getBoundingBox().inflate(48))
+                    .forEach(player -> com.xdenside.dinosaurs.journal.Achievements.award(player, "alpha_slayer"));
         }
         super.die(source);
     }
@@ -351,6 +524,9 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
 
     /** Drops the saddle and whatever was on it. */
     protected void unsaddle(ServerLevel level) {
+        if (hasBags()) {
+            dropBags(level);
+        }
         ItemStack saddle = new ItemStack(ModItems.DINOSAUR_SADDLE.get());
         if (cloth() != UNDYED) {
             saddle.set(DataComponents.DYED_COLOR, new DyedItemColor(cloth()));
@@ -389,6 +565,9 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
     @Override
     protected void dropEquipment(ServerLevel level) {
         super.dropEquipment(level);
+        if (hasBags()) {
+            dropBags(level);
+        }
         if (isSaddled()) {
             unsaddle(level);
         }
@@ -423,6 +602,9 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         bond.save(output);
         output.putInt("Coat", coat().ordinal());
         output.putBoolean("Armoured", isArmoured());
+        output.putBoolean("Alpha", isAlpha());
+        output.putBoolean("Bags", hasBags());
+        net.minecraft.world.ContainerHelper.saveAllItems(output.child("Saddlebags"), bags.getItems());
     }
 
     @Override
@@ -431,6 +613,14 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity {
         bond.load(input);
         setCoat(Coat.of(input.getIntOr("Coat", 0)));
         setArmoured(input.getBooleanOr("Armoured", false));
+        boolean grown = getAttribute(Attributes.MAX_HEALTH).hasModifier(ALPHA_BOOST);
+        setAlpha(input.getBooleanOr("Alpha", false));
+        if (isAlpha() && !grown) {
+            setHealth(getMaxHealth());      // made one by a command: starts at full strength
+        }
+        setBags(input.getBooleanOr("Bags", false));
+        bags.clearContent();
+        net.minecraft.world.ContainerHelper.loadAllItems(input.childOrEmpty("Saddlebags"), bags.getItems());
     }
 
     protected void fling(LivingEntity other, double speed, double up) {

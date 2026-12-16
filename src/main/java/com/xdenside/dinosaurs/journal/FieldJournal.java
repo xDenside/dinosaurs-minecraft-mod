@@ -217,6 +217,9 @@ public final class FieldJournal extends SavedData {
             note(player, mount.species(), Note.RIDDEN);
         }
         JournalNotes known = of(player.level()).notes;
+        if (player.tickCount % 40 == 0) {
+            Achievements.sync(player, known);
+        }
         lookAround(player, known);
         if (player.pick(14, 1, false) instanceof BlockHitResult hit && player.level().getBlockState(hit.getBlockPos()).getBlock() instanceof NestBlock nest) {
             note(player, nest.species(), Note.NEST);

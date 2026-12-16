@@ -1,0 +1,69 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd time set 3000
+hud off
+wait 40
+cmd gamemode spectator @a
+land SWAMP 1 4 15
+wait 200
+herd baryonyx 3
+herd sarcosuchus 2
+herd spinosaurus 1
+wait 400
+states
+near spinosaurus 12 60 3
+wait 10
+shot ck_swamp_spino
+near baryonyx 8 70 1.5
+wait 10
+shot ck_swamp_bary
+near sarcosuchus 8 50 2
+wait 10
+shot ck_swamp_sarco
+wait 400
+states
+near baryonyx 9 120 2
+wait 10
+shot ck_swamp_later
+land BADLANDS 1 4 15
+wait 200
+herd protoceratops 5
+herd oviraptor 3
+herd quetzalcoatlus 1
+wait 400
+states
+near protoceratops 9 60 2
+wait 10
+shot ck_bad_proto
+near oviraptor 7 70 1.5
+wait 10
+shot ck_bad_ovi
+near quetzalcoatlus 14 60 3
+wait 10
+shot ck_bad_quetz
+land CANYON 1 4 15
+wait 200
+herd pachycephalosaurus 5
+herd dilophosaurus 3
+wait 400
+states
+near pachycephalosaurus 9 60 2
+wait 10
+shot ck_can_pachy
+near dilophosaurus 7 60 1.5
+wait 10
+shot ck_can_dilo
+land GROVE 1 8 15
+wait 200
+cmd weather thunder
+cmd execute as @a at @s run summon lightning_bolt ~10 ~ ~10
+wait 6
+shot ck_storm_bolt
+cmd execute as @a at @s run summon lightning_bolt ~-14 ~ ~6
+cmd execute as @a at @s run summon lightning_bolt ~4 ~ ~-16
+wait 100
+shot ck_storm_fire
+wait 300
+shot ck_storm_after
+count

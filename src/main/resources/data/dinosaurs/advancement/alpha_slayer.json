@@ -1,0 +1,27 @@
+{
+  "parent": "dinosaurs:field_notes",
+  "display": {
+    "icon": {
+      "id": "dinosaurs:alpha_tooth"
+    },
+    "title": {
+      "translate": "advancement.dinosaurs.alpha_slayer"
+    },
+    "description": {
+      "translate": "advancement.dinosaurs.alpha_slayer.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

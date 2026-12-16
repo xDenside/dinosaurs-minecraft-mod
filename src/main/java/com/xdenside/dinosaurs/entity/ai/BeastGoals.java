@@ -55,6 +55,9 @@ final class BeastGoals {
                 butter.goalSelector.addGoal(3, new Spar(butter));
             }
             case ProtoceratopsEntity grazer -> BehaviorGoals.addHerdGoals(grazer);
+            case com.xdenside.dinosaurs.entity.dinosaur.TherizinosaurusEntity giant -> NewKindGoals.therizinosaurus(giant);
+            case com.xdenside.dinosaurs.entity.dinosaur.TroodonEntity sneak -> NewKindGoals.troodon(sneak);
+            case com.xdenside.dinosaurs.entity.dinosaur.CarnotaurusEntity bull -> NewKindGoals.carnotaurus(bull);
             default -> {
                 return false;
             }

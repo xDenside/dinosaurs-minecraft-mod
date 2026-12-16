@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "age=0,big=true,facing=north": {
+      "model": "dinosaurs:block/track_big_0"
+    },
+    "age=0,big=true,facing=east": {
+      "model": "dinosaurs:block/track_big_0",
+      "y": 90
+    },
+    "age=0,big=true,facing=south": {
+      "model": "dinosaurs:block/track_big_0",
+      "y": 180
+    },
+    "age=0,big=true,facing=west": {
+      "model": "dinosaurs:block/track_big_0",
+      "y": 270
+    },
+    "age=1,big=true,facing=north": {
+      "model": "dinosaurs:block/track_big_1"
+    },
+    "age=1,big=true,facing=east": {
+      "model": "dinosaurs:block/track_big_1",
+      "y": 90
+    },
+    "age=1,big=true,facing=south": {
+      "model": "dinosaurs:block/track_big_1",
+      "y": 180
+    },
+    "age=1,big=true,facing=west": {
+      "model": "dinosaurs:block/track_big_1",
+      "y": 270
+    },
+    "age=2,big=true,facing=north": {
+      "model": "dinosaurs:block/track_big_2"
+    },
+    "age=2,big=true,facing=east": {
+      "model": "dinosaurs:block/track_big_2",
+      "y": 90
+    },
+    "age=2,big=true,facing=south": {
+      "model": "dinosaurs:block/track_big_2",
+      "y": 180
+    },
+    "age=2,big=true,facing=west": {
+      "model": "dinosaurs:block/track_big_2",
+      "y": 270
+    },
+    "age=0,big=false,facing=north": {
+      "model": "dinosaurs:block/track_small_0"
+    },
+    "age=0,big=false,facing=east": {
+      "model": "dinosaurs:block/track_small_0",
+      "y": 90
+    },
+    "age=0,big=false,facing=south": {
+      "model": "dinosaurs:block/track_small_0",
+      "y": 180
+    },
+    "age=0,big=false,facing=west": {
+      "model": "dinosaurs:block/track_small_0",
+      "y": 270
+    },
+    "age=1,big=false,facing=north": {
+      "model": "dinosaurs:block/track_small_1"
+    },
+    "age=1,big=false,facing=east": {
+      "model": "dinosaurs:block/track_small_1",
+      "y": 90
+    },
+    "age=1,big=false,facing=south": {
+      "model": "dinosaurs:block/track_small_1",
+      "y": 180
+    },
+    "age=1,big=false,facing=west": {
+      "model": "dinosaurs:block/track_small_1",
+      "y": 270
+    },
+    "age=2,big=false,facing=north": {
+      "model": "dinosaurs:block/track_small_2"
+    },
+    "age=2,big=false,facing=east": {
+      "model": "dinosaurs:block/track_small_2",
+      "y": 90
+    },
+    "age=2,big=false,facing=south": {
+      "model": "dinosaurs:block/track_small_2",
+      "y": 180
+    },
+    "age=2,big=false,facing=west": {
+      "model": "dinosaurs:block/track_small_2",
+      "y": 270
+    }
+  }
+}

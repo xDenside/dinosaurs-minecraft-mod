@@ -1,0 +1,27 @@
+{
+  "display": {
+    "icon": {
+      "id": "dinosaurs:field_journal"
+    },
+    "title": {
+      "translate": "advancement.dinosaurs.field_notes"
+    },
+    "description": {
+      "translate": "advancement.dinosaurs.field_notes.desc"
+    },
+    "frame": "task",
+    "show_toast": false,
+    "announce_to_chat": false,
+    "background": "dinosaurs:block/banded_limestone"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

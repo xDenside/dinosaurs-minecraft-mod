@@ -1,0 +1,80 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -40 150 -30 70 150 30 grass_block
+cmd fill -40 151 -30 70 170 30 air
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode spectator @a
+# the hatchery: two incubators, a standing heat lamp by a nest egg, a lamp hung over another
+cmd setblock 0 151 0 dinosaurs:incubator[egg=1,cracks=1]
+cmd setblock 2 151 0 dinosaurs:incubator[egg=4,cracks=0]
+cmd setblock 4 151 1 dinosaurs:heat_lamp[hanging=false]
+cmd setblock 5 151 0 dinosaurs:triceratops_egg
+cmd setblock 7 151 0 mangrove_fence
+cmd setblock 7 152 0 mangrove_fence
+cmd setblock 10 151 0 mangrove_fence
+cmd setblock 10 152 0 mangrove_fence
+cmd fill 7 153 0 10 153 0 mangrove_slab
+cmd setblock 8 152 0 dinosaurs:heat_lamp[hanging=true]
+cmd setblock 8 151 0 dinosaurs:velociraptor_egg[hatch=1]
+cmd setblock 9 151 0 dinosaurs:parasaurolophus_egg
+# the fossil lab with a skull, amber and a bone block on it, and a skull on the ground
+cmd setblock 20 151 0 dinosaurs:fossil_lab[facing=south,skull=true,amber=true,bone=true,working=true]
+cmd setblock 22 151 0 dinosaurs:fossil_lab[facing=south]
+cmd setblock 18 151 0 dinosaurs:triceratops_skull[facing=south]
+# the paddock gate in a fence line, facing south: left is east
+cmd fill -29 151 0 -23 151 0 mangrove_fence[east=true,west=true]
+cmd fill -19 151 0 -13 151 0 mangrove_fence[east=true,west=true]
+cmd setblock -21 151 0 dinosaurs:paddock_gate[facing=south,part=middle]
+cmd setblock -20 151 0 dinosaurs:paddock_gate[facing=south,part=left]
+cmd setblock -22 151 0 dinosaurs:paddock_gate[facing=south,part=right]
+# the hitching post with a fence beside it and a Triceratops tied to it
+cmd setblock 0 151 20 dinosaurs:hitching_post
+cmd fill -5 151 20 -1 151 20 mangrove_fence[east=true,west=true]
+cmd summon dinosaurs:triceratops 3.8 151 20.5 {NoAI:1b,Tame:1b,Saddled:1b,Rotation:[90f,0f],leash:[I;0,151,20]}
+# a lake with a Spinosaurus towing the canoe, a Velociraptor aboard
+cmd fill 39 146 -13 67 150 13 stone
+cmd fill 40 147 -12 66 150 12 water
+cmd summon dinosaurs:spinosaurus 58 148.2 0 {NoAI:1b,NoGravity:1b,Tame:1b,Rotation:[-90f,0f],UUID:[I;1,2,3,4]}
+cmd summon dinosaurs:dugout_canoe 50 150.5 0 {Rotation:[-90f,0f],Puller:"00000001-0000-0002-0000-000300000004",Passengers:[{id:"dinosaurs:velociraptor",NoAI:1b,Tame:1b}]}
+wait 60
+states
+cmd tp @a 0.5 151.8 3.8 facing 3 151.4 0.5
+wait 10
+shot ranch_hatchery
+cmd tp @a 8.5 151.6 3.4 facing 8.5 151.6 0.5
+wait 5
+shot ranch_heat_lamp
+cmd tp @a 21.3 151.8 2.6 facing 20.5 151.5 0.5
+wait 5
+shot ranch_lab
+cmd tp @a -19 152.5 6 facing -21 151.4 0.5
+wait 5
+shot ranch_gate_closed
+cmd gamemode creative @a
+cmd tp @a -21.5 151 3.5 facing -21.5 151.5 0.5
+wait 5
+use -22 151 0
+wait 5
+cmd gamemode spectator @a
+cmd summon dinosaurs:triceratops -20.5 151 0.6 {NoAI:1b,Tame:1b,Rotation:[20f,0f]}
+wait 10
+cmd tp @a -24.5 153.2 7.5 facing -20.5 151.6 0.5
+wait 5
+shot ranch_gate_open
+cmd tp @a 1.5 152.6 27.5 facing 1.8 151.8 20.5
+wait 5
+shot ranch_post
+cmd tp @a 53 152.5 12 facing 53 150 0
+wait 10
+shot ranch_canoe
+cmd tp @a 47.5 151.5 4.5 facing 50 150.6 0
+wait 5
+shot ranch_canoe_near

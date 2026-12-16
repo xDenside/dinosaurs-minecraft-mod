@@ -37,6 +37,11 @@ public enum Coat {
         return random.nextInt(5) == 0 ? values()[1 + random.nextInt(4)] : USUAL;
     }
 
+    /** A hatchling from an egg brought back in the fossil lab: one in five comes out in a rare coat. */
+    public static Coat hatch(int mother, int father, boolean lab, RandomSource random) {
+        return lab && random.nextInt(5) == 0 ? values()[5 + random.nextInt(3)] : hatch(mother, father, random);
+    }
+
     /** A hatchling from two tame parents: often like one of them, sometimes something new, now and then something rare. */
     public static Coat hatch(int mother, int father, RandomSource random) {
         if (mother < 0 || father < 0) {

@@ -1,0 +1,66 @@
+seed 1
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd weather clear
+cmd time set 4000
+hud off
+cmd gamemode spectator @a
+site 40 30 40 DIG
+wait 400
+site 14 12 -14 DIG
+wait 60
+shot ds_swamp_air
+site 9 4 8 DIG
+wait 30
+shot ds_swamp
+site -8 3 -9 DIG
+wait 20
+shot ds_swamp2
+land BADLANDS 1 12 12
+wait 300
+build DIG
+wait 20
+built 13 11 -13
+wait 40
+shot ds_badlands_air
+built -9 4 8
+wait 20
+shot ds_badlands
+built 3 0 -2
+wait 20
+shot ds_badlands_trench
+land CANYON 1 12 12
+wait 300
+build DIG
+wait 20
+built -13 11 13
+wait 40
+shot ds_canyon_air
+built 9 4 -9
+wait 20
+shot ds_canyon
+built 11 3 1
+cmd gamemode survival @a
+cmd effect give @a resistance 600 4 true
+cmd effect give @a saturation 600 1 true
+hud on
+cmd item replace entity @a weapon.mainhand with dinosaurs:fossil_map
+wait 40
+shot ds_item
+sling on
+wait 4
+sling off
+wait 60
+cmd execute as @p at @s run tp @s ~ ~ ~ ~ 55
+wait 40
+shot ds_map
+hud off
+cmd gamemode spectator @a
+cross 9 9 9
+wait 300
+cross 4 3 4
+wait 40
+shot ds_cross
+cross -2 2 3
+wait 20
+shot ds_cross2

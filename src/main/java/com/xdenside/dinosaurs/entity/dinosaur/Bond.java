@@ -76,6 +76,16 @@ public final class Bond {
         return dino.isTame() && dino.level().getGameTime() - fedAt > HUNGRY_AFTER;
     }
 
+    /** Tied at a hitching post: the time since its last meal stands still. */
+    public void holdHunger(int ticks) {
+        fedAt = Math.min(fedAt + ticks, dino.level().getGameTime());
+    }
+
+    /** Ticks since its last meal. */
+    public long sinceFed() {
+        return dino.level().getGameTime() - fedAt;
+    }
+
     /** For tests: ready for the next meal. */
     public void starve() {
         fedAt = Long.MIN_VALUE / 2;
@@ -151,7 +161,7 @@ public final class Bond {
             }
             hearts(level, 5);
         }
-        if (!dino.isTame() && dino.trust() >= FULL) {
+        if (!dino.isTame() && dino.trust() >= FULL && !dino.isAlpha()) {
             join(player);
             hearts(level, 14);
             dino.playAmbientSound();

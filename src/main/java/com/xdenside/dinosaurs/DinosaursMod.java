@@ -43,6 +43,7 @@ public final class DinosaursMod {
         ModBlocks.register(modBus);
         ModParticles.register(modBus);
         ModEntities.register(modBus);
+        com.xdenside.dinosaurs.registry.ModEffects.register(modBus);
         ModItems.register(modBus);
         ModSounds.register(modBus);
         ModCreativeTabs.register(modBus);
@@ -51,8 +52,15 @@ public final class DinosaursMod {
 
         modBus.addListener(DinosaurEvents::registerAttributes);
         modBus.addListener(DinosaurEvents::registerSpawnPlacements);
+        modBus.addListener(com.xdenside.dinosaurs.entity.dinosaur.NewKindsSpawns::register);
 
         CompanionTests.register(modBus);
+        com.xdenside.dinosaurs.test.DigTests.register(modBus);
+        com.xdenside.dinosaurs.test.NewKindsTests.register(modBus);
+        com.xdenside.dinosaurs.ranch.Ranch.register(modBus);
+        com.xdenside.dinosaurs.test.CraftTests.register(modBus);
+        com.xdenside.dinosaurs.test.LifeTests.register(modBus);
+        com.xdenside.dinosaurs.life.Life.register(modBus);
         modBus.addListener(RideAttack::register);
         modBus.addListener(JournalSync::register);
         modBus.addListener(NameDinosaur::register);
@@ -65,6 +73,7 @@ public final class DinosaursMod {
         NeoForge.EVENT_BUS.addListener(Sites::onChunkLoad);
         NeoForge.EVENT_BUS.addListener(Sites::onLevelTick);
         NeoForge.EVENT_BUS.addListener(Sites::onLevelUnload);
+        NeoForge.EVENT_BUS.addListener(com.xdenside.dinosaurs.fossil.FossilMaps::onLevelTick);
         NeoForge.EVENT_BUS.addListener(VolcanoPlume::onLevelTick);
         NeoForge.EVENT_BUS.addListener(MountEntity::shelterRiders);
         NeoForge.EVENT_BUS.addListener(ToolKit::onDrops);

@@ -24,6 +24,7 @@ final class CompyGoals {
         dino.goalSelector.addGoal(2, new Getaway(dino));
         dino.goalSelector.addGoal(2, new Bring(dino));
         dino.goalSelector.addGoal(3, new Trail(dino));
+        dino.goalSelector.addGoal(3, new com.xdenside.dinosaurs.life.CritterHunt(dino));      // small mammals
     }
 
     private static boolean calm(CompsognathusEntity dino) {

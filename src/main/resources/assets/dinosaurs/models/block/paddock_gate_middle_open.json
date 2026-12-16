@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "planks": "minecraft:block/mangrove_planks",
+    "log": "dinosaurs:block/redwood_log",
+    "cut": "dinosaurs:block/redwood_log_top",
+    "bone": "dinosaurs:block/ancient_bone_side",
+    "bone_top": "dinosaurs:block/ancient_bone_top",
+    "iron": "dinosaurs:block/ranch_iron",
+    "rope": "dinosaurs:block/ranch_rope",
+    "particle": "minecraft:block/mangrove_planks"
+  },
+  "elements": []
+}

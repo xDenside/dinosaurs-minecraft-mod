@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bowl",
+    "dinosaurs:giant_fern",
+    "dinosaurs:horsetail",
+    "dinosaurs:cooked_dinosaur_meat"
+  ],
+  "result": {
+    "id": "dinosaurs:fern_stew",
+    "count": 1
+  }
+}

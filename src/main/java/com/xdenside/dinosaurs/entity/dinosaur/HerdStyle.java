@@ -82,6 +82,12 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
     private static final HerdStyle PACHYCEPHALOSAURUS = new HerdStyle(Temper.FIGHTS, 10, 10, 0.02F, 0.1F, 1.9,
             ModSounds.PACHYCEPHALOSAURUS_AMBIENT, ModSounds.PACHYCEPHALOSAURUS_WARN, ModSounds.PACHYCEPHALOSAURUS_HURT, ModSounds.PACHYCEPHALOSAURUS_DEATH, 0.8F, 560);
 
+    // the forests: a feathered giant that browses treetops, and a little night thief (built at twice its size)
+    private static final HerdStyle THERIZINOSAURUS = new HerdStyle(Temper.FIGHTS, 14, 14, 0.12F, 0.35F, 4.4,
+            ModSounds.STEGOSAURUS_AMBIENT, ModSounds.STEGOSAURUS_WARN, ModSounds.STEGOSAURUS_HURT, ModSounds.STEGOSAURUS_DEATH, 1.0F, 620);
+    private static final HerdStyle TROODON = new HerdStyle(Temper.FLEES, 4, 4, 0, 0, 0.8,
+            ModSounds.OVIRAPTOR_AMBIENT, ModSounds.OVIRAPTOR_WARN, ModSounds.OVIRAPTOR_HURT, ModSounds.OVIRAPTOR_DEATH, 0.4F, 900);
+
     /** Runs on two legs, and the whole flock turns as one. */
     public boolean runner() {
         return this == GALLIMIMUS;
@@ -89,10 +95,16 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
 
     /** Walks on two legs. */
     public boolean biped() {
-        return this == GALLIMIMUS || this == COMPSOGNATHUS || this == OVIRAPTOR || this == PACHYCEPHALOSAURUS;
+        return this == GALLIMIMUS || this == COMPSOGNATHUS || this == OVIRAPTOR || this == PACHYCEPHALOSAURUS || this == THERIZINOSAURUS || this == TROODON;
     }
 
     public static HerdStyle of(DinosaurSpecies species) {
+        if (species == Species.THERIZINOSAURUS) {
+            return THERIZINOSAURUS;
+        }
+        if (species == Species.TROODON) {
+            return TROODON;
+        }
         if (species == Species.PROTOCERATOPS) {
             return PROTOCERATOPS;
         }

@@ -54,7 +54,9 @@ import net.neoforged.neoforge.common.NeoForge;
  * hit pig                    the player hits the nearest one of that type
  * journal 3                  open the journal at a spread; off = close
  * learn triceratops SEEN     write a note; "all" = for every species
- * site dx dy dz CAMP         go to the camp (or LAIR, TAR_PIT, TITAN, VALLEY) nearest to the start
+ * site dx dy dz CAMP         go to the camp (or LAIR, TAR_PIT, TITAN, VALLEY, DIG) nearest to the start
+ * build DIG                  build that site under the camera; built dx dy dz looks at it
+ * cross dx dy dz             look at the spot the last fossil map that was read points to
  * land GLACIER 2 14 12       the second-best view over that kind of land, 14 above the ground, looking 12 down
  * coast beach 2 8             the second view of that kind on the first coast (beach, cliff from the water, inland towards the sea), looking 8 down
  * crack 1.1                  stand in the way into the nearest valley, looking in; logs whether one can walk through
@@ -69,14 +71,22 @@ import net.neoforged.neoforge.common.NeoForge;
  * act ROAR                   make every subject do an action
  * hunt [minecraft:sheep]     send every subject after the nearest other animal (of that type)
  * burst name count every     several screenshots, "every" ticks apart
+ * erupt [stop]              wake the volcano nearest the camera, or quiet it
+ * crater 300 25 90 [210]     the camera 300 blocks from the nearest crater (90 degrees round), 25 over the ground (or at y 210), looking at it
+ * go 40 0                    every subject walks that far
+ * frame dinosaurs:meganeura 1.1 40 0.5   the camera's eye 1.1 from the nearest of that type (40 degrees round from its front), 0.5 up
+ * track 1.2 2.2 1.2          look at the middle of the nearest fresh print from that offset
  * </pre>
  */
 public final class ShotRunner {
     private final Deque<String> script = new ArrayDeque<>();
+    private net.minecraft.core.BlockPos built = net.minecraft.core.BlockPos.ZERO;
     private long seed = 1;
     private int wait = 40;
     private boolean opened;
     private boolean quitting;
+    /** Set by the "inventory" step: the screen the key opened is left open for a shot. */
+    private boolean keepScreen;
     private int loading;
     private float[] orbit;
     private boolean face;
@@ -178,7 +188,7 @@ public final class ShotRunner {
             }
             return;
         }
-        if (mc.gui.screen() != null && !(mc.gui.screen() instanceof com.xdenside.dinosaurs.client.journal.JournalScreen) && !(mc.gui.screen() instanceof com.xdenside.dinosaurs.client.NameScreen)) {
+        if (mc.gui.screen() != null && !keepScreen && !(mc.gui.screen() instanceof com.xdenside.dinosaurs.client.journal.JournalScreen) && !(mc.gui.screen() instanceof com.xdenside.dinosaurs.client.NameScreen)) {
             mc.gui.setScreen(null);
         }
         String line = script.poll();
@@ -260,6 +270,22 @@ public final class ShotRunner {
                 DinosaursMod.LOGGER.info("SHOTS state {} at {}", a[4], lair.toShortString());
                 run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d", lair.getX() + Double.parseDouble(a[1]), lair.getY() + Double.parseDouble(a[2]),
                         lair.getZ() + Double.parseDouble(a[3]), lair.getX(), lair.getY() + 2, lair.getZ()));
+            }));
+            case "build" -> server.execute(() -> {      // build DIG: put that site down right under the camera, wherever it is
+                var level = server.overworld();
+                var player = server.getPlayerList().getPlayers().getFirst();
+                int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) - 1;
+                built = new net.minecraft.core.BlockPos(player.getBlockX(), y, player.getBlockZ());
+                com.xdenside.dinosaurs.world.site.Sites.buildHere(level, com.xdenside.dinosaurs.world.site.Site.valueOf(a[1]), built);
+                DinosaursMod.LOGGER.info("SHOTS state built {} at {}", a[1], built.toShortString());
+            });
+            case "built" -> server.execute(() -> run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d",     // built dx dy dz: look at what was built
+                    built.getX() + Double.parseDouble(a[1]), built.getY() + Double.parseDouble(a[2]), built.getZ() + Double.parseDouble(a[3]), built.getX(), built.getY(), built.getZ())));
+            case "cross" -> server.execute(() -> com.xdenside.dinosaurs.fossil.FossilMaps.of(server.overworld()).latest().ifPresent(at -> {     // cross dx dy dz: look at where the last fossil map points
+                int y = server.overworld().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, at.getX(), at.getZ());
+                DinosaursMod.LOGGER.info("SHOTS state cross at {} ground {}", at.toShortString(), y);
+                run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d", at.getX() + Double.parseDouble(a[1]), y + Double.parseDouble(a[2]),
+                        at.getZ() + Double.parseDouble(a[3]), at.getX(), y - 1, at.getZ()));
             }));
             case "coast" -> server.execute(() -> coast(server, a[1], Integer.parseInt(a[2]), a[3]));
             case "land" -> server.execute(() -> land(server, DeltaTerrain.Zone.valueOf(a[1]), Integer.parseInt(a[2]), Double.parseDouble(a[3]), a[4]));
@@ -360,6 +386,56 @@ public final class ShotRunner {
                 run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %d %d %d", nest.getX() + Double.parseDouble(a[1]), nest.getY() + Double.parseDouble(a[2]),
                         nest.getZ() + Double.parseDouble(a[3]), nest.getX(), nest.getY() + 1, nest.getZ()));
             }));
+            case "erupt" -> server.execute(() -> {      // erupt: wake the volcano nearest the camera (erupt stop: quiet it)
+                var level = server.overworld();
+                if (a.length > 1 && a[1].equals("stop")) {
+                    com.xdenside.dinosaurs.life.Eruption.stop(level);
+                } else {
+                    com.xdenside.dinosaurs.life.Eruption.nearest(level, server.getPlayerList().getPlayers().getFirst().position(), 3000).ifPresent(c -> {
+                        com.xdenside.dinosaurs.life.Eruption.start(level, c);
+                        DinosaursMod.LOGGER.info("SHOTS state erupting {} {} {}", (int) c.x(), (int) c.y(), (int) c.z());
+                    });
+                }
+            });
+            case "crater" -> server.execute(() -> {     // crater DIST UP ANGLE [Y]: the camera DIST blocks from the nearest crater, UP over the ground there, looking at it
+                var level = server.overworld();
+                com.xdenside.dinosaurs.life.Eruption.nearest(level, server.getPlayerList().getPlayers().getFirst().position(), 3000).ifPresent(c -> {
+                    double angle = Math.toRadians(Double.parseDouble(a[3]));
+                    double x = c.x() + Math.cos(angle) * Double.parseDouble(a[1]);
+                    double z = c.z() + Math.sin(angle) * Double.parseDouble(a[1]);
+                    double y = a.length > 4 ? Double.parseDouble(a[4]) : Math.max(63, DeltaWorld.terrain(level).sample((int) x, (int) z).height()) + Double.parseDouble(a[2]);      // a fifth number: this height instead
+                    run(server, String.format(Locale.ROOT, "tp @a %.1f %.1f %.1f facing %.1f %.1f %.1f", x, y, z, c.x(), c.y() + 12, c.z()));
+                });
+            });
+            case "frame" -> server.execute(() -> {      // frame ENTITY DIST SIDE UP: the camera's eye DIST from the nearest one (SIDE degrees round from its front), UP above its middle, looking at it
+                var player = server.getPlayerList().getPlayers().getFirst();
+                server.overworld().getEntitiesOfClass(net.minecraft.world.entity.Entity.class, player.getBoundingBox().inflate(200), e -> e.typeHolder().getRegisteredName().equals(a[1])).stream()
+                        .min(Comparator.comparingDouble(player::distanceToSqr)).ifPresent(e -> {
+                            var c = e.getBoundingBox().getCenter();
+                            var eye = c.add(net.minecraft.world.phys.Vec3.directionFromRotation(0, e.getYRot() + Float.parseFloat(a[3])).scale(Double.parseDouble(a[2]))).add(0, Double.parseDouble(a[4]), 0);
+                            var to = c.subtract(eye);
+                            float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+                            float pitch = (float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
+                            run(server, String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.2f %.2f", eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch));
+                        });
+            });
+            case "track" -> server.execute(() -> {      // track DX DY DZ: look at the middle of the nearest fresh print from that offset
+                var player = server.getPlayerList().getPlayers().getFirst();
+                net.minecraft.core.BlockPos.betweenClosedStream(player.blockPosition().offset(-40, -12, -40), player.blockPosition().offset(40, 12, 40))
+                        .filter(pos -> server.overworld().getBlockState(pos).is(com.xdenside.dinosaurs.life.Life.TRACK.get())).map(net.minecraft.core.BlockPos::immutable)
+                        .min(Comparator.comparingDouble(pos -> pos.distSqr(player.blockPosition()))).ifPresent(pos -> {
+                            var c = net.minecraft.world.phys.Vec3.atBottomCenterOf(pos);
+                            var eye = c.add(Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]));
+                            var to = c.subtract(eye);
+                            float yaw = (float) Math.toDegrees(Math.atan2(-to.x, to.z));
+                            float pitch = (float) -Math.toDegrees(Math.atan2(to.y, Math.hypot(to.x, to.z)));
+                            run(server, String.format(Locale.ROOT, "tp @a %.3f %.3f %.3f %.2f %.2f", eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch));
+                            DinosaursMod.LOGGER.info("SHOTS state track at {}", pos.toShortString());
+                        });
+            });
+            case "go" -> server.execute(() -> {         // go DX DZ: every subject walks there, relative to where it stands
+                apex(server).forEach(d -> d.getNavigation().moveTo(d.getX() + Double.parseDouble(a[1]), d.getY(), d.getZ() + Double.parseDouble(a[2]), 1.0));
+            });
             case "find" -> server.execute(() -> {       // find BLOCK_ID dx dy dz: the loaded ones, one place per chunk, and look at the nearest
                 var player = server.getPlayerList().getPlayers().getFirst();
                 var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(net.minecraft.resources.Identifier.parse(a[1]));
@@ -400,6 +476,16 @@ public final class ShotRunner {
                 mc.player.setYRot(mc.player.getYRot() + Float.parseFloat(a[1]));
                 mc.player.setXRot(Float.parseFloat(a[2]));
             }
+            case "inventory" -> {       // press the inventory key, as a player would; what it opens stays open until "close"
+                DinosaursMod.LOGGER.info("SHOTS inventory key: the vehicle has its own {}", mc.gameMode.isServerControlledInventory());
+                net.minecraft.client.KeyMapping.click(mc.options.keyInventory.getKey());
+                keepScreen = true;
+            }
+            case "screen" -> DinosaursMod.LOGGER.info("SHOTS screen {}", mc.gui.screen());
+            case "close" -> {
+                keepScreen = false;
+                mc.gui.setScreen(null);
+            }
             case "camera" -> mc.options.setCameraType(net.minecraft.client.CameraType.valueOf(a[1]));
             case "gore" -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(com.xdenside.dinosaurs.network.RideAttack.INSTANCE);
             case "where" -> DinosaursMod.LOGGER.info("SHOTS player at {} climbing {} riding {} blocks/s {}", mc.player.position(), mc.player.getVehicle() == null ? 0 : (mc.player.getVehicle().getY() - mc.player.getVehicle().yo) * 20, mc.player.getVehicle(),
@@ -412,6 +498,7 @@ public final class ShotRunner {
                 burstWait = 1;
             }
             case "act" -> server.execute(() -> apex(server).forEach(d -> d.startAction(HeavyDinosaurEntity.Action.valueOf(a[1]))));
+            case "mood" -> server.execute(() -> apex(server).forEach(d -> d.setMood(HeavyDinosaurEntity.Mood.valueOf(a[1]))));     // mood CHARGE: head down as if running at something
             case "hunt" -> server.execute(() -> apex(server).forEach(d -> d.setTarget(server.overworld()
                     .getEntitiesOfClass(LivingEntity.class, d.getBoundingBox().inflate(60), e -> !(e instanceof HeavyDinosaurEntity h && isSubject(h)) && !(e instanceof Player)
                             && (a.length == 1 || e.typeHolder().getRegisteredName().equals(a[1])))

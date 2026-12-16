@@ -88,7 +88,7 @@ public final class Storms {
     }
 
     /** Leaves, wood and natural ground: never a roof or a wall. */
-    private static boolean wild(ServerLevel level, BlockPos pos) {
+    public static boolean wild(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         return state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS) || state.is(BlockTags.DIRT) || state.is(BlockTags.SAND) || state.is(BlockTags.BASE_STONE_OVERWORLD)
                 || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.SNOW) || state.is(Blocks.GRAVEL) || state.is(com.xdenside.dinosaurs.registry.ModBlocks.VOLCANIC_ASH.get())
@@ -96,7 +96,7 @@ public final class Storms {
     }
 
     /** Anything with a block entity (chest, bed, furnace, sign, trough, egg) or a tame animal close by means people live there. */
-    private static boolean nearHome(ServerLevel level, BlockPos pos) {
+    public static boolean nearHome(ServerLevel level, BlockPos pos) {
         if (!level.getEntitiesOfClass(CompanionEntity.class, new AABB(pos).inflate(16), CompanionEntity::isTame).isEmpty()) {
             return true;
         }

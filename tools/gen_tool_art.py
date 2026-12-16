@@ -585,13 +585,52 @@ for d in vanilla.values():
 for n, d in (('plate_shield', 'plain'), ('plate_shield_blocking', 'blocking')):
     js(A / f'models/item/{n}.json', {'gui_light': 'front', 'textures': {'t': I + 'plate_shield', 'particle': I + 'plate_shield'}, 'elements': shield_model(), 'display': vanilla[d]})
 
+# ---- the alpha's tooth and the saddlebags ----------------------------------------------------------------------
+INK.update({k: hexa(v) for k, v in {'y': 'a8802c', 'Y': 'e2c25a', 'v': '5c1a14'}.items()})      # brass, dried blood
+FOURTH = {}
+FOURTH['alpha_tooth'] = art('''
+................
+............kk..
+...........kEk..
+..........kEek..
+.........kEe3k..
+........kEEe3kk.
+.......kEEe32k..
+......kEEee32kk.
+.....kEEee332k..
+....kEEee332kk..
+....kEEe3322k...
+...kEEee3322k...
+...kRrRrRrRrRk..
+...krRrRrRrRrk..
+....kv2e3e2vk...
+.....kkkkkkk....''')
+FOURTH['saddlebags'] = art('''
+........
+.....kkk
+....kJLL
+...kJkkk
+..kHk...
+kkkHkkk.
+kJLLLJk.
+kJJJJJk.
+khhYhhk.
+kHHyHHk.
+kHHyHHk.
+kHHHHHk.
+khHHHhk.
+.khhhk..
+..kkk...
+........''', True)
+for n, t in FOURTH.items(): save(t, 'item/' + n)
+
 # ---- item models -----------------------------------------------------------------------------------------------
 def item(name, parent='minecraft:item/generated'): js(A / f'models/item/{name}.json', {'parent': parent, 'textures': {'layer0': I + name}})
 def use(name): return {'type': 'minecraft:model', 'model': I + name}
-for n in ('dinosaur_cart', 'dinosaur_armour', 'dinosaur_claw', 'bone_whistle', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'bone_spear', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'fur_coat'): item(n)
+for n in ('dinosaur_cart', 'dinosaur_armour', 'dinosaur_claw', 'bone_whistle', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'bone_spear', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'fur_coat', 'alpha_tooth', 'saddlebags'): item(n)
 item('tooth_axe', 'minecraft:item/handheld')
 item('claw_knife', 'minecraft:item/handheld'); item('sling'); item('sling_swinging', 'minecraft:item/handheld'); item('bone_spear_in_hand', 'minecraft:item/spear_in_hand')
-for n in ('dinosaur_cart', 'dinosaur_armour', 'dinosaur_claw', 'claw_knife', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'leaf_hat', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'tooth_axe', 'fur_coat'): js(A / f'items/{n}.json', {'model': use(n)})
+for n in ('dinosaur_cart', 'dinosaur_armour', 'dinosaur_claw', 'claw_knife', 'hide_hood', 'hide_coat', 'hide_trousers', 'hide_boots', 'leaf_hat', 'stegosaurus_plate', 'allosaurus_tooth', 'shaggy_fur', 'tooth_axe', 'fur_coat', 'alpha_tooth', 'saddlebags'): js(A / f'items/{n}.json', {'model': use(n)})
 js(A / 'models/item/bone_whistle_blown.json', {'parent': 'minecraft:item/tooting_goat_horn', 'textures': {'layer0': I + 'bone_whistle'}})
 for n, other in (('sling', 'sling_swinging'), ('bone_whistle', 'bone_whistle_blown'), ('plate_shield', 'plate_shield_blocking')):
     js(A / f'items/{n}.json', {'model': {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_true': use(other), 'on_false': use(n)}})
@@ -607,6 +646,8 @@ js(D / 'recipe/dinosaur_cart.json', {'type': 'minecraft:crafting_shaped', 'categ
                                     'pattern': ['R C', 'PPP', 'T T'], 'result': {'id': 'dinosaurs:dinosaur_cart'}})
 js(D / 'recipe/dinosaur_armour.json', {'type': 'minecraft:crafting_shaped', 'category': 'equipment', 'key': {'B': 'minecraft:bone_block', 'H': 'dinosaurs:dinosaur_hide', 'I': 'minecraft:iron_ingot'},
                                       'pattern': ['BIB', 'HHH', 'BIB'], 'result': {'id': 'dinosaurs:dinosaur_armour'}})
+js(D / 'recipe/saddlebags.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'key': {'L': 'minecraft:leather', 'C': 'minecraft:chest'},
+                                 'pattern': ['LCL'], 'result': {'id': 'dinosaurs:saddlebags'}})
 shaped('hide_hood', ['HHH', 'H H']); shaped('hide_coat', ['H H', 'HHH', 'HHH']); shaped('hide_trousers', ['HHH', 'H H', 'H H']); shaped('hide_boots', ['H H', 'H H']); shaped('leaf_hat', [' L ', 'LSL'])
 def tag(name, *values, space='dinosaurs'): js(D.parent / space / f'tags/item/{name}.json', {'values': list(values)})
 HIDES = ['dinosaurs:hide_hood', 'dinosaurs:hide_coat', 'dinosaurs:hide_trousers', 'dinosaurs:hide_boots']
@@ -620,7 +661,7 @@ for name, value in (('spears', ['dinosaurs:bone_spear']), ('swords', ['dinosaurs
 tag('tools/shield', 'dinosaurs:plate_shield', space='c')
 
 if len(sys.argv) > 1:
-    show = [*TEX.values(), *SECOND.values(), shield_tex(), furcoat, leafy(), cord(), outer, legs, marks, haze()]
+    show = [*TEX.values(), *SECOND.values(), *FOURTH.values(), shield_tex(), furcoat, leafy(), cord(), outer, legs, marks, haze()]
     sheet = Image.new('RGB', (6 * 210, -(-len(show) // 6) * 210), (139, 139, 139))
     for k, t in enumerate(show): s = 200 / max(t.size); t = t.resize((int(t.width * s), int(t.height * s)), Image.NEAREST); sheet.paste(t, (5 + k % 6 * 210, 5 + k // 6 * 210), t)
     sheet.save(sys.argv[1])

@@ -1,0 +1,51 @@
+{
+  "parent": "dinosaurs:first_fossil",
+  "display": {
+    "icon": {
+      "id": "dinosaurs:tyrannosaurus_skull"
+    },
+    "title": {
+      "translate": "advancement.dinosaurs.skull_collector"
+    },
+    "description": {
+      "translate": "advancement.dinosaurs.skull_collector.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "tyrannosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "triceratops": {
+      "trigger": "minecraft:impossible"
+    },
+    "spinosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "velociraptor": {
+      "trigger": "minecraft:impossible"
+    },
+    "mosasaurus": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "tyrannosaurus"
+    ],
+    [
+      "triceratops"
+    ],
+    [
+      "spinosaurus"
+    ],
+    [
+      "velociraptor"
+    ],
+    [
+      "mosasaurus"
+    ]
+  ]
+}

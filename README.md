@@ -159,6 +159,58 @@ Wild herds within about 48 blocks of a strike run from it together.
 | Eggs | feed two grown tame ones of the same kind (not the sea animals) within half a minute of each other, close together. One lays an egg beside it; keep it warm. Each pair can lay again after 8 minutes |
 | Coat colours | wild ones are now and then sandy, dusky, russet or mossy. A hatchling from two tame parents often takes after one of them, and about one in twenty gets a rare coat: golden, ghost or coal |
 | Dinosaur armour | bone block, iron, bone block / hide, hide, hide / bone block, iron, bone block. One armour fits every kind and takes that animal's shape: bone plates over its back, neck and tail. It takes almost half of every hit. Shears take it off (before the saddle) |
+| Saddlebags | leather, chest, leather. Put on a saddled tame Triceratops, Pachyrhinosaurus, Parasaurolophus, Diplodocus, Stegosaurus, Ankylosaurus, Tyrannosaurus, Spinosaurus, Allosaurus or Nanuqsaurus. Press E while riding (either seat) for 18 slots. Shears take off armour, then bags (with what is in them), then the saddle. The Brachiosaurus keeps its own deck chest |
+
+**Alphas.** Now and then (about 3 in 100) a grown wild hunter spawns as an alpha: Tyrannosaurus, Allosaurus, Nanuqsaurus, Spinosaurus,
+Sarcosuchus, Velociraptor, Baryonyx or Dilophosaurus. It is a quarter bigger, darker, scarred, has twice the health and bites half again as hard.
+It never leaves, can't be won over, and drops twice the usual loot plus an Alpha Tooth. `/summon dinosaurs:tyrannosaurus ~ ~ ~ {Alpha:1b}` makes one.
+
+**Old digs and fossil maps.** The badlands, canyons and swamp now hold abandoned digs (new chunks only): a trench with a half-dug
+skeleton, a sun canopy, a sieve, brushable gravel and a chest. The chest always has a fossil map. Use the map and it becomes a map with
+a red X in the badlands or canyons; a skull waits in a small pit under a red rag, one the journal hasn't got yet where it can.
+
+**Advancements.** A Dinosaurs tab with 17 goals: first sighting, first friend, riding, armour, the cart, hatching, a rare coat, every kind seen,
+every kind befriended, the first fossil, all five skulls, an old dig site, the far lands, the old camp, the hidden valley and an alpha. What the shared journal
+knows counts for both players; hatching, armour, the cart and the alpha go to whoever was there.
+
+**Three more animals.** They need a new world.
+
+- **Therizinosaurus** (conifer valleys, now and then the grove and jungle edge): taller than a T. rex, calm, pulls branches down with its
+  claws to eat. Hit it, or hang about near its young, and it swipes hard. Won with plants or leaves; one rider; jump rears, attack swipes.
+- **Troodon** (packs at night in the conifer valleys, swamp and groves): small, glowing eyes. At night they nip and run, and steal: an
+  egg, food on the ground, or one stack of food from an unlit chest nobody is near. Light (a torch, a lantern, a lit room) drives them off;
+  hit one and it drops what it took. Won with meat or fish, a tame one brings stolen things back and makes monsters near you glow at night.
+- **Carnotaurus** (alone in the volcanic badlands): lines up, paws, and charges dead straight. Step aside and it skids past and has to
+  turn round. Can't be won; can be an alpha.
+
+**Small life and events.** In the prehistoric world only; tracks and the eruption also in worlds you already have.
+
+- Giant dragonflies dart over water in the swamp, delta and lakes by day; small shrew-like mammals hide under ferns and come out at night
+  (a Compsognathus hunts them); fireflies glow over plants and water on clear nights.
+- **Tracks:** alphas, and now and then a rare wanderer far off, leave fresh footprints on bare ground that fade in three minutes.
+  Look at one to read whose they are.
+- **Eruptions:** about once in three days while someone is within 400 blocks of the volcano: ash darkens the sky, the ground rumbles,
+  lava bombs land up to 60 blocks out (never on anything built) and herds run. 90 seconds. Ops can start one with `/dinosaurs erupt`.
+
+**The ranch.** These also work in worlds you already have.
+
+| What | How |
+| --- | --- |
+| Incubator | holds one egg and hatches it with no fire; the hatchling keeps its parents' coats. Sneak-click takes the egg back. Eggs you pick up now remember their parents |
+| Heat lamp | standing or hanging; counts as a fire for eggs within 3 blocks |
+| Fossil lab | click on a fossil skull, insect amber and a bone block; half a minute later an egg of that kind pops out, with a 1 in 5 chance of a rare coat. Not the Mosasaurus |
+| Paddock gate | three blocks wide, opens as one; a grown Triceratops fits through |
+| Hitching post | lead tame ones to it and click it: they stay, heal slowly and don't get hungry |
+| Dugout canoe | two seats. A lead on it ties it to the nearest tame Spinosaurus or other swimmer, which tows it |
+
+**Camp dishes.** Shapeless recipes.
+
+| Dish | From | Does |
+| --- | --- | --- |
+| Fern stew | bowl, giant fern, horsetail, cooked dinosaur meat | warm belly: the cold bites as if by a fire, 4 minutes |
+| Ember stew | bowl, cooked dinosaur meat, magma cream, cycad | fire resistance and a warm belly, 3 minutes |
+| Ginkgo tea | glass bottle, ginkgo leaves, sugar | night vision, 4 minutes |
+| Trail jerky (3) | cooked dinosaur meat, dried kelp | sure seat: your mount runs 15% faster, 5 minutes |
 
 **Tools from bone, claw and hide.**
 

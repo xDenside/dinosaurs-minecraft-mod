@@ -37,7 +37,9 @@ abstract class SiteBuilder {
 
     SiteBuilder(ServerLevel level, BlockPos at) {
         this.level = level;
-        mend(level, at, 16);
+        if (DeltaWorld.isPrehistoric(level)) {
+            mend(level, at, 16);        // the holes it closes follow the prehistoric land
+        }
         this.random = RandomSource.create(at.asLong() ^ level.getSeed());
         this.floor = ground(at.getX(), at.getZ(), at.getY());
         this.centre = at.atY(floor);
@@ -50,6 +52,7 @@ abstract class SiteBuilder {
             case TAR_PIT -> new TarPitBuilder(level, at);
             case TITAN -> new TitanBuilder(level, at);
             case VALLEY -> new ShelterBuilder(level, at);
+            case DIG -> new DigBuilder(level, at);
         }).build();
     }
 

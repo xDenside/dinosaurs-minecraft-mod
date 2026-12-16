@@ -225,7 +225,7 @@ public class ApexPredatorEntity extends CompanionEntity implements PlayerRideabl
     protected float getRiddenSpeed(Player rider) {
         float wanted = rider.zza <= 0 ? style.walk() * 0.7F : rider.isSprinting() ? style.gallop() : style.walk();
         pace = Mth.approach(pace, wanted, wanted > pace ? 0.0045F : 0.015F);
-        return pace * (0.92F + 0.16F * trust() / Bond.FULL);
+        return pace * (0.92F + 0.16F * trust() / Bond.FULL) * com.xdenside.dinosaurs.registry.ModEffects.pace(rider);
     }
 
     @Override

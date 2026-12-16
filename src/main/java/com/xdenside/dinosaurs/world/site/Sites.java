@@ -21,6 +21,9 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * before it exists and the journal can point to one nobody has seen.
  */
 public final class Sites {
+    /** What the palaeontologists left in their chest. */
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> DIG_LOOT = net.minecraft.resources.ResourceKey.create(
+            net.minecraft.core.registries.Registries.LOOT_TABLE, com.xdenside.dinosaurs.DinosaursMod.id("chests/dig_site"));
     private static final int MARGIN = 32;
     private static final double APART = 130;
 
@@ -86,7 +89,7 @@ public final class Sites {
                 continue;
             }
             DeltaTerrain.Sample middle = terrain.sample(x, z);
-            if (site.zones.contains(middle.zone()) && middle.height() > DeltaTerrain.SEA_LEVEL + 2 && middle.view() < 0.35
+            if (site.zones.contains(middle.zone()) && middle.height() > DeltaTerrain.SEA_LEVEL + (site.wet() ? 0.6 : 2) && middle.view() < 0.35
                     && level(site, terrain, x, z, middle.height()) && alone(site, terrain, x, z)) {
                 return Optional.of(new BlockPos(x, Mth.floor(middle.height()), z));
             }
@@ -99,7 +102,7 @@ public final class Sites {
             int ring = site.level * i / 3;
             for (int k = 0; k < 8; k++) {
                 DeltaTerrain.Sample there = terrain.sample(x + (int) Math.round(Math.cos(k * Math.PI / 4) * ring), z + (int) Math.round(Math.sin(k * Math.PI / 4) * ring));
-                if (Math.abs(there.height() - height) > 1.5 + Math.min(4, ring * 0.16) || there.height() < DeltaTerrain.SEA_LEVEL + 1 || there.lava() > 0) {
+                if (Math.abs(there.height() - height) > 1.5 + Math.min(4, ring * 0.16) || there.height() < DeltaTerrain.SEA_LEVEL + (site.wet() ? -2.5 : 1) || there.lava() > 0) {
                     return false;
                 }
             }
@@ -151,6 +154,11 @@ public final class Sites {
     }
 
     // --- building ---------------------------------------------------------------------------------------------------
+
+    /** Builds one right here and now, whatever the land; for tests and checks. */
+    public static void buildHere(ServerLevel level, Site site, BlockPos at) {
+        SiteBuilder.build(level, site, at);
+    }
 
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ServerLevel.OVERWORLD || !DeltaWorld.isPrehistoric(level)) {

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "dinosaurs:cooked_dinosaur_meat",
+    "minecraft:dried_kelp"
+  ],
+  "result": {
+    "id": "dinosaurs:trail_jerky",
+    "count": 3
+  }
+}

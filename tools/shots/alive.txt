@@ -1,0 +1,108 @@
+seed 1
+# Small life, fresh tracks and an eruption: ./gradlew runShots -Pshots=alive
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd weather clear
+cmd time set 3000
+hud off
+wait 20
+cmd gamemode spectator @a
+# dragonflies over the swamp water: the spawner's own, then a few more close by
+land SWAMP 2 9 25
+wait 300
+count
+shot alive_swamp_natural
+cmd execute as @a at @s run summon dinosaurs:meganeura ^ ^-2 ^5
+cmd execute as @a at @s run summon dinosaurs:meganeura ^2 ^-2.5 ^7
+cmd execute as @a at @s run summon dinosaurs:meganeura ^-2 ^-3 ^8
+wait 30
+shot alive_dragonflies
+cmd kill @e[type=dinosaurs:meganeura]
+# a set up in the sky: grass and a patch of ferns, for close looks and the tracks
+cmd gamerule spawn_mobs false
+cmd tp @a 0 170 0
+wait 60
+cmd kill @e[type=!player]
+cmd fill -50 130 -40 51 160 41 air
+cmd fill -50 129 -40 51 129 41 grass_block
+cmd fill -3 130 -3 3 130 1 dinosaurs:giant_fern replace air
+cmd fill -2 130 2 2 130 2 dinosaurs:cycad replace air
+cmd time set 11000
+cmd summon dinosaurs:meganeura 0.5 131 8 {NoAI:1b,Rotation:[90f,0f]}
+wait 10
+frame dinosaurs:meganeura 1.1 40 0.5
+wait 5
+shot alive_dragonfly_close
+frame dinosaurs:meganeura 1.0 90 0.9
+wait 5
+shot alive_dragonfly_above
+cmd kill @e[type=dinosaurs:meganeura]
+cmd summon dinosaurs:zalambdalestes 0.5 130 3.4 {NoAI:1b,Rotation:[20f,0f]}
+wait 30
+frame dinosaurs:zalambdalestes 2.4 15 0.9
+wait 5
+shot alive_mammal_ferns
+frame dinosaurs:zalambdalestes 1.0 -25 0.3
+wait 5
+shot alive_mammal_close
+frame dinosaurs:zalambdalestes 1.2 80 0.35
+wait 5
+shot alive_mammal_side
+cmd kill @e[type=dinosaurs:zalambdalestes]
+# an alpha walks across the open grass; its prints are left behind it, and the journal reads them
+cmd time set 4000
+learn tyrannosaurus SEEN
+cmd summon dinosaurs:tyrannosaurus -40 130 -25 {Alpha:1b,Rotation:[-90f,0f]}
+wait 20
+go 40 0
+wait 200
+go 30 0
+wait 160
+states
+cmd execute as @e[type=dinosaurs:tyrannosaurus] at @s run tp @a ~-6 ~12 ~14 facing ~-14 ~ ~
+wait 10
+shot alive_tracks_behind_alpha
+cmd kill @e[type=dinosaurs:tyrannosaurus]
+hud on
+track 1.2 2.2 1.2
+wait 30
+shot alive_tracks_hint
+hud off
+# fireflies at night in the grove and the swamp
+cmd gamerule spawn_mobs true
+cmd time set 18000
+land GROVE 2 3 8
+wait 200
+shot alive_fireflies
+land SWAMP 2 4 10
+wait 200
+shot alive_fireflies_swamp
+# the volcano wakes: from far off, then closer, then under the ash
+cmd time set 6000
+crater 240 0 270 180
+wait 200
+erupt
+wait 500
+shot alive_erupt_far
+burst alive_erupt_far_b 2 80
+wait 200
+crater 110 16 30
+wait 100
+shot alive_erupt_close
+burst alive_erupt_close_b 4 30
+wait 150
+count
+crater 75 10 110
+wait 60
+burst alive_erupt_near 3 20
+wait 70
+frame dinosaurs:lava_bomb 9 90 2
+wait 1
+shot alive_erupt_bomb
+wait 30
+frame dinosaurs:lava_bomb 7 60 3
+wait 1
+shot alive_erupt_bomb2
+wait 150
+erupt stop
+wait 20

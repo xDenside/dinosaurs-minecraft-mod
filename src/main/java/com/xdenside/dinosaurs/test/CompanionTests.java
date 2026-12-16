@@ -111,6 +111,10 @@ public final class CompanionTests {
         TESTS.register("far_lands_are_there_and_apart", () -> CompanionTests::farLands);
         TESTS.register("fossils_brush_out", () -> CompanionTests::fossils);
         TESTS.register("lightning_stampedes_wild_herds", () -> CompanionTests::stampede);
+        TESTS.register("advancements_follow_the_journal", () -> CompanionTests::advancements);
+        TESTS.register("camp_dishes_give_their_effects", () -> CompanionTests::dishes);
+        TESTS.register("alphas_are_rare_big_and_wild", () -> CompanionTests::alphas);
+        TESTS.register("saddlebags_carry_and_come_off", () -> CompanionTests::saddlebags);
     }
 
     private CompanionTests() {}
@@ -215,8 +219,7 @@ public final class CompanionTests {
             test.runAfterDelay(30, () -> {
                 check(test, flock.stream().allMatch(compy -> compy.alarm() != null), "the whole flock takes fright");
                 flock.forEach(net.minecraft.world.entity.Entity::discard);
-                chunks.forEach(chunk -> test.getLevel().setChunkForced(chunk.x(), chunk.z(), false));
-                test.succeed();
+                    test.succeed();
             });
         });
     }
@@ -1148,6 +1151,40 @@ public final class CompanionTests {
         test.succeed();
     }
 
+    private static void dishes(GameTestHelper test) {
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        for (var dish : List.of(ModItems.FERN_STEW, ModItems.EMBER_STEW, ModItems.GINKGO_TEA, ModItems.TRAIL_JERKY)) {
+            ItemStack left = dish.get().getDefaultInstance().finishUsingItem(test.getLevel(), player);
+            check(test, dish == ModItems.TRAIL_JERKY || !left.isEmpty(), dish.getId() + " leaves its bowl or bottle");
+        }
+        check(test, player.hasEffect(com.xdenside.dinosaurs.registry.ModEffects.WARM_BELLY) && player.hasEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE)
+                && player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION), "stews and tea work");
+        check(test, com.xdenside.dinosaurs.registry.ModEffects.pace(player) > 1, "jerky makes a mount faster");
+        test.succeed();
+    }
+
+    private static void advancements(GameTestHelper test) {
+        check(test, test.getLevel().getServer().getAdvancements().get(DinosaursMod.id("whole_menagerie")) != null, "the tab is loaded");
+        FieldJournal.note(test.makeMockPlayer(GameType.SURVIVAL), Species.TRICERATOPS, com.xdenside.dinosaurs.journal.Note.FRIEND);
+        // server players outside the player list: nobody sends them the journal
+        var first = (net.minecraft.server.level.ServerPlayer) test.makeMockServerPlayer(GameType.SURVIVAL);
+        var second = (net.minecraft.server.level.ServerPlayer) test.makeMockServerPlayer(GameType.SURVIVAL);
+        var notes = FieldJournal.of(test.getLevel()).notes();
+        com.xdenside.dinosaurs.journal.Achievements.sync(first, notes);
+        com.xdenside.dinosaurs.journal.Achievements.sync(second, notes);
+        check(test, com.xdenside.dinosaurs.journal.Achievements.done(first, "field_notes") && com.xdenside.dinosaurs.journal.Achievements.done(first, "new_friend")
+                && com.xdenside.dinosaurs.journal.Achievements.done(second, "first_sighting"), "both get what the shared book knows");
+        check(test, !com.xdenside.dinosaurs.journal.Achievements.done(second, "whole_menagerie"), "one friend is not all of them");
+        MountEntity dino = triceratops(test);
+        dino.bond().join(test.makeMockPlayer(GameType.SURVIVAL));
+        first.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DINOSAUR_ARMOUR.get()));
+        dino.interact(first, InteractionHand.MAIN_HAND, dino.position());
+        check(test, com.xdenside.dinosaurs.journal.Achievements.done(first, "bone_armour") && !com.xdenside.dinosaurs.journal.Achievements.done(second, "bone_armour"),
+                "armour counts for whoever put it on");
+        dino.discard();
+        test.succeed();
+    }
+
     private static void newcomers(GameTestHelper test) {
         check(test, ModItems.rideable(Species.QUETZALCOATLUS) && ModItems.rideable(Species.SPINOSAURUS) && !ModItems.rideable(Species.ICHTHYOSAURUS)
                 && !ModItems.rideable(Species.ARCHELON), "who can be ridden");
@@ -1247,8 +1284,11 @@ public final class CompanionTests {
         pig.setNoAi(true);
         pig.snapTo(spitter.position().add(0, 0, 4));
         test.getLevel().addFreshEntity(pig);
+        spitter.setNoAi(true);      // it must not turn away, and the spit must not stall in a chunk that never ticks
+        // forced for good: unforcing could let go of a chunk a test next door keeps
+        new java.util.HashSet<>(List.of(spitter.chunkPosition(), pig.chunkPosition())).forEach(chunk -> test.getLevel().setChunkForced(chunk.x(), chunk.z(), true));
         spitter.spit(pig);
-        test.runAfterDelay(20, () -> {
+        test.runAfterDelay(30, () -> {
             check(test, pig.hasEffect(MobEffects.BLINDNESS) && pig.getHealth() < pig.getMaxHealth(), "the spit stings and blinds");
             check(test, !spitter.canBeWon() && !spitter.canSpit(), "raised from the egg only; a rest after each spit");
             Player player = test.makeMockPlayer(GameType.SURVIVAL);
@@ -1381,6 +1421,109 @@ public final class CompanionTests {
         var far = test.absoluteVec(new net.minecraft.world.phys.Vec3(3, 2, 300));
         com.xdenside.dinosaurs.world.Storms.spook(test.getLevel(), far);
         check(test, herd.getFirst().spooked().equals(strike), "a strike far away is not heard");
+        test.succeed();
+    }
+
+    private static int dropped(GameTestHelper test, CompanionEntity near, net.minecraft.world.item.Item item) {
+        return test.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near.getBoundingBox().inflate(12),
+                drop -> drop.getItem().is(item)).stream().mapToInt(drop -> drop.getItem().getCount()).sum();
+    }
+
+    private static void clearDrops(GameTestHelper test, CompanionEntity near) {
+        test.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, near.getBoundingBox().inflate(12)).forEach(net.minecraft.world.entity.Entity::discard);
+    }
+
+    /** Only the world makes an alpha, only of a hunter; it is bigger and stronger, never tamed, kept, and leaves a tooth and twice the rest. */
+    private static void alphas(GameTestHelper test) {
+        var natural = net.minecraft.world.entity.EntitySpawnReason.NATURAL;
+        CompanionEntity plain = animal(test, Species.TYRANNOSAURUS);
+        CompanionEntity rex = animal(test, Species.TYRANNOSAURUS);
+        check(test, !rex.rollAlpha(net.minecraft.world.entity.EntitySpawnReason.COMMAND, 1) && !rex.rollAlpha(net.minecraft.world.entity.EntitySpawnReason.BREEDING, 1)
+                && !rex.rollAlpha(net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE, 1) && !rex.isAlpha(), "no alpha from a command, an egg or a spawn egg");
+        CompanionEntity grazer = animal(test, Species.TRICERATOPS);
+        check(test, !grazer.rollAlpha(natural, 1) && !rex.rollAlpha(natural, 0), "only hunters, and not every time");
+        grazer.discard();
+        check(test, CompanionEntity.ALPHA_CHANCE > 0.01F && CompanionEntity.ALPHA_CHANCE < 0.06F, "a few in a hundred");
+        check(test, rex.rollAlpha(natural, 1) && rex.isAlpha(), "a wild one can grow into an alpha");
+        double bite = rex.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
+        check(test, rex.getScale() > plain.getScale() * 1.2F && rex.getMaxHealth() > plain.getMaxHealth() * 1.95F && rex.getHealth() == rex.getMaxHealth()
+                && bite > plain.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE) * 1.45
+                && rex.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE) >= 0.5,
+                "bigger, twice the health, a harder bite, " + rex.getScale() + " " + rex.getMaxHealth() + " " + bite);
+        check(test, !rex.canBeWon() && rex.isPersistenceRequired() && rex.getName().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents name
+                && name.getKey().equals("entity.dinosaurs.alpha"), "never won over, never wanders off, called an alpha");
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        for (int meal = 0; meal < 12; meal++) {
+            rex.bond().starve();
+            player.setItemInHand(InteractionHand.MAIN_HAND, food(Species.TYRANNOSAURUS, 1));
+            rex.interact(player, InteractionHand.MAIN_HAND, rex.position());
+        }
+        check(test, !rex.isTame(), "meat does not tame it");
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, test.getLevel().registryAccess());
+        rex.saveWithoutId(out);
+        CompanionEntity copy = animal(test, Species.TYRANNOSAURUS);
+        copy.load(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), out.buildResult()));
+        check(test, copy.isAlpha() && Math.abs(copy.getScale() - rex.getScale()) < 0.01F && copy.getMaxHealth() == rex.getMaxHealth(), "it stays an alpha when saved");
+        copy.discard();
+        CompanionEntity raptor = animal(test, Species.VELOCIRAPTOR);
+        TagValueOutput summon = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, test.getLevel().registryAccess());
+        raptor.saveWithoutId(summon);
+        var asked = summon.buildResult();
+        asked.putBoolean("Alpha", true);
+        raptor.load(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), asked));
+        check(test, raptor.isAlpha() && raptor.getHealth() == raptor.getMaxHealth(), "a command can ask for one, at full strength");
+        raptor.discard();
+        clearDrops(test, rex);
+        rex.hurtServer(test.getLevel(), test.getLevel().damageSources().playerAttack(player), 100000);
+        check(test, rex.isDeadOrDying(), "it falls");
+        int hide = dropped(test, rex, ModItems.DINOSAUR_HIDE.get());
+        check(test, dropped(test, rex, ModItems.ALPHA_TOOTH.get()) == 1 && hide >= 8, "a tooth and twice the hide, " + hide);
+        clearDrops(test, rex);
+        plain.discard();
+        test.succeed();
+    }
+
+    /** On a big saddled mount only; what is in them is saved; shears take them off before the saddle and empty them. */
+    private static void saddlebags(GameTestHelper test) {
+        MountEntity dino = triceratops(test);
+        Player player = test.makeMockPlayer(GameType.SURVIVAL);
+        dino.bond().join(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SADDLEBAGS.get()));
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        check(test, !dino.hasBags() && !player.getMainHandItem().isEmpty(), "not without a saddle");
+        dino.setSaddled(true);
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        check(test, dino.hasBags() && player.getMainHandItem().isEmpty() && dino.hasCustomInventory() && dino.bags().getContainerSize() == 18, "they go on over the saddle");
+        CompanionEntity small = animal(test, Species.GALLIMIMUS);
+        small.bond().join(player);
+        small.setSaddled(true);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.SADDLEBAGS.get()));
+        small.interact(player, InteractionHand.MAIN_HAND, small.position());
+        check(test, !small.hasBags() && !small.hasCustomInventory(), "a Gallimimus is too small for them");
+        small.discard();
+        check(test, CompanionEntity.bagsFit(Species.TYRANNOSAURUS) && CompanionEntity.bagsFit(Species.DIPLODOCUS) && !CompanionEntity.bagsFit(Species.BRACHIOSAURUS),
+                "the big ones carry them; the Brachiosaurus has its own chest");
+        dino.bags().setItem(7, new ItemStack(Items.APPLE, 9));
+        TagValueOutput out = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, test.getLevel().registryAccess());
+        dino.saveWithoutId(out);
+        MountEntity copy = triceratops(test);
+        copy.load(TagValueInput.create(ProblemReporter.DISCARDING, test.getLevel().registryAccess(), out.buildResult()));
+        check(test, copy.hasBags() && copy.isSaddled() && copy.bags().getItem(7).getCount() == 9, "the bags and what is in them are saved");
+        Player rider = test.makeMockPlayer(GameType.SURVIVAL);
+        check(test, rider.startRiding(copy) && copy.hasPassenger(rider), "a rider sits on it");
+        copy.ejectPassengers();
+        clearDrops(test, dino);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        check(test, !dino.hasBags() && dino.isSaddled() && dino.bags().isEmpty(), "shears take the bags off first; the saddle stays");
+        check(test, dropped(test, dino, ModItems.SADDLEBAGS.get()) == 1 && dropped(test, dino, Items.APPLE) == 9, "the bags and the apples fall out");
+        dino.interact(player, InteractionHand.MAIN_HAND, dino.position());
+        check(test, !dino.isSaddled(), "then the saddle");
+        clearDrops(test, dino);
+        copy.hurtServer(test.getLevel(), test.getLevel().damageSources().genericKill(), 100000);
+        check(test, dropped(test, copy, ModItems.SADDLEBAGS.get()) == 1 && dropped(test, copy, Items.APPLE) == 9, "and everything falls out when it dies");
+        clearDrops(test, dino);
+        dino.discard();
         test.succeed();
     }
 }

@@ -1,0 +1,51 @@
+{
+  "parent": "dinosaurs:field_notes",
+  "display": {
+    "icon": {
+      "id": "minecraft:compass"
+    },
+    "title": {
+      "translate": "advancement.dinosaurs.far_lands"
+    },
+    "description": {
+      "translate": "advancement.dinosaurs.far_lands.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "swamp": {
+      "trigger": "minecraft:impossible"
+    },
+    "badlands": {
+      "trigger": "minecraft:impossible"
+    },
+    "canyon": {
+      "trigger": "minecraft:impossible"
+    },
+    "snow": {
+      "trigger": "minecraft:impossible"
+    },
+    "sea": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "swamp"
+    ],
+    [
+      "badlands"
+    ],
+    [
+      "canyon"
+    ],
+    [
+      "snow"
+    ],
+    [
+      "sea"
+    ]
+  ]
+}

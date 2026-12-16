@@ -3,5 +3,6 @@
   "package": "com.xdenside.dinosaurs.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["BiomeMixin"],
+  "client": ["client.MultiPlayerGameModeMixin"],
   "injectors": {"defaultRequire": 1}
 }

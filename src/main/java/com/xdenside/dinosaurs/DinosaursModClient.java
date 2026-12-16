@@ -60,6 +60,8 @@ public final class DinosaursModClient {
         JournalClient.register(modBus);
         WarmthOverlay.register(modBus);
         com.xdenside.dinosaurs.client.Aurora.register(modBus);
+        com.xdenside.dinosaurs.client.life.LifeClient.register(modBus);
+        com.xdenside.dinosaurs.ranch.CanoeRenderer.register(modBus);
         CompanionEntity.namer = NameScreen::open;
         if (!FMLEnvironment.isProduction() && System.getProperty("dinosaurs.shots") != null) {
             ShotRunner.start(System.getProperty("dinosaurs.shots"));
@@ -94,6 +96,10 @@ public final class DinosaursModClient {
         event.registerLayerDefinition(ModModelLayers.OVIRAPTOR, () -> BipedModel.create(BipedModel.Kind.OVIRAPTOR));
         event.registerLayerDefinition(ModModelLayers.DILOPHOSAURUS, () -> BipedModel.create(BipedModel.Kind.DILOPHOSAURUS));
         event.registerLayerDefinition(ModModelLayers.PACHYCEPHALOSAURUS, () -> BipedModel.create(BipedModel.Kind.PACHYCEPHALOSAURUS));
+        // the forests by night and by day, and the badlands bull
+        event.registerLayerDefinition(ModModelLayers.THERIZINOSAURUS, () -> BipedModel.create(com.xdenside.dinosaurs.client.model.TherizinosaurusModel.KIND));
+        event.registerLayerDefinition(ModModelLayers.TROODON, () -> BipedModel.create(com.xdenside.dinosaurs.client.model.TroodonModel.KIND));
+        event.registerLayerDefinition(ModModelLayers.CARNOTAURUS, () -> BipedModel.create(com.xdenside.dinosaurs.client.model.CarnotaurusModel.KIND));
         event.registerLayerDefinition(ModModelLayers.CART, com.xdenside.dinosaurs.client.model.CartGeometry::create);
     }
 
@@ -128,6 +134,10 @@ public final class DinosaursModClient {
         dinosaur(event, ModEntities.DINOSAURS.get(Species.OVIRAPTOR).get(), ModModelLayers.OVIRAPTOR, part -> new BipedModel.Mouthed(part, BipedModel.Kind.OVIRAPTOR), 0.35F);
         dinosaur(event, ModEntities.DINOSAURS.get(Species.DILOPHOSAURUS).get(), ModModelLayers.DILOPHOSAURUS, part -> new BipedModel(part, BipedModel.Kind.DILOPHOSAURUS), 0.7F);
         dinosaur(event, ModEntities.DINOSAURS.get(Species.PACHYCEPHALOSAURUS).get(), ModModelLayers.PACHYCEPHALOSAURUS, part -> new BipedModel(part, BipedModel.Kind.PACHYCEPHALOSAURUS), 0.7F);
+        dinosaur(event, ModEntities.DINOSAURS.get(Species.THERIZINOSAURUS).get(), ModModelLayers.THERIZINOSAURUS, com.xdenside.dinosaurs.client.model.TherizinosaurusModel::new, 1.4F);
+        dinosaur(event, ModEntities.DINOSAURS.get(Species.CARNOTAURUS).get(), ModModelLayers.CARNOTAURUS, com.xdenside.dinosaurs.client.model.CarnotaurusModel::new, 0.9F);
+        event.registerEntityRenderer(ModEntities.DINOSAURS.get(Species.TROODON).get(), ctx -> new com.xdenside.dinosaurs.client.renderer.TroodonRenderer(ctx,
+                new com.xdenside.dinosaurs.client.model.TroodonModel(ctx.bakeLayer(ModModelLayers.TROODON)), DinosaursMod.id("textures/entity/troodon.png"), 0.3F));
     }
 
     /** The texture is named like the layer. */

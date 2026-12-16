@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dinosaurs:block/paddock_gate_item"
+  }
+}

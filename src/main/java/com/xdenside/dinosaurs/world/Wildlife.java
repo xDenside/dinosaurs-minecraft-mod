@@ -60,10 +60,11 @@ public final class Wildlife {
                     new Group(Species.DIPLODOCUS, 2, 3, 5), new Group(Species.COMPSOGNATHUS, 3, 4, 7), new Group(Species.QUETZALCOATLUS, 1, 1, 2))),
             Map.entry(DeltaTerrain.Zone.GROVE, List.of(
                     new Group(Species.PARASAUROLOPHUS, 5, 4, 7), new Group(Species.TRICERATOPS, 3, 3, 5), new Group(Species.VELOCIRAPTOR, 1, 3, 3), new Group(Species.GALLIMIMUS, 2, 6, 9),
-                    new Group(Species.DIPLODOCUS, 1, 3, 4), new Group(Species.COMPSOGNATHUS, 4, 4, 8))),
+                    new Group(Species.DIPLODOCUS, 1, 3, 4), new Group(Species.COMPSOGNATHUS, 4, 4, 8),
+                    new Group(Species.THERIZINOSAURUS, 1, 1, 2), new Group(Species.TROODON, 1, 3, 4))),
             Map.entry(DeltaTerrain.Zone.JUNGLE, List.of(
                     new Group(Species.VELOCIRAPTOR, 4, 3, 5), new Group(Species.TYRANNOSAURUS, 1, 1, 1), new Group(Species.PARASAUROLOPHUS, 2, 3, 5),
-                    new Group(Species.ANKYLOSAURUS, 2, 1, 2), new Group(Species.COMPSOGNATHUS, 2, 4, 6))),
+                    new Group(Species.ANKYLOSAURUS, 2, 1, 2), new Group(Species.COMPSOGNATHUS, 2, 4, 6), new Group(Species.THERIZINOSAURUS, 1, 1, 1))),
             Map.entry(DeltaTerrain.Zone.VOLCANO, List.of(
                     new Group(Species.ANKYLOSAURUS, 5, 2, 3), new Group(Species.PTERANODON, 2, 2, 3), new Group(Species.VELOCIRAPTOR, 1, 2, 4))),
             Map.entry(DeltaTerrain.Zone.TOWERS, List.of(
@@ -76,7 +77,8 @@ public final class Wildlife {
             // the Conifer Valleys
             Map.entry(DeltaTerrain.Zone.CONIFER, List.of(
                     new Group(Species.STEGOSAURUS, 5, 2, 4), new Group(Species.ALLOSAURUS, 2, 2, 2), new Group(Species.BRACHIOSAURUS, 1, 2, 3), new Group(Species.PARASAUROLOPHUS, 1, 3, 5),
-                    new Group(Species.DIPLODOCUS, 2, 3, 5), new Group(Species.COMPSOGNATHUS, 3, 4, 6))),
+                    new Group(Species.DIPLODOCUS, 2, 3, 5), new Group(Species.COMPSOGNATHUS, 3, 4, 6),
+                    new Group(Species.THERIZINOSAURUS, 3, 1, 3), new Group(Species.TROODON, 2, 3, 5))),
             Map.entry(DeltaTerrain.Zone.PEAKS, List.of(
                     new Group(Species.PTERANODON, 3, 2, 3), new Group(Species.ALLOSAURUS, 1, 1, 2), nobody(3))),
             Map.entry(DeltaTerrain.Zone.LAKE, List.of(
@@ -96,10 +98,11 @@ public final class Wildlife {
                     new Group(Species.ICHTHYOSAURUS, 3, 3, 5), new Group(Species.ARCHELON, 2, 1, 2), nobody(4))),
             // The river swamp: fishers and the crocodile in the shallows, wading plant eaters between them.
             Map.entry(DeltaTerrain.Zone.SWAMP, List.of(new Group(Species.SARCOSUCHUS, 2, 1, 1), new Group(Species.BARYONYX, 3, 1, 2), new Group(Species.SPINOSAURUS, 2, 1, 1),
-                    new Group(Species.PARASAUROLOPHUS, 3, 3, 5), new Group(Species.PTERANODON, 1, 2, 3), new Group(Species.COMPSOGNATHUS, 1, 3, 5), nobody(2))),
+                    new Group(Species.PARASAUROLOPHUS, 3, 3, 5), new Group(Species.PTERANODON, 1, 2, 3), new Group(Species.COMPSOGNATHUS, 1, 3, 5), new Group(Species.TROODON, 2, 3, 4), nobody(2))),
             // The volcanic badlands: Protoceratops herds, the egg thieves that follow them, tough armour and fliers riding the heat.
             Map.entry(DeltaTerrain.Zone.BADLANDS, List.of(new Group(Species.PROTOCERATOPS, 6, 3, 5), new Group(Species.OVIRAPTOR, 3, 1, 2),
-                    new Group(Species.ANKYLOSAURUS, 2, 2, 3), new Group(Species.QUETZALCOATLUS, 1, 1, 2), new Group(Species.VELOCIRAPTOR, 1, 2, 3), nobody(3))),
+                    new Group(Species.ANKYLOSAURUS, 2, 2, 3), new Group(Species.QUETZALCOATLUS, 1, 1, 2), new Group(Species.VELOCIRAPTOR, 1, 2, 3),
+                    new Group(Species.CARNOTAURUS, 2, 1, 1), nobody(3))),
             // The red canyons: domeheads and runners on the open floor, spitters among the rocks, the giant flier overhead.
             Map.entry(DeltaTerrain.Zone.CANYON, List.of(new Group(Species.PACHYCEPHALOSAURUS, 5, 2, 4), new Group(Species.DILOPHOSAURUS, 4, 2, 3),
                     new Group(Species.GALLIMIMUS, 3, 6, 9), new Group(Species.QUETZALCOATLUS, 2, 1, 2), new Group(Species.PTERANODON, 1, 2, 3), nobody(2)))));

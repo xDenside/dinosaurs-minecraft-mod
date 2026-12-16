@@ -123,7 +123,7 @@ The files in `data/dinosaurs/worldgen` are generated: edit `tools/gen_delta_data
 
 - `java tools/PreviewTerrain.java` style map: see the comment at the top of the file.
 - `python3 tools/dinos/tyrannosaurus.py preview.png` (or `triceratops.py`): rebuild a dinosaur and draw it.
-- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`, `tools`, `gallimimus`, `warmth`, `cold`, `coldherds`, `fourmore`, `spring`, `feel`, `aurora`, `gear`, `diplodocus`, `migrate`, `sea`, `sea_animals`, `sea_hunt`, `sea_life`, `compy`, `beasts`, `swamp`, `badlands`, `canyon`, `fossils`, `seacave`, `four`, `kit`, `cart`): the game builds a world, follows `tools/shots/<name>.txt`,
+- `./gradlew runShots -Pshots=vista` (or `rex`, `hunt`, `hero`, `trike`, `herd`, `nosy`, `new`, `land`, `life`, `fights`, `flee`, `companion`, `nest`, `raise`, `charge`, `mounts`, `raptor`, `fetch`, `wildnests`, `tower`, `flight`, `giants`, `swoop`, `journal`, `lair`, `king`, `places`, `pages`, `home`, `family`, `trough`, `icons`, `tools`, `gallimimus`, `warmth`, `cold`, `coldherds`, `fourmore`, `spring`, `feel`, `aurora`, `gear`, `diplodocus`, `migrate`, `sea`, `sea_animals`, `sea_hunt`, `sea_life`, `compy`, `beasts`, `swamp`, `badlands`, `canyon`, `fossils`, `seacave`, `four`, `kit`, `cart`, `check`, `cartride`, `storm`, `alphas`, `digsite`, `newkinds`, `ranch`): the game builds a world, follows `tools/shots/<name>.txt`,
   saves pictures in `run-shots/screenshots` and quits. Muted, and its window stays in the background.
 
 ## Sounds
@@ -195,3 +195,49 @@ synced on `CompanionEntity`, rolled by `Coat.wild()` at spawn and `Coat.hatch()`
 Armour: `CompanionEntity.isArmoured()`, put on with `ModItems.DINOSAUR_ARMOUR`, cuts damage to 55% (not damage that bypasses armour).
 `ArmourLayer` draws `<species>_armour.png` over the animal's own model; dinokit's `save_texture` writes it from the body, neck, tail and head
 boxes (`Model.ARMOURED`), so any species script run again gets one.
+
+## Alphas, saddlebags and advancements
+
+Alpha: a synced, saved flag on `CompanionEntity` (`isAlpha()`), rolled (3%) in `finalizeSpawn` only for grown wild hunters on a natural or
+chunk-generation spawn; `Alpha:1b` forces it. Size, health, bite and knockback resistance are attribute modifiers on top of the base stats,
+so growing up keeps them. `FlagLayer` draws `<species>_alpha.png` (scars from dinokit) over a darker tint; `Bond` won't tame one;
+`loot_table/entities/alpha.json` adds the tooth on top of a second roll of the normal table.
+
+Saddlebags: a synced, saved flag plus an 18-slot container saved as `Saddlebags` (apart from the Brachiosaurus deck chest). Every rideable
+animal reports `HasCustomInventoryScreen`; `mixin/client/MultiPlayerGameModeMixin` sends E to the player's own inventory when the animal has
+nothing to open. `FlagLayer` draws `<species>_bags.png` on the saddle's side panel, above the dyed blanket.
+
+Advancements: `tools/gen_advancements.py` writes `data/dinosaurs/advancement/` and the English lines; every criterion is `minecraft:impossible`
+and awarded by `journal/Achievements`. `Achievements.sync` runs every 40 ticks per player from `FieldJournal.onPlayerTick` and ticks what
+the shared journal knows (species seen and befriended, fossils, places) and which far-land biome the player stands in. Hatching
+(`EggBlockEntity`), armour, the cart and alpha kills (`CompanionEntity.die`, everyone within 48 blocks) award directly. Game tests use
+`makeMockServerPlayer`, not `...InLevel`: a player in the player list gets the journal packet, which a mock connection refuses.
+
+Dig sites: `Site.DIG` (last in the enum, so older worlds keep their sites) for the badlands, canyons and swamp, built by `DigBuilder`
+with the `chests/dig_site` loot. `SiteBuilder` closes caves only in prehistoric worlds. `fossil/FossilMapItem` turns into a vanilla
+filled map with a target decoration; `FossilMaps` picks flat ground in the warm lands away from earlier picks, saves it, and digs the skull
+pit once the chunks there are loaded. Shots: `build DIG`, `built dx dy dz`, `cross dx dy dz`; tests in `test/DigTests` (environment `dinosaurs:dig`).
+
+## Therizinosaurus, Troodon, Carnotaurus, the ranch and dishes
+
+`TherizinosaurusEntity` is a `MountEntity` (HERD_GRAZER) that browses leaves (`NewKindGoals`) and swipes; `TroodonEntity` extends the
+Compsognathus (`eats(ItemStack)` lets it keep stolen food), sleeps by day, avoids block light 10+ and held torches, and steals at most one
+stack per raid; `TroodonRenderer` adds the eye layer. `CarnotaurusEntity` is a `PackHunterEntity` whose charge locks its heading and
+overshoots. Night-only spawning is `NewKindsSpawns`. Tests: `test/NewKindsTests` (environment `new_kinds`). The journal contents page
+tightens its line spacing when the list would not fit.
+
+`ranch/Ranch` registers its own blocks, items, block entities and the canoe. Egg items carry Mother/Father/Lab in custom data, and
+`EggBlockEntity.hatchAt` hatches for both nests and incubators; `HeatLampBlock.near` counts as fire in `EggBlockEntity.warm`. The incubator's
+block states follow `ModBlocks.EGGS`: re-run `tools/gen_ranch_art.py` when a kind with eggs is added. The hitching post is in
+`#minecraft:wooden_fences` for lead knots; `Bond.holdHunger` freezes hunger while tied. `CanoeEntity` is towed like the cart. Tests: `test/CraftTests`.
+
+Dishes: `ModItems` (FERN_STEW, EMBER_STEW, GINKGO_TEA, TRAIL_JERKY) and `registry/ModEffects` (WARM_BELLY counts as fire in `Warmth.target`;
+SURE_SEAT multiplies `getRiddenSpeed` in `MountEntity` and `ApexPredatorEntity` via `ModEffects.pace`). Art: `tools/gen_food_art.py`.
+
+Small life and events live in `life/` (`Life` registers them and `/dinosaurs erupt`) and `client/life/`. `Critters` spawns Meganeura and
+Zalambdalestes near players in prehistoric worlds only; `#dinosaurs:small_prey` lets `CompyGoals` hunt them. `Tracks` places `TrackBlock`
+prints behind alphas and wanderers on bare ground, never near homes (`Storms.nearHome`) or sites, ageing out after 3 minutes, 240 at most.
+`Eruption` runs the event server-side and syncs it (`EruptionSync`) for `Ashfall`; `LavaBomb` splashes avoid built blocks; herds are
+spooked as in `Storms`. Fireflies are client particles (`Fireflies`). Art: `tools/gen_life_art.py`. Tests: `test/LifeTests`.
+ShotRunner steps: `erupt [stop]`, `crater`, `go`, `frame`, `track`; shots `alive`.
+

@@ -1,0 +1,177 @@
+{
+  "parent": "dinosaurs:new_friend",
+  "display": {
+    "icon": {
+      "id": "dinosaurs:nest_bed"
+    },
+    "title": {
+      "translate": "advancement.dinosaurs.whole_menagerie"
+    },
+    "description": {
+      "translate": "advancement.dinosaurs.whole_menagerie.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "triceratops": {
+      "trigger": "minecraft:impossible"
+    },
+    "parasaurolophus": {
+      "trigger": "minecraft:impossible"
+    },
+    "ankylosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "brachiosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "diplodocus": {
+      "trigger": "minecraft:impossible"
+    },
+    "gallimimus": {
+      "trigger": "minecraft:impossible"
+    },
+    "stegosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "pachyrhinosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "protoceratops": {
+      "trigger": "minecraft:impossible"
+    },
+    "pachycephalosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "therizinosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "archelon": {
+      "trigger": "minecraft:impossible"
+    },
+    "plesiosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "ichthyosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "compsognathus": {
+      "trigger": "minecraft:impossible"
+    },
+    "oviraptor": {
+      "trigger": "minecraft:impossible"
+    },
+    "troodon": {
+      "trigger": "minecraft:impossible"
+    },
+    "velociraptor": {
+      "trigger": "minecraft:impossible"
+    },
+    "dilophosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "pteranodon": {
+      "trigger": "minecraft:impossible"
+    },
+    "quetzalcoatlus": {
+      "trigger": "minecraft:impossible"
+    },
+    "baryonyx": {
+      "trigger": "minecraft:impossible"
+    },
+    "allosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "nanuqsaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "spinosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "tyrannosaurus": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "triceratops"
+    ],
+    [
+      "parasaurolophus"
+    ],
+    [
+      "ankylosaurus"
+    ],
+    [
+      "brachiosaurus"
+    ],
+    [
+      "diplodocus"
+    ],
+    [
+      "gallimimus"
+    ],
+    [
+      "stegosaurus"
+    ],
+    [
+      "pachyrhinosaurus"
+    ],
+    [
+      "protoceratops"
+    ],
+    [
+      "pachycephalosaurus"
+    ],
+    [
+      "therizinosaurus"
+    ],
+    [
+      "archelon"
+    ],
+    [
+      "plesiosaurus"
+    ],
+    [
+      "ichthyosaurus"
+    ],
+    [
+      "compsognathus"
+    ],
+    [
+      "oviraptor"
+    ],
+    [
+      "troodon"
+    ],
+    [
+      "velociraptor"
+    ],
+    [
+      "dilophosaurus"
+    ],
+    [
+      "pteranodon"
+    ],
+    [
+      "quetzalcoatlus"
+    ],
+    [
+      "baryonyx"
+    ],
+    [
+      "allosaurus"
+    ],
+    [
+      "nanuqsaurus"
+    ],
+    [
+      "spinosaurus"
+    ],
+    [
+      "tyrannosaurus"
+    ]
+  ]
+}

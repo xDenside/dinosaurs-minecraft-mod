@@ -1,0 +1,102 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+cmd gamerule mob_griefing false
+hud off
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+cmd fill -40 149 -40 40 149 40 dirt
+cmd fill -40 150 -40 40 150 40 grass_block
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode spectator @a
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject therizinosaurus
+cmd summon dinosaurs:therizinosaurus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near therizinosaurus 13 90 0.5
+wait 25
+shot therizinosaurus_side
+near therizinosaurus 11 40 1.0
+wait 10
+shot therizinosaurus_quarter
+act GRAZE
+wait 40
+shot therizinosaurus_browse
+wait 80
+act GORE
+wait 8
+shot therizinosaurus_swipe
+wait 30
+act WARN
+wait 18
+shot therizinosaurus_warn
+wait 40
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject carnotaurus
+cmd summon dinosaurs:carnotaurus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near carnotaurus 7.5 90 -0.5
+wait 25
+shot carnotaurus_side
+near carnotaurus 6.5 40 0.0
+wait 10
+shot carnotaurus_quarter
+mood CHARGE
+wait 30
+shot carnotaurus_charge
+mood CALM
+wait 30
+act STUNNED
+wait 6
+shot carnotaurus_skid
+wait 50
+act WARN
+wait 16
+shot carnotaurus_warn
+wait 40
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject troodon
+cmd summon dinosaurs:troodon 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 50
+near troodon 2.6 90 0.1
+wait 15
+shot troodon_asleep
+cmd time set 18000
+cmd setblock 3 151 -3 lantern
+wait 40
+near troodon 2.6 90 0.1
+wait 15
+shot troodon_side_night
+near troodon 2.3 40 0.3
+wait 10
+shot troodon_quarter_night
+near troodon 2.0 0 0.1
+wait 10
+shot troodon_eyes
+cmd time set 3000
+cmd setblock 3 151 -3 air
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+cmd fill -40 150 3 40 150 30 grass_block
+cmd fill -40 149 3 40 149 30 dirt
+cmd gamemode creative @a
+subject therizinosaurus
+cmd summon dinosaurs:therizinosaurus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+cmd tp @a 0 151 0
+wait 10
+ride
+wait 20
+camera THIRD_PERSON_BACK
+turn 50 15
+wait 30
+shot therizinosaurus_ridden
+camera FIRST_PERSON
+wait 5

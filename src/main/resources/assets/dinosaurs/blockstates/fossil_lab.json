@@ -1,0 +1,195 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "skull": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_skull"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "amber": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_amber"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "bone": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_bone"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "working": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_working"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "skull": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_skull",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "amber": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_amber",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "bone": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_bone",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "working": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_working",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "skull": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_skull",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "amber": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_amber",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "bone": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_bone",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "working": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_working",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "skull": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_skull",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "amber": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_amber",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "bone": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_bone",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "working": "true"
+      },
+      "apply": {
+        "model": "dinosaurs:block/fossil_lab_working",
+        "y": 270
+      }
+    }
+  ]
+}

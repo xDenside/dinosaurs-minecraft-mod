@@ -51,6 +51,32 @@ public final class ModItems {
             props -> props.food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3F).build()));
     public static final DeferredItem<Item> COOKED_DINOSAUR_MEAT = ITEMS.registerSimpleItem("cooked_dinosaur_meat",
             props -> props.food(new FoodProperties.Builder().nutrition(9).saturationModifier(0.8F).build()));
+    // camp dishes: a little food and a while of something useful
+    public static final DeferredItem<Item> FERN_STEW = ITEMS.registerSimpleItem("fern_stew", props -> hint(props, "fern_stew", 1).stacksTo(1)
+            .food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.7F).build(), dish(effect(ModEffects.WARM_BELLY, 4800)))
+            .usingConvertsTo(net.minecraft.world.item.Items.BOWL));
+    public static final DeferredItem<Item> EMBER_STEW = ITEMS.registerSimpleItem("ember_stew", props -> hint(props, "ember_stew", 1).stacksTo(1)
+            .food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.7F).build(),
+                    dish(effect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 3600), effect(ModEffects.WARM_BELLY, 3600)))
+            .usingConvertsTo(net.minecraft.world.item.Items.BOWL));
+    public static final DeferredItem<Item> GINKGO_TEA = ITEMS.registerSimpleItem("ginkgo_tea", props -> hint(props, "ginkgo_tea", 1).stacksTo(16)
+            .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.2F).alwaysEdible().build(),
+                    net.minecraft.world.item.component.Consumables.defaultDrink()
+                            .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(effect(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 4800))).build())
+            .usingConvertsTo(net.minecraft.world.item.Items.GLASS_BOTTLE));
+    public static final DeferredItem<Item> TRAIL_JERKY = ITEMS.registerSimpleItem("trail_jerky", props -> hint(props, "trail_jerky", 1)
+            .food(new FoodProperties.Builder().nutrition(4).saturationModifier(0.6F).alwaysEdible().build(),
+                    net.minecraft.world.item.component.Consumables.defaultFood().consumeSeconds(0.8F)
+                            .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(effect(ModEffects.SURE_SEAT, 6000))).build()));
+
+    private static net.minecraft.world.effect.MobEffectInstance effect(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> what, int ticks) {
+        return new net.minecraft.world.effect.MobEffectInstance(what, ticks);
+    }
+
+    private static net.minecraft.world.item.component.Consumable dish(net.minecraft.world.effect.MobEffectInstance... effects) {
+        return net.minecraft.world.item.component.Consumables.defaultFood()
+                .onConsume(new net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect(java.util.List.of(effects))).build();
+    }
 
     // Brushed out of the mud beside a tar pit.
     public static final DeferredItem<Item> AMMONITE_FOSSIL = ITEMS.registerSimpleItem("ammonite_fossil");
@@ -65,6 +91,9 @@ public final class ModItems {
             props -> hint(props, "bone_spear", 2).spear(ToolKit.BONE, 0.8F, 0.95F, 0.65F, 4.5F, 13, 9, 5.1F, 13.75F, 4.6F));
     public static final DeferredItem<Item> CLAW_KNIFE = ITEMS.registerSimpleItem("claw_knife", props -> hint(props, "claw_knife", 2).sword(ToolKit.BONE, 1.5F, -1.6F));
     public static final DeferredItem<Item> DINOSAUR_ARMOUR = ITEMS.registerItem("dinosaur_armour", props -> new Item(hint(props, "dinosaur_armour", 3).stacksTo(1)));
+    public static final DeferredItem<Item> SADDLEBAGS = ITEMS.registerItem("saddlebags", props -> new Item(hint(props, "saddlebags", 3).stacksTo(1)));
+    /** Pulled from the jaw of an alpha: nothing to make, only something to show. */
+    public static final DeferredItem<Item> ALPHA_TOOTH = ITEMS.registerItem("alpha_tooth", props -> new Item(hint(props, "alpha_tooth", 2).rarity(net.minecraft.world.item.Rarity.RARE)));
     public static final DeferredItem<com.xdenside.dinosaurs.cart.CartItem> DINOSAUR_CART = ITEMS.registerItem("dinosaur_cart", props -> new com.xdenside.dinosaurs.cart.CartItem(hint(props, "dinosaur_cart", 3).stacksTo(1)));
     public static final DeferredItem<SlingItem> SLING = ITEMS.registerItem("sling", props -> new SlingItem(hint(props, "sling", 3).durability(160)));
     public static final DeferredItem<WhistleItem> BONE_WHISTLE = ITEMS.registerItem("bone_whistle", props -> new WhistleItem(hint(props, "bone_whistle", 2).stacksTo(1)));
@@ -105,7 +134,7 @@ public final class ModItems {
 
     static {
         ModEntities.DINOSAURS.keySet().stream().filter(species -> rideable(species) && species != Species.DIPLODOCUS && species != Species.PLESIOSAURUS
-                && species != Species.SPINOSAURUS && species != Species.QUETZALCOATLUS && species != Species.PACHYCEPHALOSAURUS).forEach(species -> {
+                && species != Species.SPINOSAURUS && species != Species.QUETZALCOATLUS && species != Species.PACHYCEPHALOSAURUS && species != Species.THERIZINOSAURUS).forEach(species -> {
             String name = species.id() + "_saddle";
             ALL_SADDLES.put(species, ITEMS.registerItem(name, props -> new Item(hint(props, name, 3).stacksTo(1))));
         });
@@ -116,6 +145,9 @@ public final class ModItems {
     /** Brushes fossils out of the rock, and anything the game's own brush brushes. */
     public static final DeferredItem<com.xdenside.dinosaurs.fossil.BoneBrushItem> BONE_BRUSH = ITEMS.registerItem("bone_brush",
             props -> new com.xdenside.dinosaurs.fossil.BoneBrushItem(hint(props, "bone_brush", 2).durability(96)));
+    /** Found at the old digs: read it and it turns into a map with a red cross where a fossil skull lies. */
+    public static final DeferredItem<com.xdenside.dinosaurs.fossil.FossilMapItem> FOSSIL_MAP = ITEMS.registerItem("fossil_map",
+            props -> new com.xdenside.dinosaurs.fossil.FossilMapItem(hint(props, "fossil_map", 2)));
 
     /** Grey lines under the name that say what to do with it. */
     private static Item.Properties hint(Item.Properties props, String name, int lines) {

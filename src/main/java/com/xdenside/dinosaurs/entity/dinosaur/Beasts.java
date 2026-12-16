@@ -25,6 +25,15 @@ public final class Beasts {
         if (species == Species.DILOPHOSAURUS) {
             return new DilophosaurusEntity(type, level);
         }
+        if (species == Species.THERIZINOSAURUS) {
+            return new TherizinosaurusEntity(type, level);
+        }
+        if (species == Species.TROODON) {
+            return new TroodonEntity(type, level);
+        }
+        if (species == Species.CARNOTAURUS) {
+            return new CarnotaurusEntity(type, level);
+        }
         return species == Species.PACHYCEPHALOSAURUS ? new PachycephalosaurusEntity(type, level) : null;
     }
 }

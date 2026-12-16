@@ -173,6 +173,9 @@ public class CartEntity extends VehicleEntity implements HasCustomInventoryScree
                             .min((a, b) -> Double.compare(a.distanceToSqr(this), b.distanceToSqr(this)));
                     near.ifPresent(dino -> {
                         hitch(dino);
+                        if (player instanceof net.minecraft.server.level.ServerPlayer driver) {
+                            com.xdenside.dinosaurs.journal.Achievements.award(driver, "heavy_haul");
+                        }
                         playSound(SoundEvents.LEAD_TIED, 0.8F, 1);
                     });
                 }

@@ -136,7 +136,7 @@ public class MountEntity extends HerdGrazerEntity implements PlayerRideableJumpi
         float care = 0.92F + 0.16F * trust() / Bond.FULL;
         float wanted = charging() ? CHARGE : bursting() && rider.zza > 0 ? BURST : rider.zza <= 0 ? style.walk() * 0.7F : rider.isSprinting() ? style.gallop() : style.walk();
         pace = Mth.approach(pace, wanted, charging() || bursting() ? 0.03F : wanted > pace ? style.gather() : 0.02F);
-        return pace * care;
+        return pace * care * com.xdenside.dinosaurs.registry.ModEffects.pace(rider);
     }
 
     @Override

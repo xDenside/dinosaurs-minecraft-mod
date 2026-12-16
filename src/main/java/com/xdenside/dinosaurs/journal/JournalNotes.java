@@ -107,10 +107,10 @@ public record JournalNotes(Map<String, Entry> entries, Optional<BlockPos> lair, 
 
     /** Which far land an animal lives in, if it lives in one. */
     public static Optional<String> land(DinosaurSpecies species) {
-        return Optional.ofNullable(species == Species.STEGOSAURUS || species == Species.ALLOSAURUS ? FOREST : Species.shaggy(species) ? SNOW
+        return Optional.ofNullable(species == Species.STEGOSAURUS || species == Species.ALLOSAURUS || species == Species.THERIZINOSAURUS || species == Species.TROODON ? FOREST : Species.shaggy(species) ? SNOW
                 : SEA_ANIMALS.contains(species) ? SEA
                 : species == Species.SARCOSUCHUS || species == Species.BARYONYX ? SWAMP
-                : species == Species.PROTOCERATOPS || species == Species.OVIRAPTOR ? BADLANDS
+                : species == Species.PROTOCERATOPS || species == Species.OVIRAPTOR || species == Species.CARNOTAURUS ? BADLANDS
                 : species == Species.DILOPHOSAURUS || species == Species.PACHYCEPHALOSAURUS ? CANYON : null);
     }
 

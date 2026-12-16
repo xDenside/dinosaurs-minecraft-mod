@@ -1,0 +1,90 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "planks": "minecraft:block/mangrove_planks",
+    "log": "dinosaurs:block/redwood_log",
+    "cut": "dinosaurs:block/redwood_log_top",
+    "bone": "dinosaurs:block/ancient_bone_side",
+    "bone_top": "dinosaurs:block/ancient_bone_top",
+    "iron": "dinosaurs:block/ranch_iron",
+    "rope": "dinosaurs:block/ranch_rope",
+    "brass": "dinosaurs:block/lab_brass",
+    "straw": "minecraft:block/hay_block_side",
+    "skull": "dinosaurs:block/lab_skull",
+    "amber": "dinosaurs:block/lab_amber",
+    "bone_block": "minecraft:block/bone_block_side",
+    "coals": "dinosaurs:block/heat_lamp_coals",
+    "particle": "minecraft:block/mangrove_planks"
+  },
+  "elements": [
+    {
+      "from": [
+        11.5,
+        14,
+        2.5
+      ],
+      "to": [
+        14.0,
+        16,
+        4.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            5,
+            7.5,
+            7
+          ],
+          "texture": "#amber"
+        },
+        "south": {
+          "uv": [
+            5,
+            5,
+            7.5,
+            7
+          ],
+          "texture": "#amber"
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "texture": "#amber"
+        },
+        "east": {
+          "uv": [
+            5,
+            5,
+            7,
+            7
+          ],
+          "texture": "#amber"
+        },
+        "up": {
+          "uv": [
+            5,
+            5,
+            7.5,
+            7
+          ],
+          "texture": "#amber"
+        },
+        "down": {
+          "uv": [
+            5,
+            5,
+            7.5,
+            7
+          ],
+          "texture": "#amber"
+        }
+      }
+    }
+  ]
+}

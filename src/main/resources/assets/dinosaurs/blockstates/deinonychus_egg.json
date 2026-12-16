@@ -1,0 +1,55 @@
+{
+  "variants": {
+    "hatch=0": [
+      {
+        "model": "dinosaurs:block/deinonychus_egg"
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg",
+        "y": 270
+      }
+    ],
+    "hatch=1": [
+      {
+        "model": "dinosaurs:block/deinonychus_egg_cracked"
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg_cracked",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg_cracked",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg_cracked",
+        "y": 270
+      }
+    ],
+    "hatch=2": [
+      {
+        "model": "dinosaurs:block/deinonychus_egg_hatching"
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg_hatching",
+        "y": 90
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg_hatching",
+        "y": 180
+      },
+      {
+        "model": "dinosaurs:block/deinonychus_egg_hatching",
+        "y": 270
+      }
+    ]
+  }
+}

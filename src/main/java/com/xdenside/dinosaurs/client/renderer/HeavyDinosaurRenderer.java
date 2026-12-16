@@ -58,6 +58,7 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         items.updateForLiving(state.carried, dino.getMainHandItem(), ItemDisplayContext.GROUND, dino);
         state.action = dino.action();
         state.actionTime = dino.actionAnimation.isStarted() ? dino.actionAnimation.getTimeInMillis(state.ageInTicks) / 50F : 0;
+        state.rest = com.xdenside.dinosaurs.client.alive.RestPose.depth(dino, partialTicks);
     }
 
     /** Dead animals tip over on their side; raised by half their width so they lie on the ground and not in it. */
@@ -66,6 +67,9 @@ public class HeavyDinosaurRenderer<M extends EntityModel<HeavyRenderState>> exte
         if (state.deathTime > 0) {
             float fall = Math.min(1, Mth.sqrt(Math.max(0, state.deathTime - 1) / 20 * 1.6F));
             poseStack.translate(0, fall * state.boundingBoxWidth * 0.42F / entityScale, 0);
+        }
+        if (state.rest > 0) {
+            poseStack.translate(0, -state.rest, 0);
         }
         super.setupRotations(state, poseStack, bodyRot, entityScale);
     }

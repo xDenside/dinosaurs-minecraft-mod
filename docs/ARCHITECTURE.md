@@ -32,7 +32,7 @@ src/main/java/com/xdenside/dinosaurs/
   world/                     types the JSON world files use, SpawnVista (where players start and the opening herds),
                              Wildlife (animal groups placed in newly generated chunks, by zone)
   world/site/                places worth finding: Site (the kinds and where they may stand), Sites (where they are, worked out from the land alone),
-                             SiteLog (which are built, saved with the world), one builder each: Lair, Camp, TarPit, Titan, Shelter (the valley hut)
+                             SiteLog (which are built, saved with the world), one builder each: Lair, TarPit, Titan (the valley needs none)
   world/delta/               DeltaTerrain: shape of the Cretaceous Delta, plain Java without Minecraft classes
   world/feature/             PrehistoricTreeFeature: trees built from silhouettes
   client/dev/                ShotRunner: automatic screenshots, development only
@@ -213,10 +213,24 @@ the shared journal knows (species seen and befriended, fossils, places) and whic
 (`EggBlockEntity`), armour, the cart and alpha kills (`CompanionEntity.die`, everyone within 48 blocks) award directly. Game tests use
 `makeMockServerPlayer`, not `...InLevel`: a player in the player list gets the journal packet, which a mock connection refuses.
 
-Dig sites: `Site.DIG` (last in the enum, so older worlds keep their sites) for the badlands, canyons and swamp, built by `DigBuilder`
-with the `chests/dig_site` loot. `SiteBuilder` closes caves only in prehistoric worlds. `fossil/FossilMapItem` turns into a vanilla
-filled map with a target decoration; `FossilMaps` picks flat ground in the warm lands away from earlier picks, saves it, and digs the skull
-pit once the chunks there are loaded. Shots: `build DIG`, `built dx dy dz`, `cross dx dy dz`; tests in `test/DigTests` (environment `dinosaurs:dig`).
+Nobody else is in this world: `Site.CAMP` and `Site.DIG` stay in the enum only so the other places keep their spots; `Site.gone()`
+keeps them from being built, cleared, kept free of herds or written down. No chests, barrels, pages, lanterns or flags are placed
+anywhere. Places get their journal lead from `FieldJournal.spot`: every two seconds a player at least `HIGH` (28) blocks above the land, or
+above y 150, under open sky, learns which way the nearest unfound place lies within `SPOTS` (360) blocks ("spotted/<place>" toast,
+`eagle_eye` advancement). `fossil/FossilMapItem` is crafted (map, fossil tooth, bone) and turns into a vanilla filled map with a target
+decoration; `FossilMaps` picks flat ground in the warm lands away from earlier picks, saves it, and lays the skull in a washed-out hollow once
+the chunks there are loaded. Shots: `cross dx dy dz`; tests in `test/DigTests` (environment `dinosaurs:dig`).
+
+Races (`race/`): `RaceFlagBlock` (facing, number 1-15, no collision) and `StartPostBlock` with a `Post` block entity that keeps each
+rider's best time in ticks. `RaceFlags` (saved data) indexes every flag so a course is a list lookup: flags within `REACH` (256) of the post,
+by number then distance. A flag takes the next number when placed (`setPlacedBy`). `Racing` (server tick) holds the runs in memory: three
+seconds of counting in by titles, flags passed in order within 5.5 blocks of the rider's root vehicle, `END_ROD` particles over the next flag
+sent to that rider only, the finish at the post. Art: `tools/gen_race_art.py`. Tests: `test/RaceTests` (environment `dinosaurs:race`).
+
+Field camera (`camera/`): `FieldCameraItem` (spyglass use pose; `client/camera/CameraZoom` narrows the FOV while it is held) takes the
+`DinosaurEntity` hit by a ray, or the one nearest the middle of the view, on release; one paper per picture outside creative. The
+photograph is a plain item with a custom name and lore lines (`moments`). `FieldJournal.photo` writes "photo/<species>", stamped on the
+animal page; `say_cheese` and `photo_album` (ten kinds) advancements. Art: `tools/gen_camera_art.py`.
 
 ## Therizinosaurus, Troodon, Carnotaurus, the ranch and dishes
 
@@ -240,4 +254,16 @@ prints behind alphas and wanderers on bare ground, never near homes (`Storms.nea
 `Eruption` runs the event server-side and syncs it (`EruptionSync`) for `Ashfall`; `LavaBomb` splashes avoid built blocks; herds are
 spooked as in `Storms`. Fireflies are client particles (`Fireflies`). Art: `tools/gen_life_art.py`. Tests: `test/LifeTests`.
 ShotRunner steps: `erupt [stop]`, `crater`, `go`, `frame`, `track`; shots `alive`.
+
+## Later kinds and a livelier world
+
+- `entity/dinosaur/MoreKinds` registers Iguanodon, Microraptor, Deinonychus and Kentrosaurus; their goals are in `entity/ai/MoreKindGoals`
+  (Deinonychus `Flank`, Kentrosaurus `Crowd`, Microraptor climbing and gliding). `IguanodonEntity` extends `TherizinosaurusEntity` for its swipe.
+- `alive/` runs the world's own events from server ticks: `Hunts` (wild hunters pick prey), `Carcasses` and `CarcassBlock` (fresh, picked,
+  bones, gone; at most 6), `FeedGoal`, `FarCalls`, `HerdNights` (dawn calls, dusk rest, read by `client/alive/RestPose`) and `Migrations`
+  with `MigrationRoute`. `FlyerEntity` gained circling, perching and landing for the scavengers.
+- `life/sky/` holds the coast animals: `RhamphorhynchusEntity` (cheap flocking round a shared drifting middle), `FishSchoolEntity` (one
+  entity, the fish drawn by its renderer), `AmmoniteEntity`, `HorseshoeCrabEntity`, spawned by `SkySpawns` near players.
+- `client/life/Moods` makes the weather moods from particles only, switched by `config/MoodConfig` (`dinosaurs-client.toml`).
+- GameTests: every test floor sits at its own height (or along its own stretch), because tests from all classes run side by side.
 

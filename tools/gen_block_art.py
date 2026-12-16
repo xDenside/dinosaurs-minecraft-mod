@@ -381,10 +381,6 @@ def loot(name, weight=1, lo=1, hi=1):
 def rolls(lo, hi): return {'type': 'minecraft:uniform', 'min': lo, 'max': hi}
 js(D / 'dinosaurs/loot_table/archaeology/tar_pit.json', {'type': 'minecraft:archaeology', 'pools': [{'rolls': 1, 'entries': [loot('dinosaurs:ammonite_fossil', 4), loot('dinosaurs:fossil_tooth', 4), loot('dinosaurs:insect_amber', 2),
    loot('dinosaurs:ancient_bone', 4), loot('bone', 4), loot('coal', 2), loot('flint', 2)]}]})
-js(D / 'dinosaurs/loot_table/chests/research_camp.json', {'type': 'minecraft:chest', 'pools': [
-   {'rolls': rolls(1, 2), 'entries': [loot('brush', 6), loot('spyglass', 4), loot('lead', 4, 1, 2), loot('shears', 3), loot('compass', 2), loot('name_tag', 3), loot('saddle', 1), loot('clock', 1)]},
-   {'rolls': rolls(2, 4), 'entries': [loot('dinosaurs:dinosaur_hide', 5, 2, 5), loot('iron_ingot', 5, 1, 4), loot('string', 4, 2, 5), loot('lantern', 2), loot('campfire', 2), loot('orange_wool', 2, 1, 3), loot('paper', 3, 1, 4), loot('bone', 3, 2, 4)]},
-   {'rolls': rolls(1, 3), 'entries': [loot('bread', 5, 1, 4), loot('dinosaurs:cooked_dinosaur_meat', 4, 1, 3), loot('apple', 4, 1, 4), loot('cooked_cod', 3, 1, 3), loot('glow_berries', 2, 2, 5)]}]})
 FULL = ('delta_limestone', 'banded_limestone', 'mossy_limestone', 'forest_floor', 'wet_limestone', 'redwood_leaves', 'araucaria_leaves', 'fir_leaves', 'ginkgo_leaves', 'sinter')
 for n in FULL: js(A / f'blockstates/{n}.json', {'variants': {'': {'model': B + n}}})
 WOODS = ('redwood_log', 'redwood_wood', 'araucaria_log', 'araucaria_wood')
@@ -402,6 +398,6 @@ for n, planks in (('redwood', 'mangrove_planks'), ('araucaria', 'spruce_planks')
 for kind in ('item', 'block'): js(D / f'minecraft/tags/{kind}/logs_that_burn.json', {'values': [f'#dinosaurs:{n}_logs' for n in ('redwood', 'araucaria')]})
 def tag(path, *v): js(D / f'minecraft/tags/block/{path}.json', {'values': [f'dinosaurs:{x}' for x in v]})
 LEAVES = ('magnolia_leaves', 'redwood_leaves', 'araucaria_leaves', 'fir_leaves', 'ginkgo_leaves')
-tag('leaves', *LEAVES); tag('mineable/hoe', *LEAVES, 'nest_bed'); tag('mineable/shovel', 'tar', 'volcanic_ash', 'forest_floor', *(k + '_nest' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'brachiosaurus', 'pteranodon', 'tyrannosaurus', 'gallimimus', 'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus', 'diplodocus', 'compsognathus', 'spinosaurus', 'quetzalcoatlus', 'baryonyx', 'protoceratops', 'oviraptor', 'dilophosaurus', 'pachycephalosaurus', 'therizinosaurus', 'troodon')), 'black_sand'); tag('supports_vegetation', 'volcanic_ash', 'forest_floor', 'mossy_limestone')
-tag('mineable/axe', *WOODS, 'trough', 'incubator', 'fossil_lab', 'paddock_gate', 'hitching_post'); tag('mineable/pickaxe', *FULL[:3], 'sinter', 'heat_lamp', 'wet_limestone', 'ancient_bone', 'vent', 'fossil_stone', 'fossil_tuff', 'fossil_terracotta',
+tag('leaves', *LEAVES); tag('mineable/hoe', *LEAVES, 'nest_bed'); tag('mineable/shovel', 'tar', 'volcanic_ash', 'forest_floor', *(k + '_nest' for k in ('triceratops', 'parasaurolophus', 'ankylosaurus', 'velociraptor', 'brachiosaurus', 'pteranodon', 'tyrannosaurus', 'gallimimus', 'stegosaurus', 'allosaurus', 'pachyrhinosaurus', 'nanuqsaurus', 'diplodocus', 'compsognathus', 'spinosaurus', 'quetzalcoatlus', 'baryonyx', 'protoceratops', 'oviraptor', 'dilophosaurus', 'pachycephalosaurus', 'therizinosaurus', 'troodon', 'iguanodon', 'microraptor', 'deinonychus', 'kentrosaurus')), 'black_sand'); tag('supports_vegetation', 'volcanic_ash', 'forest_floor', 'mossy_limestone')
+tag('mineable/axe', *WOODS, 'trough', 'incubator', 'fossil_lab', 'paddock_gate', 'hitching_post', 'race_flag', 'start_post'); tag('mineable/pickaxe', *FULL[:3], 'sinter', 'heat_lamp', 'wet_limestone', 'ancient_bone', 'vent', 'fossil_stone', 'fossil_tuff', 'fossil_terracotta',
     *(k + '_skull' for k in ('tyrannosaurus', 'triceratops', 'spinosaurus', 'velociraptor', 'mosasaurus'))); tag('dirt', 'forest_floor')

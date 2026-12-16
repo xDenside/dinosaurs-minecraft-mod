@@ -68,13 +68,6 @@ final class TarPitBuilder extends SiteBuilder {
         for (int i = 1; i < 3; i++) {
             snag(pools[i][0] * 1.75, pools[i][1] * 1.75);
         }
-        // The expedition dug here.
-        double back = Math.atan2(pools[1][1], pools[1][0]) + Math.PI + 0.35;
-        BlockPos crate = centre.offset((int) Math.round(Math.cos(back) * 10), 1, (int) Math.round(Math.sin(back) * 10));
-        barrel(crate, Direction.UP);
-        page(crate.above());
-        set(crate.offset(1, 0, 0), Blocks.SPRUCE_FENCE.defaultBlockState());
-        set(crate.offset(1, 1, 0), Blocks.LANTERN.defaultBlockState());
     }
 
     /** Something with a long neck went in and never came out. */

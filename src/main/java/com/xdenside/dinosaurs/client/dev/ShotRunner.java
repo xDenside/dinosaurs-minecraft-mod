@@ -488,6 +488,8 @@ public final class ShotRunner {
             }
             case "camera" -> mc.options.setCameraType(net.minecraft.client.CameraType.valueOf(a[1]));
             case "gore" -> net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(com.xdenside.dinosaurs.network.RideAttack.INSTANCE);
+            case "flock" -> server.execute(() -> com.xdenside.dinosaurs.life.sky.SkySpawns.flockAt(server.overworld(), server.getPlayerList().getPlayers().getFirst().position().add(Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3])), net.minecraft.util.RandomSource.create(5)));     // flock DX DY DZ: a Rhamphorhynchus flock wheeling round that offset
+            case "devil" -> com.xdenside.dinosaurs.client.life.Moods.devilNow();      // a dust devil near the camera, in a hot land
             case "where" -> DinosaursMod.LOGGER.info("SHOTS player at {} climbing {} riding {} blocks/s {}", mc.player.position(), mc.player.getVehicle() == null ? 0 : (mc.player.getVehicle().getY() - mc.player.getVehicle().yo) * 20, mc.player.getVehicle(),
                     mc.player.getVehicle() == null ? 0 : Math.hypot(mc.player.getVehicle().getX() - mc.player.getVehicle().xo, mc.player.getVehicle().getZ() - mc.player.getVehicle().zo) * 20);
             case "burst" -> {

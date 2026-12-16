@@ -59,17 +59,18 @@ public final class Achievements {
                 award(player, "skull_collector", skull);
             }
         }
-        if (notes.has(Site.CAMP)) {
-            award(player, "old_camp");
+        long photos = notes.entries().keySet().stream().filter(key -> key.startsWith("photo/")).count();
+        if (photos > 0) {
+            award(player, "say_cheese");
+        }
+        if (photos >= 10) {
+            award(player, "photo_album");
+        }
+        if (notes.has(Site.TITAN)) {
+            award(player, "the_titan");
         }
         if (notes.has(Site.VALLEY)) {
             award(player, "hidden_valley");
-        }
-        var level = player.level();
-        if (level.dimension() == net.minecraft.server.level.ServerLevel.OVERWORLD && com.xdenside.dinosaurs.world.delta.DeltaWorld.isPrehistoric(level)) {
-            com.xdenside.dinosaurs.world.site.Sites.around(Site.DIG, com.xdenside.dinosaurs.world.delta.DeltaWorld.terrain(level), player.getBlockX(), player.getBlockZ())
-                    .filter(at -> at.distSqr(player.blockPosition()) < 18 * 18 && com.xdenside.dinosaurs.world.site.SiteLog.of(level).isBuilt(at))
-                    .ifPresent(at -> award(player, "dig_site"));
         }
         player.level().getBiome(player.blockPosition()).unwrapKey().ifPresent(biome -> {
             String land = biome.identifier().getNamespace().equals(DinosaursMod.MOD_ID) ? LAND_BIOMES.get(biome.identifier().getPath()) : null;

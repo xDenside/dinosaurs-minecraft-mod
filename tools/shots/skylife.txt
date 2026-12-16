@@ -1,0 +1,135 @@
+seed 1
+# Coast life and weather moods: ./gradlew runShots -Pshots=skylife
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd weather clear
+cmd time set 4000
+hud off
+wait 20
+cmd gamemode spectator @a
+cmd effect give @a minecraft:night_vision infinite 0 true
+# the real coast: what the spawner puts there by itself
+coast cliff 1 0
+wait 500
+count
+shot sky_coast_natural
+coast beach 1 0
+wait 400
+count
+shot sky_beach_natural
+# a set up in the sky: a sandy beach and a pool five deep, for close looks
+cmd gamerule spawn_mobs false
+cmd tp @a 0 170 0
+wait 60
+cmd kill @e[type=!player]
+cmd fill -30 117 -30 30 117 30 stone
+cmd fill -30 118 -30 30 119 30 sand
+cmd fill -31 117 -31 31 125 -31 glass
+cmd fill -31 117 31 31 125 31 glass
+cmd fill -31 117 -31 -31 125 31 glass
+cmd fill 31 117 -31 31 125 31 glass
+cmd fill -30 120 -30 10 124 30 water
+cmd fill 11 120 -30 30 123 30 stone
+cmd fill 11 124 -30 30 124 30 sand
+cmd fill 11 120 -30 11 123 30 sand
+cmd fill -12 120 -12 -6 120 -6 tube_coral_block
+cmd fill 0 120 2 3 120 5 brain_coral_block
+# a flock wheeling overhead, seen from the beach
+cmd tp @a 20 126 0 facing 0 140 0
+wait 5
+flock -20 14 0
+wait 200
+shot sky_flock_overhead
+wait 60
+shot sky_flock_overhead_b
+cmd tp @a 22 132 22 facing -10 138 -10
+wait 30
+shot sky_flock_far
+cmd kill @e[type=dinosaurs:rhamphorhynchus]
+# one bird up close
+cmd summon dinosaurs:rhamphorhynchus 18.5 130 0.5 {NoAI:1b,Rotation:[90f,0f]}
+wait 10
+frame dinosaurs:rhamphorhynchus 2.2 40 0.6
+wait 5
+shot sky_rhampho_close
+frame dinosaurs:rhamphorhynchus 2.4 120 -1.4
+wait 5
+shot sky_rhampho_below
+cmd kill @e[type=dinosaurs:rhamphorhynchus]
+# fish schools and ammonites in the pool, under water
+cmd summon dinosaurs:fish_school -6 122 -3
+cmd summon dinosaurs:fish_school -2 121.5 -8
+cmd summon dinosaurs:ammonite -9.5 121.6 0.5 {NoAI:1b,Rotation:[60f,0f]}
+cmd summon dinosaurs:ammonite -4 122.5 3
+cmd tp @a -14 122.6 -2 facing -5 121.8 -3
+wait 80
+shot sky_fish_school
+frame dinosaurs:ammonite 1.5 30 0.2
+wait 5
+shot sky_ammonite_close
+frame dinosaurs:ammonite 1.6 100 0.1
+wait 5
+shot sky_ammonite_side
+# a boat pushed over the school: it swerves away
+cmd tp @a -14 122.6 -2 facing -5 121.8 -3
+cmd execute as @e[type=dinosaurs:fish_school,limit=1,sort=nearest] at @s run summon minecraft:oak_boat ~2 125 ~
+wait 12
+shot sky_fish_swerve
+wait 30
+shot sky_fish_swerve_b
+cmd kill @e[type=minecraft:oak_boat]
+cmd kill @e[type=dinosaurs:fish_school]
+cmd kill @e[type=dinosaurs:ammonite]
+# horseshoe crabs on the beach at dusk, one on its back
+cmd time set 12800
+cmd summon dinosaurs:horseshoe_crab 15.5 125 0.5 {NoAI:1b,Rotation:[30f,0f]}
+cmd summon dinosaurs:horseshoe_crab 17 125 2 {Rotation:[200f,0f]}
+cmd summon dinosaurs:horseshoe_crab 14 125 3.5 {Flipped:400,Rotation:[100f,0f]}
+wait 30
+frame dinosaurs:horseshoe_crab 1.1 30 0.5
+wait 5
+shot sky_crab_close
+cmd tp @a 19 127 -2 facing 15 125 2
+wait 5
+shot sky_crabs
+cmd kill @e[type=dinosaurs:horseshoe_crab]
+# weather moods: morning fog in the conifer valleys and the swamp
+cmd gamerule spawn_mobs true
+cmd time set 23700
+land CONIFER 2 40 25
+wait 260
+shot sky_fog_valley
+land CONIFER 3 8 5
+wait 200
+shot sky_fog_valley_low
+land SWAMP 1 6 8
+wait 260
+shot sky_fog_swamp
+# yellow ginkgo leaves
+cmd time set 3000
+land CONIFER 1 22 10
+wait 100
+find dinosaurs:ginkgo_leaves 9 -7 9
+wait 160
+shot sky_ginkgo
+# heat shimmer and a dust devil, midday in the hot lands
+cmd time set 6000
+land BADLANDS 1 6 6
+wait 240
+shot sky_shimmer
+land CANYON 2 4 4
+wait 120
+devil
+wait 160
+shot sky_devil
+wait 120
+shot sky_devil_b
+# drops falling from the jungle leaves once the rain stops
+cmd time set 4000
+land JUNGLE 1 3 -10
+wait 60
+cmd weather rain
+wait 240
+cmd weather clear
+wait 220
+shot sky_drips

@@ -43,7 +43,7 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
 
     /** How far the tail reaches from its middle, in blocks. */
     public double tailReach() {
-        return temper == Temper.WHIPS ? 9.5 : 5.2;
+        return temper == Temper.WHIPS ? 9.5 : this == KENTROSAURUS ? 3.6 : 5.2;
     }
 
     /** A herd that never settles: it walks on across the land, a few blocks a minute. */
@@ -88,6 +88,14 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
     private static final HerdStyle TROODON = new HerdStyle(Temper.FLEES, 4, 4, 0, 0, 0.8,
             ModSounds.OVIRAPTOR_AMBIENT, ModSounds.OVIRAPTOR_WARN, ModSounds.OVIRAPTOR_HURT, ModSounds.OVIRAPTOR_DEATH, 0.4F, 900);
 
+    // more forest kinds: a big plant eater with thumb spikes, a little glider (built at twice its size), a spiky small stegosaur
+    private static final HerdStyle IGUANODON = new HerdStyle(Temper.FIGHTS, 12, 15, 0.06F, 0.3F, 3.4,
+            ModSounds.PARASAUROLOPHUS_AMBIENT, ModSounds.PARASAUROLOPHUS_WARN, ModSounds.PARASAUROLOPHUS_HURT, ModSounds.PARASAUROLOPHUS_DEATH, 1.0F, 640);
+    private static final HerdStyle MICRORAPTOR = new HerdStyle(Temper.FLEES, 3, 3, 0, 0, 0.5,
+            ModSounds.COMPSOGNATHUS_AMBIENT, ModSounds.COMPSOGNATHUS_WARN, ModSounds.COMPSOGNATHUS_HURT, ModSounds.COMPSOGNATHUS_DEATH, 0.3F, 900);
+    private static final HerdStyle KENTROSAURUS = new HerdStyle(Temper.SWINGS, 5, 7, 0.02F, 0.1F, 1.7,
+            ModSounds.STEGOSAURUS_AMBIENT, ModSounds.STEGOSAURUS_WARN, ModSounds.STEGOSAURUS_HURT, ModSounds.STEGOSAURUS_DEATH, 0.8F, 560);
+
     /** Runs on two legs, and the whole flock turns as one. */
     public boolean runner() {
         return this == GALLIMIMUS;
@@ -95,10 +103,19 @@ public record HerdStyle(Temper temper, float reachWalk, float reachRun, float st
 
     /** Walks on two legs. */
     public boolean biped() {
-        return this == GALLIMIMUS || this == COMPSOGNATHUS || this == OVIRAPTOR || this == PACHYCEPHALOSAURUS || this == THERIZINOSAURUS || this == TROODON;
+        return this == GALLIMIMUS || this == COMPSOGNATHUS || this == OVIRAPTOR || this == PACHYCEPHALOSAURUS || this == THERIZINOSAURUS || this == TROODON || this == IGUANODON || this == MICRORAPTOR;
     }
 
     public static HerdStyle of(DinosaurSpecies species) {
+        if (species == Species.IGUANODON) {
+            return IGUANODON;
+        }
+        if (species == Species.MICRORAPTOR) {
+            return MICRORAPTOR;
+        }
+        if (species == Species.KENTROSAURUS) {
+            return KENTROSAURUS;
+        }
         if (species == Species.THERIZINOSAURUS) {
             return THERIZINOSAURUS;
         }

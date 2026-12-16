@@ -44,7 +44,7 @@ public class TherizinosaurusEntity extends MountEntity {
     /** Whether one of its own young is close by: then it minds people standing over it. */
     public boolean withYoung() {
         return !young() && !isTame() && !level().getEntitiesOfClass(TherizinosaurusEntity.class, getBoundingBox().inflate(12, 4, 12),
-                other -> other != this && other.young() && other.isAlive() && !other.isTame()).isEmpty();
+                other -> other != this && other.getType() == getType() && other.young() && other.isAlive() && !other.isTame()).isEmpty();
     }
 
     /**

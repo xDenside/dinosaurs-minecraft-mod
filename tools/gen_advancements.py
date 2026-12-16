@@ -6,9 +6,9 @@ OUT = ROOT / "src/main/resources/data/dinosaurs/advancement"
 LANG = ROOT / "src/main/resources/assets/dinosaurs/lang/en_us.json"
 
 SPECIES = ["triceratops", "parasaurolophus", "ankylosaurus", "brachiosaurus", "diplodocus", "gallimimus", "stegosaurus",
-           "pachyrhinosaurus", "protoceratops", "pachycephalosaurus", "therizinosaurus", "archelon", "plesiosaurus", "ichthyosaurus",
-           "compsognathus", "oviraptor", "troodon", "velociraptor", "dilophosaurus", "pteranodon", "quetzalcoatlus", "baryonyx",
-           "carnotaurus", "allosaurus", "nanuqsaurus", "sarcosuchus", "mosasaurus", "spinosaurus", "tyrannosaurus"]
+           "pachyrhinosaurus", "protoceratops", "pachycephalosaurus", "kentrosaurus", "iguanodon", "therizinosaurus", "archelon", "plesiosaurus", "ichthyosaurus",
+           "compsognathus", "oviraptor", "microraptor", "troodon", "velociraptor", "dilophosaurus", "pteranodon", "quetzalcoatlus", "baryonyx",
+           "carnotaurus", "deinonychus", "allosaurus", "nanuqsaurus", "sarcosuchus", "mosasaurus", "spinosaurus", "tyrannosaurus"]
 NEVER_FRIENDS = {"mosasaurus", "sarcosuchus", "carnotaurus"}
 SKULLS = ["tyrannosaurus", "triceratops", "spinosaurus", "velociraptor", "mosasaurus"]
 LANDS = ["swamp", "badlands", "canyon", "snow", "sea"]
@@ -17,7 +17,7 @@ LANDS = ["swamp", "badlands", "canyon", "snow", "sea"]
 TREE = [
     ("field_notes", None, "dinosaurs:field_journal", "task", "Dinosaurs and More Dinosaurs", "Open the field journal and start writing", None),
     ("first_sighting", "field_notes", "dinosaurs:fossil_tooth", "task", "Something Big in the Ferns", "See your first dinosaur", None),
-    ("field_guide", "first_sighting", "dinosaurs:loose_page", "challenge", "Every Page Filled", "See every kind of animal in the journal", SPECIES),
+    ("field_guide", "first_sighting", "minecraft:writable_book", "challenge", "Every Page Filled", "See every kind of animal in the journal", SPECIES),
     ("new_friend", "field_notes", "dinosaurs:giant_leaf", "task", "Earned Their Trust", "Win a dinosaur over with food it likes", None),
     ("saddle_up", "new_friend", "dinosaurs:dinosaur_saddle", "task", "Long Way Down", "Ride a dinosaur", None),
     ("bone_armour", "saddle_up", "dinosaurs:dinosaur_armour", "task", "Bone and Iron", "Put armour on a grown dinosaur", None),
@@ -28,16 +28,25 @@ TREE = [
      [s for s in SPECIES if s not in NEVER_FRIENDS]),
     ("first_fossil", "field_notes", "dinosaurs:bone_brush", "task", "Brushed Clean", "Brush a fossil out of the rock", None),
     ("skull_collector", "first_fossil", "dinosaurs:tyrannosaurus_skull", "goal", "Five Skulls", "Find every kind of fossil skull", SKULLS),
-    ("dig_site", "first_fossil", "dinosaurs:fossil_map", "task", "Somebody Got Here First", "Find an old dig in the badlands, canyons or swamp", None),
     ("far_lands", "field_notes", "minecraft:compass", "goal", "Far and Wide", "Walk in the swamp, the badlands, the canyons, the snow and the open sea", LANDS),
-    ("old_camp", "far_lands", "minecraft:lantern", "task", "Someone Was Here Before", "Find the old research camp", None),
+    ("eagle_eye", "far_lands", "minecraft:spyglass", "task", "Bird's-Eye View", "Spot a far-off place from high ground or from the air", None),
+    ("the_titan", "eagle_eye", "dinosaurs:ancient_bone", "goal", "Bones of a Giant", "Walk through the Titan", None),
+    ("say_cheese", "first_sighting", "dinosaurs:field_camera", "task", "Hold Still", "Photograph a dinosaur", None),
+    ("photo_album", "say_cheese", "dinosaurs:photograph", "goal", "The Photo Album", "Photograph ten different kinds", None),
     ("alpha_slayer", "field_notes", "dinosaurs:alpha_tooth", "challenge", "Top of the Food Chain", "Bring down an alpha, alone or together", None),
-    ("hidden_valley", "far_lands", "dinosaurs:magnolia_leaves", "goal", "The Hidden Valley", "Find the valley the journal talks about", None),
+    ("hidden_valley", "eagle_eye", "dinosaurs:magnolia_leaves", "goal", "The Hidden Valley", "Find the green valley inside the ring of cliffs", None),
 ]
+
+
+GONE = ["dig_site", "old_camp"]      # nobody else was ever here
 
 
 def write():
     lang = json.loads(LANG.read_text())
+    for adv in GONE:
+        (OUT / f"{adv}.json").unlink(missing_ok=True)
+        lang.pop(f"advancement.dinosaurs.{adv}", None)
+        lang.pop(f"advancement.dinosaurs.{adv}.desc", None)
     for adv, parent, icon, frame, title, desc, crits in TREE:
         names = crits or ["done"]
         data = {}

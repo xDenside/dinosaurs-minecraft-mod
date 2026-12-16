@@ -1,0 +1,27 @@
+{
+  "parent": "dinosaurs:eagle_eye",
+  "display": {
+    "icon": {
+      "id": "dinosaurs:ancient_bone"
+    },
+    "title": {
+      "translate": "advancement.dinosaurs.the_titan"
+    },
+    "description": {
+      "translate": "advancement.dinosaurs.the_titan.desc"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

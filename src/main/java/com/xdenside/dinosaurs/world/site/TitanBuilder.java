@@ -88,7 +88,6 @@ final class TitanBuilder extends SiteBuilder {
         }
         skull();
         bones.place(0.13);
-        lastCamp();
     }
 
     private void rib(double s, int hand, double wide, double degrees) {
@@ -139,26 +138,6 @@ final class TitanBuilder extends SiteBuilder {
                 }
             }
         }
-    }
-
-    /** Somebody slept here for a while, between the ribs. */
-    private void lastCamp() {
-        BlockPos crate = stand(at(6, 4, 0));
-        barrel(crate, Direction.UP);
-        page(crate.above());
-        set(stand(at(6, 6, 0)), Blocks.BARREL.defaultBlockState());
-        set(stand(at(4, 0, 0)), Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
-        Vec3 roof = at(4, 0, spine(4) - 2.4);
-        BlockPos hook = BlockPos.containing(roof);
-        while (!bones.has(hook.above()) && hook.getY() < roof.y + 4) {
-            hook = hook.above();
-        }
-        if (bones.has(hook.above())) {
-            set(hook, Blocks.IRON_CHAIN.defaultBlockState());
-            set(hook.below(), Blocks.IRON_CHAIN.defaultBlockState());
-            set(hook.below(2), Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
-        }
-        page(stand(at(35, 0, 0)));      // inside the skull
     }
 
     private BlockPos stand(Vec3 at) {

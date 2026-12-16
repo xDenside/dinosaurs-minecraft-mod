@@ -97,6 +97,33 @@
                 "min_inclusive": 3,
                 "max_inclusive": 5
               }
+            },
+            {
+              "type": "dinosaurs:iguanodon",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 3,
+                "max_inclusive": 5
+              }
+            },
+            {
+              "type": "dinosaurs:microraptor",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
+              "type": "dinosaurs:kentrosaurus",
+              "weight": 3,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
             }
           ],
           "monster": [],

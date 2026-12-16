@@ -10,6 +10,10 @@ public final class Beasts {
 
     /** The entity for one of them, or null for every other kind. */
     public static @Nullable DinosaurEntity create(EntityType<DinosaurEntity> type, Level level, DinosaurSpecies species) {
+        DinosaurEntity more = MoreKinds.create(type, level, species);
+        if (more != null) {
+            return more;
+        }
         if (species == Species.SARCOSUCHUS) {
             return new SarcosuchusEntity(type, level);
         }

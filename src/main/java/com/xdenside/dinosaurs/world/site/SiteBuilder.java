@@ -26,7 +26,6 @@ import net.minecraft.world.phys.Vec3;
 /** Puts one site into the finished land. */
 abstract class SiteBuilder {
     static final int QUIET = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
-    static final ResourceKey<LootTable> CAMP_LOOT = ResourceKey.create(Registries.LOOT_TABLE, DinosaursMod.id("chests/research_camp"));
     static final ResourceKey<LootTable> TAR_LOOT = ResourceKey.create(Registries.LOOT_TABLE, DinosaursMod.id("archaeology/tar_pit"));
 
     final ServerLevel level;
@@ -46,14 +45,14 @@ abstract class SiteBuilder {
     }
 
     static void build(ServerLevel level, Site site, BlockPos at) {
-        (switch (site) {
+        if ((switch (site) {
             case LAIR -> new LairBuilder(level, at);
-            case CAMP -> new CampBuilder(level, at);
             case TAR_PIT -> new TarPitBuilder(level, at);
             case TITAN -> new TitanBuilder(level, at);
-            case VALLEY -> new ShelterBuilder(level, at);
-            case DIG -> new DigBuilder(level, at);
-        }).build();
+            case VALLEY, CAMP, DIG -> null;     // the valley is all land; nobody ever camped or dug anywhere
+        }) instanceof SiteBuilder builder) {
+            builder.build();
+        }
     }
 
     abstract void build();
@@ -139,15 +138,6 @@ abstract class SiteBuilder {
 
     private static boolean tall(BlockState state) {
         return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES);
-    }
-
-    final void barrel(BlockPos pos, Direction facing) {
-        set(pos, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, facing));
-        RandomizableContainer.setBlockEntityLootTable(level, random, pos, CAMP_LOOT);
-    }
-
-    final void page(BlockPos pos) {
-        set(pos, ModBlocks.LOOSE_PAGE.get().defaultBlockState());
     }
 
     // --- old bones --------------------------------------------------------------------------------------------------

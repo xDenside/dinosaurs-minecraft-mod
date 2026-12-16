@@ -50,8 +50,11 @@ public record MountStyle(Gift gift, double[] seats, double aside, double high, d
     /** One rider, high up behind the shoulders; slow, steady, and the jump key rears it up to stamp. */
     private static final MountStyle THERIZINOSAURUS = new MountStyle(Gift.TOWER, new double[] {0.35}, 0, 3.55, 0.08, 0, 0.1F, 0.17F, 0.004F, 3.6F, 2.6F);
 
+    /** Two riders on a long saddle; the jump key rears it up to stamp, the attack key stabs with the thumb spike. */
+    private static final MountStyle IGUANODON = new MountStyle(Gift.TOWER, new double[] {1.05, 0.5}, 0, 3.1, 0.07, 0, 0.1F, 0.2F, 0.006F, 6, 3.8F);
+
     public static MountStyle of(DinosaurSpecies species) {
-        return species == Species.THERIZINOSAURUS ? THERIZINOSAURUS : species == Species.PACHYCEPHALOSAURUS ? PACHYCEPHALOSAURUS : species == Species.DIPLODOCUS ? DIPLODOCUS : species == Species.STEGOSAURUS ? STEGOSAURUS : species == Species.PACHYRHINOSAURUS ? PACHYRHINOSAURUS : species == Species.PARASAUROLOPHUS ? PARASAUROLOPHUS : species == Species.ANKYLOSAURUS ? ANKYLOSAURUS
+        return species == Species.IGUANODON ? IGUANODON : species == Species.THERIZINOSAURUS ? THERIZINOSAURUS : species == Species.PACHYCEPHALOSAURUS ? PACHYCEPHALOSAURUS : species == Species.DIPLODOCUS ? DIPLODOCUS : species == Species.STEGOSAURUS ? STEGOSAURUS : species == Species.PACHYRHINOSAURUS ? PACHYRHINOSAURUS : species == Species.PARASAUROLOPHUS ? PARASAUROLOPHUS : species == Species.ANKYLOSAURUS ? ANKYLOSAURUS
                 : species == Species.BRACHIOSAURUS ? BRACHIOSAURUS : species == Species.GALLIMIMUS ? GALLIMIMUS : TRICERATOPS;
     }
 
@@ -59,6 +62,6 @@ public record MountStyle(Gift gift, double[] seats, double aside, double high, d
     public static boolean carries(DinosaurSpecies species) {
         return species == Species.TRICERATOPS || species == Species.PARASAUROLOPHUS || species == Species.ANKYLOSAURUS || species == Species.BRACHIOSAURUS
                 || species == Species.GALLIMIMUS || species == Species.STEGOSAURUS || species == Species.PACHYRHINOSAURUS || species == Species.DIPLODOCUS
-                || species == Species.PACHYCEPHALOSAURUS || species == Species.THERIZINOSAURUS;
+                || species == Species.PACHYCEPHALOSAURUS || species == Species.THERIZINOSAURUS || species == Species.IGUANODON;
     }
 }

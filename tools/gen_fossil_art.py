@@ -255,11 +255,6 @@ def item(name, weight, lo=1, hi=1):
     if hi > 1: e['functions'] = [{'function': 'minecraft:set_count', 'count': {'type': 'minecraft:uniform', 'min': lo, 'max': hi}}]
     return e
 def rolls(lo, hi): return {'type': 'minecraft:uniform', 'min': lo, 'max': hi}
-js(D / 'loot_table/chests/sea_cave.json', {'type': 'minecraft:chest', 'pools': [
-    {'rolls': rolls(2, 4), 'entries': [item('dinosaurs:ammonite_fossil', 5, 1, 3), item('dinosaurs:fossil_tooth', 5, 1, 3), item('dinosaurs:insect_amber', 2), item('bone', 4, 2, 5),
-                                       item('nautilus_shell', 3), item('gold_nugget', 4, 3, 9), item('iron_ingot', 3, 1, 3), item('emerald', 1, 1, 2)]},
-    {'rolls': rolls(1, 2), 'entries': [item('dinosaurs:bone_brush', 4), item('spyglass', 2), item('compass', 2), item('name_tag', 3), item('lead', 3), item('dinosaurs:mosasaurus_skull', 1)]},
-    {'rolls': 1, 'entries': [item('cooked_cod', 4, 2, 5), item('dried_kelp', 4, 3, 8), item('dinosaurs:cooked_dinosaur_meat', 2, 1, 3)]}]})
 
 if len(sys.argv) > 1:
     sheet = Image.new('RGB', (8 * 130, -(-len(SHEET) // 8) * 130), (139, 139, 139))

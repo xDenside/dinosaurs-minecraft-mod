@@ -1,0 +1,131 @@
+seed 1
+# A livelier world: a hunt and its carcass with the scavengers, a herd lying down at dusk, a migration. ./gradlew runShots -Pshots=lively
+# All on a wide grass stage high over the land, so nothing hides behind trees.
+cmd gamerule advance_time false
+cmd gamerule advance_weather false
+cmd weather clear
+cmd time set 5000
+hud off
+wait 20
+cmd gamemode spectator @a
+cmd gamerule spawn_mobs false
+cmd tp @a 0 245 0
+wait 80
+cmd fill -150 229 -150 -50 229 -50 grass_block
+cmd fill -49 229 -150 50 229 -50 grass_block
+cmd fill 51 229 -150 150 229 -50 grass_block
+cmd fill -150 229 -49 -50 229 50 grass_block
+cmd fill -49 229 -49 50 229 50 grass_block
+cmd fill 51 229 -49 150 229 50 grass_block
+cmd fill -150 229 51 -50 229 150 grass_block
+cmd fill -49 229 51 50 229 150 grass_block
+cmd fill 51 229 51 150 229 150 grass_block
+cmd fill -6 230 -14 6 230 -10 dinosaurs:giant_fern replace air
+cmd fill 14 230 6 20 230 9 dinosaurs:cycad replace air
+wait 40
+cmd kill @e[type=!player]
+# the hunt: a raptor pack and a few Protoceratops
+cmd summon dinosaurs:velociraptor 30 230 2
+cmd summon dinosaurs:velociraptor 32 230 -2
+cmd summon dinosaurs:velociraptor 33 230 4
+cmd summon dinosaurs:protoceratops 6 230 0
+cmd summon dinosaurs:protoceratops 8 230 3
+cmd summon dinosaurs:protoceratops 5 230 4
+wait 20
+cmd execute as @a at @s run dinosaurs hunt
+cmd tp @a -10 238 -22 facing 20 230 2
+wait 60
+shot lively_hunt
+# the kill comes some seconds later; the raptors feed, the Pteranodons come over, then the compies, then the fliers land
+wait 600
+states
+find dinosaurs:carcass 7 4 7
+wait 10
+shot lively_carcass_fresh
+frame dinosaurs:velociraptor 6 70 2.5
+wait 5
+shot lively_raptors_feed
+wait 500
+find dinosaurs:carcass 16 12 16
+wait 10
+shot lively_fliers_circle
+wait 1000
+# compies come too; the stage floats above the land, where the game puts no new animals, so these are brought next to it
+find dinosaurs:carcass 7 4 7
+wait 5
+cmd execute as @a at @s run summon dinosaurs:compsognathus ~-3 230 ~-9
+cmd execute as @a at @s run summon dinosaurs:compsognathus ~-9 230 ~-3
+cmd execute as @a at @s run summon dinosaurs:compsognathus ~-10 230 ~-9
+wait 300
+cmd kill @e[type=item]
+states
+find dinosaurs:carcass 4 3 4
+wait 10
+shot lively_compies
+wait 900
+cmd kill @e[type=item]
+states
+find dinosaurs:carcass 7 4 -5
+wait 10
+shot lively_scavengers
+frame dinosaurs:pteranodon 5 30 1.5
+wait 5
+shot lively_pteranodon_down
+# the carcass ages to bare bones
+cmd kill @e[type=!player]
+wait 40
+cmd kill @e[type=item]
+cmd fill -60 228 -60 60 232 60 dinosaurs:carcass[stage=1,facing=east] replace dinosaurs:carcass
+find dinosaurs:carcass 3 2.5 3
+wait 10
+shot lively_picked
+cmd fill -60 228 -60 60 232 60 dinosaurs:carcass[stage=2,facing=east] replace dinosaurs:carcass
+find dinosaurs:carcass 3 2.5 3
+wait 10
+shot lively_bones
+# dusk: a Parasaurolophus herd gathers and lies down, the calves against the grown ones
+cmd kill @e[type=!player]
+cmd fill -60 228 -60 60 232 60 air replace dinosaurs:carcass
+cmd time set 12900
+cmd summon dinosaurs:parasaurolophus -40 230 40
+cmd summon dinosaurs:parasaurolophus -46 230 44
+cmd summon dinosaurs:parasaurolophus -36 230 47
+cmd summon dinosaurs:parasaurolophus -50 230 36
+cmd summon dinosaurs:parasaurolophus -42 230 52
+cmd summon dinosaurs:parasaurolophus -38 230 36 {attributes:[{id:"minecraft:scale",base:0.45d}]}
+cmd summon dinosaurs:parasaurolophus -48 230 50 {attributes:[{id:"minecraft:scale",base:0.45d}]}
+wait 700
+states
+frame dinosaurs:parasaurolophus 22 60 9
+wait 5
+shot lively_herd_rests
+frame dinosaurs:parasaurolophus 13 -40 3
+wait 5
+shot lively_herd_rests_close
+# a migration line walks past
+cmd kill @e[type=!player]
+cmd time set 4000
+cmd tp @a 0 232 0
+wait 40
+cmd execute as @a at @s run dinosaurs migrate
+wait 300
+states
+frame dinosaurs:brachiosaurus 60 95 30
+frame dinosaurs:diplodocus 60 95 30
+wait 5
+shot lively_migration
+wait 600
+states
+frame dinosaurs:brachiosaurus 40 60 5
+frame dinosaurs:diplodocus 40 60 5
+wait 5
+shot lively_migration_low
+cmd tp @a 0 231.6 0
+wait 400
+states
+cmd execute as @a at @s facing entity @e[type=dinosaurs:brachiosaurus,sort=nearest,limit=1] feet run tp @s ~ ~ ~ ~ ~
+cmd execute as @a at @s facing entity @e[type=dinosaurs:diplodocus,sort=nearest,limit=1] feet run tp @s ~ ~ ~ ~ ~
+wait 5
+shot lively_migration_watcher
+cmd execute as @a at @s run dinosaurs call
+wait 20

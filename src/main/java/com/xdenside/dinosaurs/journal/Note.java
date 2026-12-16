@@ -17,7 +17,8 @@ public enum Note {
 
     private static final java.util.Set<DinosaurSpecies> BEASTS_ON_FOOT = java.util.Set.of(com.xdenside.dinosaurs.entity.dinosaur.Species.BARYONYX,
             com.xdenside.dinosaurs.entity.dinosaur.Species.PROTOCERATOPS, com.xdenside.dinosaurs.entity.dinosaur.Species.OVIRAPTOR, com.xdenside.dinosaurs.entity.dinosaur.Species.DILOPHOSAURUS,
-            com.xdenside.dinosaurs.entity.dinosaur.Species.TROODON);
+            com.xdenside.dinosaurs.entity.dinosaur.Species.TROODON, com.xdenside.dinosaurs.entity.dinosaur.Species.MICRORAPTOR,
+            com.xdenside.dinosaurs.entity.dinosaur.Species.KENTROSAURUS);
 
     /** Nobody rides a raptor, a compy, an Ichthyosaurus or an Archelon; the sea animals have no nests, and nobody befriends a Mosasaurus. */
     public boolean fits(DinosaurSpecies species) {

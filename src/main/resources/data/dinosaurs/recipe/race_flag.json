@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "W": "minecraft:red_wool",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "SW",
+    "S ",
+    "S "
+  ],
+  "result": {
+    "id": "dinosaurs:race_flag",
+    "count": 4
+  }
+}

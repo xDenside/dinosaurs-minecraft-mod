@@ -39,7 +39,7 @@ public record WildernessFeature(Kind kind) implements Feature {
         ICE_BLOCKS,
         /** A low mound of dark rock round a crack that smokes. */
         HOT_VENT,
-        /** A shallow dig in pale rock with a skeleton showing in its floor. */
+        /** A shallow washed-out hollow in pale rock with a skeleton showing in its floor. */
         FOSSIL_BED,
         /** A few fossils showing in the foot of a canyon wall. */
         CANYON_FOSSILS,

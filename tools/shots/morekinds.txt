@@ -1,0 +1,152 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+cmd gamerule mob_griefing false
+hud off
+wait 60
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+cmd fill -40 149 -40 40 149 40 dirt
+cmd fill -40 150 -40 40 150 40 grass_block
+cmd fill -40 151 -40 40 170 40 air
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode spectator @a
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject iguanodon
+cmd summon dinosaurs:iguanodon 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near iguanodon 11 90 0.5
+wait 25
+shot iguanodon_side
+near iguanodon 9.5 40 1.0
+wait 10
+shot iguanodon_quarter
+act GRAZE
+wait 40
+shot iguanodon_graze
+wait 80
+act GORE
+wait 9
+shot iguanodon_stab
+wait 40
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject kentrosaurus
+cmd summon dinosaurs:kentrosaurus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near kentrosaurus 8 90 0.3
+wait 25
+shot kentrosaurus_side
+near kentrosaurus 7 40 1.0
+wait 10
+shot kentrosaurus_quarter
+near kentrosaurus 7 150 1.5
+act SWING
+wait 12
+shot kentrosaurus_swing
+wait 40
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject deinonychus
+cmd summon dinosaurs:deinonychus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near deinonychus 7 90 0.3
+wait 25
+shot deinonychus_side
+near deinonychus 6 40 0.6
+wait 10
+shot deinonychus_quarter
+near deinonychus 7 90 0.3
+act KICK
+wait 6
+shot deinonychus_kick
+wait 30
+act POUNCE
+wait 6
+shot deinonychus_pounce
+wait 30
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+cmd summon dinosaurs:deinonychus -3 151 -4 {NoAI:1b,Rotation:[-60f,0f]}
+cmd summon dinosaurs:deinonychus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+cmd summon dinosaurs:deinonychus -2 151 4 {NoAI:1b,Rotation:[-120f,0f]}
+wait 10
+cmd tp @a 9 154 1 facing -2 152 0
+wait 25
+shot deinonychus_pack
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject microraptor
+cmd summon dinosaurs:microraptor 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near microraptor 2.4 90 0.1
+wait 25
+shot microraptor_side
+near microraptor 2.0 40 0.4
+wait 10
+shot microraptor_quarter
+cmd tp @e[type=!player] 0 -300 0
+cmd fill 6 151 6 6 156 6 oak_log
+cmd fill 4 157 4 8 157 8 oak_leaves[persistent=true]
+cmd fill 5 158 5 7 158 7 oak_leaves[persistent=true]
+wait 5
+cmd summon dinosaurs:microraptor 6.5 159 6.5 {NoAI:1b,Rotation:[-90f,0f]}
+wait 10
+near microraptor 3.5 70 0.6
+wait 25
+shot microraptor_perched
+cmd tp @e[type=!player] 0 -300 0
+cmd fill 4 151 4 8 158 8 air
+wait 5
+cmd summon dinosaurs:microraptor 0 172 0 {Rotation:[-90f,0f]}
+wait 14
+near microraptor 3.2 60 0.8
+wait 1
+shot microraptor_glide
+wait 4
+near microraptor 3.0 100 1.5
+wait 1
+shot microraptor_glide_top
+wait 20
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+cmd gamemode creative @a
+subject iguanodon
+cmd summon dinosaurs:iguanodon 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+cmd tp @a 0 151 0
+wait 10
+ride
+wait 20
+camera THIRD_PERSON_BACK
+turn 50 15
+wait 30
+shot iguanodon_ridden
+camera FIRST_PERSON
+wait 5
+cmd tp @a ~ ~3 ~
+wait 5
+cmd tp @e[type=!player] 0 -300 0
+wait 5
+subject deinonychus
+cmd summon dinosaurs:deinonychus 0 151 0 {NoAI:1b,Rotation:[-90f,0f]}
+cmd tp @a 0 151 0
+wait 10
+ride
+wait 20
+camera THIRD_PERSON_BACK
+turn 50 15
+wait 30
+shot deinonychus_ridden
+camera FIRST_PERSON
+wait 5
+learn all SEEN
+journal 0
+wait 20
+shot journal_contents
+journal off
+wait 5

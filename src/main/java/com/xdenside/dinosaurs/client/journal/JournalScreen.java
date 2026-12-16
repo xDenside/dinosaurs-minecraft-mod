@@ -28,8 +28,8 @@ import net.minecraft.util.Mth;
  */
 public final class JournalScreen extends Screen {
     private static final List<DinosaurSpecies> ORDER = List.of(Species.TRICERATOPS, Species.PARASAUROLOPHUS, Species.ANKYLOSAURUS, Species.BRACHIOSAURUS, Species.DIPLODOCUS, Species.GALLIMIMUS,
-            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.PROTOCERATOPS, Species.PACHYCEPHALOSAURUS, Species.THERIZINOSAURUS, Species.ARCHELON, Species.PLESIOSAURUS, Species.ICHTHYOSAURUS,
-            Species.COMPSOGNATHUS, Species.OVIRAPTOR, Species.TROODON, Species.VELOCIRAPTOR, Species.DILOPHOSAURUS, Species.PTERANODON, Species.QUETZALCOATLUS, Species.BARYONYX, Species.CARNOTAURUS, Species.ALLOSAURUS,
+            Species.STEGOSAURUS, Species.PACHYRHINOSAURUS, Species.PROTOCERATOPS, Species.PACHYCEPHALOSAURUS, Species.KENTROSAURUS, Species.IGUANODON, Species.THERIZINOSAURUS, Species.ARCHELON, Species.PLESIOSAURUS, Species.ICHTHYOSAURUS,
+            Species.COMPSOGNATHUS, Species.OVIRAPTOR, Species.MICRORAPTOR, Species.TROODON, Species.VELOCIRAPTOR, Species.DEINONYCHUS, Species.DILOPHOSAURUS, Species.PTERANODON, Species.QUETZALCOATLUS, Species.BARYONYX, Species.CARNOTAURUS, Species.ALLOSAURUS,
             Species.NANUQSAURUS, Species.SARCOSUCHUS, Species.MOSASAURUS, Species.SPINOSAURUS, Species.TYRANNOSAURUS);
     private static final Identifier BOOK = DinosaursMod.id("textures/gui/journal/book.png");
     private static final int WIDTH = 320;
@@ -45,8 +45,7 @@ public final class JournalScreen extends Screen {
     private static final int RULE = 0x66805F3C;
     private static final int FIRST = 5;          // spreads before the animals
     private static final int PLACES = FIRST + ORDER.size();    // after the animals
-    private static final int LOOSE = PLACES + 2;
-    private static final int LAST = LOOSE + 1;
+    private static final int LAST = PLACES + JournalNotes.PLACES.size() / 2;     // two places a spread; the last right page says how to find them
     /** Eight pixels a line while the contents fit; a little closer once the list would run into the page buttons. */
     private static final int ROW = ORDER.size() + 2 <= (HEIGHT - 14 - (TOP + 108)) / 8 + 20 ? 8 : 7;
     private static final int FOSSILS = 4;   // fossils and the old map
@@ -75,10 +74,6 @@ public final class JournalScreen extends Screen {
 
     static void turnToFossils() {
         spread = FOSSILS;
-    }
-
-    static void turnToPage(int number) {
-        spread = LOOSE + (number - 1) / 4;
     }
 
     /** Opens the book at this spread; for pictures. */
@@ -133,7 +128,7 @@ public final class JournalScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean twice) {
         int row = spread == 0 ? row(event.x(), event.y()) : -1;
         if (row >= 0) {
-            turnWithSound(row < ORDER.size() ? FIRST + row : row == ORDER.size() ? PLACES : LOOSE);
+            turnWithSound(row < ORDER.size() ? FIRST + row : PLACES);
             return true;
         }
         return super.mouseClicked(event, twice);
@@ -208,12 +203,14 @@ public final class JournalScreen extends Screen {
                 oldMap(graphics, notes);
             }
             default -> {
-                if (spread >= LOOSE) {
-                    loose(graphics, notes);
-                } else if (spread >= PLACES) {
+                if (spread >= PLACES) {
                     int i = (spread - PLACES) * 2;
                     place(graphics, notes, JournalNotes.PLACES.get(i), LEFT, mouseX, mouseY);
-                    place(graphics, notes, JournalNotes.PLACES.get(i + 1), RIGHT, mouseX, mouseY);
+                    if (i + 1 < JournalNotes.PLACES.size()) {
+                        place(graphics, notes, JournalNotes.PLACES.get(i + 1), RIGHT, mouseX, mouseY);
+                    } else {
+                        write(graphics, RIGHT, title(graphics, RIGHT, say("places.how.title")), say("places.how"), INK);
+                    }
                 } else {
                     animal(graphics, notes, ORDER.get(spread - FIRST), mouseX, mouseY);
                 }
@@ -226,8 +223,8 @@ public final class JournalScreen extends Screen {
 
     private void contents(GuiGraphicsExtractor graphics, JournalNotes notes, int mouseX, int mouseY) {
         int y = title(graphics, LEFT, getTitle());
-        int found = ORDER.stream().mapToInt(notes::count).sum() + notes.places() + notes.pages() + notes.fossils();
-        int most = ORDER.stream().mapToInt(JournalNotes::most).sum() + JournalNotes.PLACES.size() + JournalNotes.PAGES + 1 + JournalNotes.SKULLS.size();
+        int found = ORDER.stream().mapToInt(notes::count).sum() + notes.places() + notes.fossils();
+        int most = ORDER.stream().mapToInt(JournalNotes::most).sum() + JournalNotes.PLACES.size() + 1 + JournalNotes.SKULLS.size();
         y = write(graphics, LEFT, y, say("progress", found, most), FADED) + 5;
         heading(graphics, LEFT, y, say("next"));
         write(graphics, LEFT, y + 11, say("next." + next(notes), notes.othersSeen()), INK);
@@ -249,7 +246,6 @@ public final class JournalScreen extends Screen {
             }
         }
         tally(graphics, ORDER.size(), say("places"), notes.places(), JournalNotes.PLACES.size(), over);
-        tally(graphics, ORDER.size() + 1, say("pages"), notes.pages(), JournalNotes.PAGES, over);
     }
 
     private void tally(GuiGraphicsExtractor graphics, int row, Component text, int found, int most, int over) {
@@ -273,8 +269,8 @@ public final class JournalScreen extends Screen {
         if (!notes.any(Note.RIDDEN)) {
             return "ride";
         }
-        if (!notes.has(Site.CAMP)) {
-            return "camp";
+        if (notes.places() == 0 && JournalNotes.PLACES.stream().noneMatch(place -> notes.leads().containsKey(JournalNotes.key(place)))) {
+            return "high";
         }
         if (notes.othersSeen() < JournalNotes.KING_NEEDS) {
             return "see";
@@ -282,7 +278,7 @@ public final class JournalScreen extends Screen {
         if (!king) {
             return "lair";
         }
-        if (notes.has(Species.TYRANNOSAURUS, Note.RIDDEN) && notes.places() + notes.pages() < JournalNotes.PLACES.size() + JournalNotes.PAGES) {
+        if (notes.has(Species.TYRANNOSAURUS, Note.RIDDEN) && notes.places() < JournalNotes.PLACES.size()) {
             return "places";
         }
         return notes.has(Species.TYRANNOSAURUS, Note.RIDDEN) ? ORDER.stream().allMatch(species -> notes.count(species) == JournalNotes.most(species)) ? "done" : "rest"
@@ -295,6 +291,15 @@ public final class JournalScreen extends Screen {
         String id = species.id();
         int y = title(graphics, LEFT, seen ? name(species) : say("unknown"));
         picture(graphics, id, tame ? "painted" : seen ? "sketch" : "shape", LEFT + 1, y);
+        JournalNotes.Entry photo = notes.entries().get(com.xdenside.dinosaurs.journal.FieldJournal.photoKey(species));
+        if (photo != null) {        // a little red stamp in the corner of the picture
+            Component stamp = say("photo");
+            int sx = x0 + LEFT + PAGE - font.width(stamp) - 4;
+            graphics.text(font, stamp, sx, y0 + y + 2, RED, false);
+            if (mouseX >= sx && mouseX < sx + font.width(stamp) && mouseY >= y0 + y && mouseY < y0 + y + 11) {
+                graphics.setTooltipForNextFrame(say("by", photo.who(), photo.day()), mouseX, mouseY);
+            }
+        }
         y += 84;
         for (Note note : Note.values()) {
             if (!note.fits(species)) {
@@ -394,19 +399,6 @@ public final class JournalScreen extends Screen {
             heading(graphics, RIGHT, y, say(land + ".name"));
             Component way = at == null ? say("old_map.torn") : say("old_map.way", Bearing.distance(player.getX(), player.getZ(), at), Bearing.way(player.getX(), player.getZ(), at));
             y = write(graphics, RIGHT, y + 10, way, at == null ? FADED : INK) + 3;
-        }
-    }
-
-    private void loose(GuiGraphicsExtractor graphics, JournalNotes notes) {
-        title(graphics, LEFT, say("pages"));
-        title(graphics, RIGHT, say("pages.whose"));
-        int first = (spread - LOOSE) * 4 + 1;
-        for (int i = 0; i < 4; i++) {
-            int x = i < 2 ? LEFT : RIGHT;
-            int y = TOP + 17 + i % 2 * 74;
-            boolean found = notes.pages() >= first + i;
-            graphics.text(font, say("page", first + i), x0 + x, y0 + y, found ? RED : FADED, false);
-            write(graphics, x, y + 10, found ? say("page." + (first + i)) : say("page.missing"), found ? INK : FADED);
         }
     }
 

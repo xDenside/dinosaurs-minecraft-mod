@@ -20,6 +20,9 @@ public final class ModCreativeTabs {
                     .displayItems((params, output) -> {
                         ModItems.all().forEach(item -> output.accept(item.get()));
                         com.xdenside.dinosaurs.ranch.Ranch.items().forEach(item -> output.accept(item.get()));
+                        com.xdenside.dinosaurs.race.Races.items().forEach(item -> output.accept(item.get()));
+                        com.xdenside.dinosaurs.camera.Camera.items().forEach(item -> output.accept(item.get()));
+                        com.xdenside.dinosaurs.life.sky.SkyLife.items().forEach(item -> output.accept(item.get()));
                     })
                     .build());
 

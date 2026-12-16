@@ -129,12 +129,14 @@ public final class ModItems {
     /** The kinds that can wear a saddle. */
     public static boolean rideable(DinosaurSpecies species) {
         return MountStyle.carries(species) || species == Species.PTERANODON || species == Species.QUETZALCOATLUS || species == Species.PLESIOSAURUS
-                || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR && species != Species.SARCOSUCHUS;      // nobody rides a crocodile
+                || species.behaviorClass() == com.xdenside.dinosaurs.entity.dinosaur.BehaviorClass.APEX_PREDATOR && species != Species.SARCOSUCHUS      // nobody rides a crocodile
+                || species == Species.DEINONYCHUS;
     }
 
     static {
         ModEntities.DINOSAURS.keySet().stream().filter(species -> rideable(species) && species != Species.DIPLODOCUS && species != Species.PLESIOSAURUS
-                && species != Species.SPINOSAURUS && species != Species.QUETZALCOATLUS && species != Species.PACHYCEPHALOSAURUS && species != Species.THERIZINOSAURUS).forEach(species -> {
+                && species != Species.SPINOSAURUS && species != Species.QUETZALCOATLUS && species != Species.PACHYCEPHALOSAURUS && species != Species.THERIZINOSAURUS
+                && species != Species.IGUANODON && species != Species.DEINONYCHUS).forEach(species -> {
             String name = species.id() + "_saddle";
             ALL_SADDLES.put(species, ITEMS.registerItem(name, props -> new Item(hint(props, name, 3).stacksTo(1))));
         });

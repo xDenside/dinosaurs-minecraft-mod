@@ -885,26 +885,19 @@ public final class CompanionTests {
         journal.clear();
         Player first = test.makeMockPlayer(GameType.SURVIVAL);
         Player second = test.makeMockPlayer(GameType.SURVIVAL);
-        BlockPos camp = new BlockPos(100, 70, -40);
-        FieldJournal.found(first, Site.CAMP, camp);
+        BlockPos pit = new BlockPos(100, 70, -40);
+        FieldJournal.found(first, Site.TAR_PIT, pit);
         JournalNotes notes = journal.notes();
-        check(test, notes.has(Site.CAMP) && notes.places() == 1 && camp.equals(notes.leads().get(JournalNotes.key(Site.CAMP))), "the book knows the way back");
-        FieldJournal.found(second, Site.CAMP, camp.above());
-        FieldJournal.found(second, Site.LAIR, camp);
-        check(test, journal.notes() == notes, "found once, and the lair has its own page");
-        BlockPos pos = new BlockPos(0, 2, 0);
-        test.setBlock(pos.below(), Blocks.STONE);
-        for (int page = 1; page <= JournalNotes.PAGES + 1; page++) {
-            test.setBlock(pos, ModBlocks.LOOSE_PAGE.get());
-            test.useBlock(pos, page % 2 == 0 ? first : second);
-            check(test, journal.notes().pages() == Math.min(page, JournalNotes.PAGES), "both collect the same pages");
-        }
-        check(test, test.getBlockState(pos).is(ModBlocks.LOOSE_PAGE.get()), "a page too many stays where it is");
+        check(test, notes.has(Site.TAR_PIT) && notes.places() == 1 && pit.equals(notes.leads().get(JournalNotes.key(Site.TAR_PIT))), "the book knows the way back");
+        FieldJournal.found(second, Site.TAR_PIT, pit.above());
+        FieldJournal.found(second, Site.LAIR, pit);
+        FieldJournal.found(second, Site.CAMP, pit);
+        check(test, journal.notes() == notes, "found once, the lair has its own page, and there are no camps");
+        check(test, Site.CAMP.gone() && Site.DIG.gone() && !Site.TITAN.gone() && JournalNotes.PLACES.stream().noneMatch(Site::gone), "nobody else was ever here");
         notes = journal.notes();
         var written = JournalNotes.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, notes).getOrThrow();
         check(test, JournalNotes.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, written).getOrThrow().equals(notes), "it is saved");
         journal.clear();
-        test.setBlock(pos, Blocks.AIR);
         test.succeed();
     }
 

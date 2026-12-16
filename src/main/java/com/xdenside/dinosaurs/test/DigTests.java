@@ -35,12 +35,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** The old digs in the warm lands and the fossil maps found there. */
+/** The fossil maps: where they point, and the skulls they lead to. */
 public final class DigTests {
     private static final DeferredRegister<Consumer<GameTestHelper>> TESTS = DeferredRegister.create(Registries.TEST_FUNCTION, DinosaursMod.MOD_ID);
 
     static {
-        TESTS.register("dig_site_has_bones_and_a_chest", () -> DigTests::digSite);
         TESTS.register("fossil_map_points_to_a_skull", () -> DigTests::fossilMap);
     }
 
@@ -67,37 +66,6 @@ public final class DigTests {
             level.setBlock(pos, pos.getY() < 0 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
         }
         return middle.below();
-    }
-
-    private static void digSite(GameTestHelper test) {
-        ServerLevel level = test.getLevel();
-        BlockPos middle = ground(test, 3000, 16);
-        Sites.buildHere(level, Site.DIG, middle);
-        ChestBlockEntity chest = null;
-        int bones = 0;
-        int fossils = 0;
-        boolean ladder = false;
-        for (BlockPos pos : BlockPos.betweenClosed(middle.offset(-14, -8, -14), middle.offset(14, 10, 14))) {
-            var state = level.getBlockState(pos);
-            bones += state.is(ModBlocks.ANCIENT_BONE.get()) ? 1 : 0;
-            fossils += state.getBlock() instanceof FossilBlock ? 1 : 0;
-            ladder |= state.is(Blocks.LADDER);
-            if (level.getBlockEntity(pos) instanceof ChestBlockEntity found) {
-                chest = found;
-            }
-        }
-        check(test, bones >= 12, "a skeleton lies in the trench, bones: " + bones);
-        check(test, fossils >= 4, "with fossils still in the rock, found " + fossils);
-        check(test, ladder, "a ladder goes down into it");
-        check(test, chest != null && Sites.DIG_LOOT.equals(chest.getLootTable()), "there is a chest with the dig loot");
-        Player player = test.makeMockPlayer(GameType.SURVIVAL);
-        chest.unpackLootTable(player);
-        boolean map = false;
-        for (int i = 0; i < chest.getContainerSize(); i++) {
-            map |= chest.getItem(i).is(ModItems.FOSSIL_MAP.get());
-        }
-        check(test, map, "and a fossil map in it");
-        test.succeed();
     }
 
     private static void fossilMap(GameTestHelper test) {

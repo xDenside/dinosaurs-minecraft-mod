@@ -26,6 +26,10 @@
     "dinosaurs:pachycephalosaurus_nest",
     "dinosaurs:therizinosaurus_nest",
     "dinosaurs:troodon_nest",
+    "dinosaurs:iguanodon_nest",
+    "dinosaurs:microraptor_nest",
+    "dinosaurs:deinonychus_nest",
+    "dinosaurs:kentrosaurus_nest",
     "dinosaurs:black_sand"
   ]
 }

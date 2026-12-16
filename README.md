@@ -94,18 +94,19 @@ On the Brachiosaurus you sit side by side, and the inventory key opens its 54 ca
 Once the journal has eight of the other species, the T. rex page gives the way to the nearest nest. A wild T. rex cannot pass by meat on the ground:
 it stops to eat for about 5 seconds, then leaves you alone for a while. One of you feeds it, the other takes the egg.
 
-**Places.** Four kinds, rare and far apart. Both players share what is found, and the journal keeps the way back.
+**You are alone.** Nobody else was ever here: no camps, no huts, no chests, no notes. Just the two of you.
+
+**Places.** Three kinds, rare and far apart. Climb high (28 blocks above the land, or above y 150) or fly, and the journal notes which
+way the nearest of each lies within 360 blocks. Both players share what is found, and the journal keeps the way back.
 
 | Place | What is there |
 | --- | --- |
-| Research camp | tents, a lookout tower, barrels with supplies, loose pages. An old map in the journal shows the nearest one from the start |
 | Tar pit | tar that slows whoever wades in, players and dinosaurs alike; brush the suspicious gravel for fossils |
 | The Titan | a skeleton about 90 blocks long that you can walk and fly through |
-| Hidden valley | green land in a ring of cliffs, plant eaters only, with a hut. Fly over the cliffs, or find the one crack in the rock |
+| Hidden valley | green land in a ring of cliffs, plant eaters only. Fly over the cliffs, or find the one crack in the rock |
 
-There are eight loose pages. They always come in order, and pages 2, 3 and 5 say where the nearest tar pit, Titan and valley are.
 
-**The conifer valleys, the snow and the sea.** Three new lands, far from the start; the old map in the journal says which way. They need a new world.
+**The conifer valleys, the snow and the sea.** Three new lands, far from the start; the sketch map in the journal says which way. They need a new world.
 
 | Land | What is there |
 | --- | --- |
@@ -116,17 +117,17 @@ There are eight loose pages. They always come in order, and pages 2, 3 and 5 say
 The snow is too cold without help. A full set of hide clothes is enough by day. At night wear a fur coat, add a fire, sit in a hot spring (pale stone
 pools that never freeze), or stay close to a tame Pachyrhinosaurus or Nanuqsaurus.
 
-**The swamp, the badlands and the canyons.** Three warm lands a long walk out, 700 to 1500 blocks; the old map in the journal says which way. They need a new world.
+**The swamp, the badlands and the canyons.** Three warm lands a long walk out, 700 to 1500 blocks; the sketch map in the journal says which way. They need a new world.
 
 | Land | What is there |
 | --- | --- |
 | River swamp | wide slow brown rivers, mangroves on their roots, reeds, lily pads and mud under a low haze. The water rises a little when it rains. Sarcosuchus, Baryonyx and Spinosaurus |
-| Volcanic badlands | grey ash, black sand, old basalt flows, rivers and pools of lava, small cinder cones and vents that smoke. Dead trees, and old digs with bones in the rock. Protoceratops herds, Oviraptors after their eggs, Quetzalcoatlus overhead |
+| Volcanic badlands | grey ash, black sand, old basalt flows, rivers and pools of lava, small cinder cones and vents that smoke. Dead trees, and fossil beds the rain has opened, bones in the rock. Protoceratops herds, Oviraptors after their eggs, Quetzalcoatlus overhead |
 | Red canyons | mesas in bands of coloured rock, deep canyons with dry riverbeds, lone buttes and stone arches. Dry scrub, and bones in the canyon walls. Pachycephalosaurus, Dilophosaurus, Quetzalcoatlus |
 
-The sea now has caves too: in the rock under headlands and under the deep floor, with kelp, glow lichen and now and then a chest.
+The sea now has caves too: in the rock under headlands and under the deep floor, with kelp and glow lichen.
 
-**Fossils.** Bone shows in pale rock in the badlands digs, in the canyon walls and now and then in sea cave walls. Make a bone brush
+**Fossils.** Bone shows in pale rock in the badlands fossil beds, in the canyon walls and now and then in sea cave walls. Make a bone brush
 (string / hide / bone, one above the other) and hold use on a fossil. It takes a dozen strokes; stop too soon and the dust settles back.
 Out come bones, sometimes a tooth or a shell, and rarely a whole skull: T. rex, Triceratops, Spinosaurus, Velociraptor or Mosasaurus. Skulls
 can be put down like any block. The journal has a fossil page that fills in as you find them.
@@ -165,13 +166,13 @@ Wild herds within about 48 blocks of a strike run from it together.
 Sarcosuchus, Velociraptor, Baryonyx or Dilophosaurus. It is a quarter bigger, darker, scarred, has twice the health and bites half again as hard.
 It never leaves, can't be won over, and drops twice the usual loot plus an Alpha Tooth. `/summon dinosaurs:tyrannosaurus ~ ~ ~ {Alpha:1b}` makes one.
 
-**Old digs and fossil maps.** The badlands, canyons and swamp now hold abandoned digs (new chunks only): a trench with a half-dug
-skeleton, a sun canopy, a sieve, brushable gravel and a chest. The chest always has a fossil map. Use the map and it becomes a map with
-a red X in the badlands or canyons; a skull waits in a small pit under a red rag, one the journal hasn't got yet where it can.
+**Fossil maps.** Craft one from a map, a fossil tooth and a bone (shapeless). Use it in the far lands and it becomes a map with a
+red X in the badlands or canyons: a skull lies in a small washed-out hollow there, one the journal hasn't got yet where it can.
 
-**Advancements.** A Dinosaurs tab with 17 goals: first sighting, first friend, riding, armour, the cart, hatching, a rare coat, every kind seen,
-every kind befriended, the first fossil, all five skulls, an old dig site, the far lands, the old camp, the hidden valley and an alpha. What the shared journal
-knows counts for both players; hatching, armour, the cart and the alpha go to whoever was there.
+**Advancements.** A Dinosaurs tab with 19 goals: first sighting, first friend, riding, armour, the cart, hatching, a rare coat, every kind seen,
+every kind befriended, the first fossil, all five skulls, the far lands, spotting a place from up high, the Titan, the hidden valley, the first
+photograph, ten kinds photographed and an alpha. What the shared journal knows counts for both players; hatching, armour, the cart and the
+alpha go to whoever was there.
 
 **Three more animals.** They need a new world.
 
@@ -182,6 +183,32 @@ knows counts for both players; hatching, armour, the cart and the alpha go to wh
   hit one and it drops what it took. Won with meat or fish, a tame one brings stolen things back and makes monsters near you glow at night.
 - **Carnotaurus** (alone in the volcanic badlands): lines up, paws, and charges dead straight. Step aside and it skids past and has to
   turn round. Can't be won; can be an alpha.
+
+**Four more animals.** They need a new world.
+
+- **Iguanodon** (herds in the magnolia groves, jungle edge and conifer valleys): drops onto its hands to graze. Hit it and it stabs back
+  with its thumb spike, and the herd joins in. Won with plants; two seats and saddlebags; jump rears and stamps, attack stabs.
+- **Microraptor** (small flocks in the trees): climbs to a treetop, sits, then glides to the next tree. Any fall becomes a glide. Shy;
+  won with meat, fish or eggs. A tame one follows and glides after you.
+- **Deinonychus** (packs of 3 or 4 in the red canyons): the leader holds in front of its prey while the others close in from the sides
+  and take turns with the sickle claw. Eggs only; one seat; jump pounces, attack kicks. Can be an alpha.
+- **Kentrosaurus** (small herds in the conifer valleys): turns its spiked tail on anything that hangs about behind it. Won with plants.
+
+**A livelier world.** In the prehistoric world only, also in worlds you already have.
+
+- **Far-off calls:** now and then a quiet call from an animal of the area, far away. Both players hear the same one.
+- **Dawn and dusk:** herds call at sunrise. At dusk the plant eaters gather by their leader and lie down, calves at a grown one's side;
+  walk up without crouching, or let a hunter come near, and they wake.
+- **Hunts:** a wild raptor pack or Allosaurus pair now and then runs down a calf or a small plant eater. The kill leaves a carcass:
+  the hunters feed, Pteranodons circle and land, Compsognathus come to pick, and it goes to bare bones in about ten minutes. Take meat
+  from it while it is fresh, bones at the end, with an empty hand.
+- **Migrations:** every few days a line of Brachiosaurus or Diplodocus, calves among them, passes by at a distance.
+- **Coast and water:** Rhamphorhynchus flocks wheel over the coast and lakes and dip for fish; silver fish schools dart away from
+  swimmers and boats; ammonites jet off backwards and go in a water bucket; horseshoe crabs walk the beaches at night and sometimes
+  flip over and lever themselves back.
+- **Weather moods:** low morning fog in the valleys and swamp, heat shimmer and dust devils in the badlands and canyons, falling
+  ginkgo leaves, and drips under the jungle leaves after rain. Switch them off under Mods, Dinosaurs, Config.
+- Ops: `/dinosaurs call`, `/dinosaurs hunt`, `/dinosaurs migrate`.
 
 **Small life and events.** In the prehistoric world only; tracks and the eruption also in worlds you already have.
 
@@ -202,6 +229,16 @@ knows counts for both players; hatching, armour, the cart and the alpha go to wh
 | Paddock gate | three blocks wide, opens as one; a grown Triceratops fits through |
 | Hitching post | lead tame ones to it and click it: they stay, heal slowly and don't get hungry |
 | Dugout canoe | two seats. A lead on it ties it to the nearest tame Spinosaurus or other swimmer, which tows it |
+
+**Races.** Craft race flags (stick, red wool / stick / stick, makes 4) and a start post (log, white wool / log, black wool / log).
+Put the flags down in the order you want to ride them; each takes the next number (look at one with a flag in hand to read it; click to
+change it). Click the post: everyone within 16 blocks is counted in, 3, 2, 1, go. A light shows over your next flag; pass them in order
+and come back to the post. It keeps each rider's best time: sneak and click it to read them. On a mount or on foot; courses reach 256 blocks.
+
+**Field camera.** Copper / hide, hide, hide / iron, glass pane, iron. Hold use to raise it (the view closes in), let go to take the
+picture. Each picture uses a sheet of paper and gives a photograph of the animal in the middle of the frame: its name, the day, who
+took it, and the moment (an alpha, a youngster, a rare coat, on the wing, on the hunt, in the water, at night, in a storm, who was
+riding it). The first picture of each kind stamps its journal page.
 
 **Camp dishes.** Shapeless recipes.
 

@@ -42,8 +42,8 @@ public class CanoeRenderer extends EntityRenderer<CanoeEntity, BoatRenderState> 
         @Override
         public void setupAnim(BoatRenderState state) {
             super.setupAnim(state);
-            paddle(left, state.rowingTimeLeft, 1);
-            paddle(right, state.rowingTimeRight, -1);
+            paddle(left, state.rowingTimeLeft, -1);
+            paddle(right, state.rowingTimeRight, 1);
         }
 
         /** At rest a paddle lies along the gunwale; paddling, it leans out over the side and sweeps back and forth. */

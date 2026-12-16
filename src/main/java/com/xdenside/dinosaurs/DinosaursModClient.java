@@ -62,6 +62,8 @@ public final class DinosaursModClient {
         com.xdenside.dinosaurs.client.Aurora.register(modBus);
         com.xdenside.dinosaurs.client.life.LifeClient.register(modBus);
         com.xdenside.dinosaurs.ranch.CanoeRenderer.register(modBus);
+        com.xdenside.dinosaurs.client.camera.CameraZoom.register();
+        com.xdenside.dinosaurs.client.life.SkyClient.register(modBus, container);
         CompanionEntity.namer = NameScreen::open;
         if (!FMLEnvironment.isProduction() && System.getProperty("dinosaurs.shots") != null) {
             ShotRunner.start(System.getProperty("dinosaurs.shots"));
@@ -101,6 +103,7 @@ public final class DinosaursModClient {
         event.registerLayerDefinition(ModModelLayers.TROODON, () -> BipedModel.create(com.xdenside.dinosaurs.client.model.TroodonModel.KIND));
         event.registerLayerDefinition(ModModelLayers.CARNOTAURUS, () -> BipedModel.create(com.xdenside.dinosaurs.client.model.CarnotaurusModel.KIND));
         event.registerLayerDefinition(ModModelLayers.CART, com.xdenside.dinosaurs.client.model.CartGeometry::create);
+        com.xdenside.dinosaurs.client.MoreKindsClient.layers(event);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
@@ -138,6 +141,7 @@ public final class DinosaursModClient {
         dinosaur(event, ModEntities.DINOSAURS.get(Species.CARNOTAURUS).get(), ModModelLayers.CARNOTAURUS, com.xdenside.dinosaurs.client.model.CarnotaurusModel::new, 0.9F);
         event.registerEntityRenderer(ModEntities.DINOSAURS.get(Species.TROODON).get(), ctx -> new com.xdenside.dinosaurs.client.renderer.TroodonRenderer(ctx,
                 new com.xdenside.dinosaurs.client.model.TroodonModel(ctx.bakeLayer(ModModelLayers.TROODON)), DinosaursMod.id("textures/entity/troodon.png"), 0.3F));
+        com.xdenside.dinosaurs.client.MoreKindsClient.renderers(event);
     }
 
     /** The texture is named like the layer. */

@@ -45,6 +45,12 @@
     "pachycephalosaurus": {
       "trigger": "minecraft:impossible"
     },
+    "kentrosaurus": {
+      "trigger": "minecraft:impossible"
+    },
+    "iguanodon": {
+      "trigger": "minecraft:impossible"
+    },
     "therizinosaurus": {
       "trigger": "minecraft:impossible"
     },
@@ -63,6 +69,9 @@
     "oviraptor": {
       "trigger": "minecraft:impossible"
     },
+    "microraptor": {
+      "trigger": "minecraft:impossible"
+    },
     "troodon": {
       "trigger": "minecraft:impossible"
     },
@@ -79,6 +88,9 @@
       "trigger": "minecraft:impossible"
     },
     "baryonyx": {
+      "trigger": "minecraft:impossible"
+    },
+    "deinonychus": {
       "trigger": "minecraft:impossible"
     },
     "allosaurus": {
@@ -126,6 +138,12 @@
       "pachycephalosaurus"
     ],
     [
+      "kentrosaurus"
+    ],
+    [
+      "iguanodon"
+    ],
+    [
       "therizinosaurus"
     ],
     [
@@ -144,6 +162,9 @@
       "oviraptor"
     ],
     [
+      "microraptor"
+    ],
+    [
       "troodon"
     ],
     [
@@ -160,6 +181,9 @@
     ],
     [
       "baryonyx"
+    ],
+    [
+      "deinonychus"
     ],
     [
       "allosaurus"

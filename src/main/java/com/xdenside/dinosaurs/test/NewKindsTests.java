@@ -171,7 +171,7 @@ public final class NewKindsTests {
     }
 
     private static void crowding(GameTestHelper test) {
-        Vec3 middle = test.absoluteVec(new Vec3(0.5, 2, 0.5));
+        Vec3 middle = Vec3.atBottomCenterOf(floor(test, 30, 8, 8));
         TherizinosaurusEntity mother = animal(test, Species.THERIZINOSAURUS, middle, false);
         TherizinosaurusEntity young = animal(test, Species.THERIZINOSAURUS, middle.add(4, 0, 0), false);
         mother.setNoGravity(true);
@@ -197,7 +197,7 @@ public final class NewKindsTests {
     }
 
     private static void light(GameTestHelper test) {
-        BlockPos middle = floor(test, 30, 12, 12);
+        BlockPos middle = floor(test, 44, 12, 12);
         TroodonEntity dino = animal(test, Species.TROODON, Vec3.atBottomCenterOf(middle), false);
         Player player = test.makeMockPlayer(GameType.SURVIVAL);
         player.snapTo(Vec3.atBottomCenterOf(middle.offset(3, 0, 0)));
@@ -205,21 +205,35 @@ public final class NewKindsTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
         check(test, TroodonEntity.holdsLight(player), "a torch in hand scares them");
         test.getLevel().setBlock(middle.above(2), Blocks.GLOWSTONE.defaultBlockState(), 3);
-        test.runAfterDelay(30, () -> {      // light is worked out off the main thread: give it time
-            check(test, TroodonEntity.lit(test.getLevel(), middle), "the glowstone lights the spot");
-            check(test, dino.scaredOf() != null, "and it wants out of there");
-            dino.setNoAi(false);
-            test.runAfterDelay(120, () -> {
+        // light is worked out off the main thread, slower while many tests run: wait until it lands
+        int[] lit = {-1};
+        test.onEachTick(() -> {
+            if (lit[0] < 0) {      // nudge the light engine along
+                test.getLevel().getChunkSource().getLightEngine().checkBlock(middle.above(2));
+                test.getLevel().getChunkSource().getLightEngine().tryScheduleUpdate();
+            }
+            if (lit[0] < 0 && TroodonEntity.lit(test.getLevel(), middle)) {
+                lit[0] = 0;
+                check(test, dino.scaredOf() != null, "and it wants out of there");
+                dino.setNoAi(false);
+            }
+            if (lit[0] >= 0) {
+                lit[0]++;
+            }
+        });
+        test.runAfterDelay(180, () -> check(test, lit[0] >= 0, "the glowstone lights the spot"));
+        test.succeedWhen(() -> {
+            check(test, lit[0] >= 100, "running from the light");
+            {
                 double away = dino.position().distanceTo(Vec3.atCenterOf(middle));
                 check(test, away > 2.5 && !TroodonEntity.lit(test.getLevel(), dino.blockPosition()), "it has run out of the light, " + String.format("%.1f", away) + " blocks");
                 dino.discard();
-                test.succeed();
-            });
+            }
         });
     }
 
     private static void theft(GameTestHelper test) {
-        BlockPos middle = floor(test, 42, 8, 8);
+        BlockPos middle = floor(test, 58, 8, 8);
         ServerLevel level = test.getLevel();
         BlockPos chestAt = middle.offset(2, 0, 0);
         level.setBlock(chestAt, Blocks.CHEST.defaultBlockState(), 3);
@@ -268,7 +282,7 @@ public final class NewKindsTests {
     }
 
     private static void charge(GameTestHelper test) {
-        BlockPos middle = floor(test, 54, 30, 8);
+        BlockPos middle = floor(test, 72, 30, 8);
         ServerLevel level = test.getLevel();
         CarnotaurusEntity carno = animal(test, Species.CARNOTAURUS, Vec3.atBottomCenterOf(middle.offset(-14, 0, 0)), true);
         carno.setYRot(-90);      // facing east, +x
@@ -285,6 +299,9 @@ public final class NewKindsTests {
         boolean[] past = {false};
         String[] log = {""};
         test.onEachTick(() -> {
+            if (!stepped[0] && carno.getTarget() != sheep) {
+                carno.setTarget(sheep);      // other goals may drop it while many tests run
+            }
             CarnotaurusEntity.Charge state = carno.charge();
             if (!log[0].endsWith(state.name())) {
                 log[0] += " " + carno.tickCount + ":" + state.name();

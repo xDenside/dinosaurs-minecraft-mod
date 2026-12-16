@@ -207,7 +207,7 @@ public final class FossilMaps extends SavedData {
     }
 
     /**
-     * A small square pit with the skull at the bottom, fossil rock in its sides, and a flagged stake beside it.
+     * A small hollow the rain has washed out, the skull at the bottom and fossil rock in its sides.
      * Returns where the skull is.
      */
     public static BlockPos lay(ServerLevel level, BlockPos spot) {
@@ -244,12 +244,6 @@ public final class FossilMaps extends SavedData {
         level.setBlock(skull.below(), rock, flags);
         level.setBlock(skull, ModBlocks.SKULLS.get(kind(level, canyon, random)).get().defaultBlockState()
                 .setValue(HorizontalDirectionalBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random)), flags);
-        // the stake: two posts and a red rag, at a corner of the pit
-        BlockPos stake = new BlockPos(x0 + 2, top, z0 - 2);
-        level.setBlock(stake, rock, flags);
-        level.setBlock(stake.above(), Blocks.SPRUCE_FENCE.defaultBlockState(), flags);
-        level.setBlock(stake.above(2), Blocks.SPRUCE_FENCE.defaultBlockState(), flags);
-        level.setBlock(stake.above(3), Blocks.WOOL.pick(DyeColor.RED).defaultBlockState(), flags);
         return skull;
     }
 

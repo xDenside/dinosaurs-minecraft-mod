@@ -114,6 +114,21 @@ public final class FieldJournal extends SavedData {
         changed(key, false);
     }
 
+    public static String photoKey(DinosaurSpecies species) {
+        return "photo/" + species.id();
+    }
+
+    /** The first photograph of each kind goes into the book. */
+    public static void photo(Player player, DinosaurSpecies species) {
+        if (player.level() instanceof ServerLevel level) {
+            FieldJournal journal = of(level);
+            String key = photoKey(species);
+            if (!journal.notes.entries().containsKey(key)) {
+                journal.write(level, player, key, null, null);
+            }
+        }
+    }
+
     /** The first fossil anyone brushes out, and the first skull of each kind. */
     public static void fossil(Player player, String what) {
         if (player.level() instanceof ServerLevel level) {
@@ -144,7 +159,7 @@ public final class FieldJournal extends SavedData {
         return true;
     }
 
-    /** An old map in the cover shows the camp from the start, and which way the far lands lie. Lands added later are drawn in too. */
+    /** The sketch map in the cover: which way the far lands lie, as seen from the first hill. Lands added later are drawn in too. */
     private void unfoldMap(ServerLevel level) {
         if (!notes.leads().keySet().containsAll(JournalNotes.LANDS) && DeltaWorld.isPrehistoric(level)) {
             DeltaTerrain terrain = DeltaWorld.terrain(level);
@@ -159,15 +174,6 @@ public final class FieldJournal extends SavedData {
             notes = new JournalNotes(notes.entries(), notes.lair(), Map.copyOf(leads));
             setDirty();
         }
-        String camp = JournalNotes.key(Site.CAMP);
-        if (!notes.leads().containsKey(camp) && DeltaWorld.isPrehistoric(level)) {
-            Sites.nearest(Site.CAMP, DeltaWorld.terrain(level), 0, 0).ifPresent(at -> {
-                Map<String, BlockPos> leads = new LinkedHashMap<>(notes.leads());
-                leads.put(camp, at);
-                notes = new JournalNotes(notes.entries(), notes.lair(), Map.copyOf(leads));
-                setDirty();
-            });
-        }
     }
 
     private static void lookAround(ServerPlayer player, JournalNotes known) {
@@ -178,6 +184,9 @@ public final class FieldJournal extends SavedData {
         DeltaTerrain terrain = DeltaWorld.terrain(level);
         int x = player.getBlockX();
         int z = player.getBlockZ();
+        if (player.tickCount % 40 == 0) {
+            spot(player, known, terrain);
+        }
         for (Site place : JournalNotes.PLACES) {
             BlockPos at = known.has(place) ? null : Sites.around(place, terrain, x, z).orElse(null);
             if (at == null || !SiteLog.of(level).isBuilt(at)) {
@@ -193,6 +202,43 @@ public final class FieldJournal extends SavedData {
             if (here) {
                 found(player, place, at);
             }
+        }
+    }
+
+    /** How far a place can be made out from high up. */
+    public static final int SPOTS = 360;
+    /** How far above the land under them someone has to be to see that far. */
+    public static final int HIGH = 28;
+
+    /**
+     * From high ground, or from the back of something flying, far places can be made out: the book notes which way the
+     * nearest one of each lies. Nobody else was ever here to write it down.
+     */
+    private static void spot(ServerPlayer player, JournalNotes known, DeltaTerrain terrain) {
+        double ground = terrain.sample(player.getBlockX(), player.getBlockZ()).height();
+        boolean high = player.getY() - Math.max(ground, DeltaTerrain.SEA_LEVEL) >= HIGH || player.getY() >= 150;
+        if (!high || !player.level().canSeeSky(player.blockPosition().above())) {
+            return;
+        }
+        for (Site place : JournalNotes.PLACES) {
+            if (known.has(place) || known.leads().containsKey(JournalNotes.key(place))) {
+                continue;
+            }
+            Sites.nearest(place, terrain, player.getBlockX(), player.getBlockZ())
+                    .filter(at -> Math.hypot(at.getX() - player.getX(), at.getZ() - player.getZ()) < SPOTS)
+                    .ifPresent(at -> {
+                        of(player.level()).lead(player.level(), place, at);
+                        Achievements.award(player, "eagle_eye");
+                    });
+        }
+    }
+
+    /** Which way a place lies, without having been there. */
+    void lead(ServerLevel level, Site place, BlockPos at) {
+        Map<String, BlockPos> leads = new LinkedHashMap<>(notes.leads());
+        if (leads.putIfAbsent(JournalNotes.key(place), at) == null) {
+            notes = new JournalNotes(notes.entries(), notes.lair(), Map.copyOf(leads));
+            changed("spotted/" + place.id(), false);
         }
     }
 

@@ -58,6 +58,9 @@ public final class CritterHunt extends Goal {
 
     @Override
     public void tick() {
+        if (prey == null) {
+            return;
+        }
         ticks++;
         hunter.getLookControl().setLookAt(prey, 30, 30);
         if (ticks % 5 == 1) {

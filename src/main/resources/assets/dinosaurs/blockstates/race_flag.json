@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "dinosaurs:block/race_flag"
+    },
+    "facing=east": {
+      "model": "dinosaurs:block/race_flag",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "dinosaurs:block/race_flag",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "dinosaurs:block/race_flag",
+      "y": 270
+    }
+  }
+}

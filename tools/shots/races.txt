@@ -1,0 +1,32 @@
+seed 1
+cmd gamerule advance_time false
+cmd time set 3000
+cmd gamerule spawn_mobs false
+hud off
+wait 60
+cmd kill @e[type=!player]
+cmd fill -40 150 -30 40 150 30 grass_block
+cmd fill -40 151 -30 40 170 30 air
+wait 20
+cmd tp @a 0 156 0
+wait 30
+cmd difficulty peaceful
+cmd gamemode spectator @a
+# a start post and a loop of flags round it
+cmd setblock 0 151 0 dinosaurs:start_post
+cmd setblock 12 151 -6 dinosaurs:race_flag[facing=north,number=1]
+cmd setblock 22 151 6 dinosaurs:race_flag[facing=east,number=2]
+cmd setblock 8 151 16 dinosaurs:race_flag[facing=south,number=3]
+cmd setblock -10 151 10 dinosaurs:race_flag[facing=west,number=4]
+cmd summon dinosaurs:gallimimus -4 151 4 {NoAI:1b,Tame:1b,Saddled:1b,Rotation:[-60f,0f]}
+cmd summon dinosaurs:triceratops 5 151 -3 {NoAI:1b,Tame:1b,Saddled:1b,Rotation:[-100f,0f]}
+wait 60
+cmd tp @a -6 156 -9 facing 6 151 4
+wait 10
+shot races_course
+cmd tp @a 3.5 152.8 -2.5 facing 0.5 152.2 0.5
+wait 5
+shot races_post
+cmd tp @a 16 153 -1 facing 12.5 152.6 -5.5
+wait 5
+shot races_flag

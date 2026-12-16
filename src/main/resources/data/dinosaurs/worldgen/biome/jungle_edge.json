@@ -79,6 +79,15 @@
                 "min_inclusive": 1,
                 "max_inclusive": 1
               }
+            },
+            {
+              "type": "dinosaurs:iguanodon",
+              "weight": 2,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
             }
           ],
           "monster": [],

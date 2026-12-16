@@ -51,7 +51,7 @@ public abstract class CompanionEntity extends HeavyDinosaurEntity implements net
     /** The kinds big enough to carry saddlebags; tools/dinos/dinokit.py paints bags for the same list. The Brachiosaurus has its own big chest. */
     private static final java.util.Set<DinosaurSpecies> BAGGED = java.util.Set.of(Species.TRICERATOPS, Species.PACHYRHINOSAURUS, Species.PARASAUROLOPHUS,
             Species.DIPLODOCUS, Species.STEGOSAURUS, Species.ANKYLOSAURUS, Species.TYRANNOSAURUS, Species.SPINOSAURUS, Species.ALLOSAURUS, Species.NANUQSAURUS,
-            Species.THERIZINOSAURUS);
+            Species.THERIZINOSAURUS, Species.IGUANODON);
     public static final int BAG_SLOTS = 18;
 
     public static final int UNDYED = -1;

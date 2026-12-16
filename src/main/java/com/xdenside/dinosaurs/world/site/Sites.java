@@ -21,9 +21,6 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * before it exists and the journal can point to one nobody has seen.
  */
 public final class Sites {
-    /** What the palaeontologists left in their chest. */
-    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> DIG_LOOT = net.minecraft.resources.ResourceKey.create(
-            net.minecraft.core.registries.Registries.LOOT_TABLE, com.xdenside.dinosaurs.DinosaursMod.id("chests/dig_site"));
     private static final int MARGIN = 32;
     private static final double APART = 130;
 
@@ -51,7 +48,7 @@ public final class Sites {
 
     public static boolean isClearing(DeltaTerrain terrain, int x, int z) {
         for (Site site : Site.values()) {
-            if (within(site, terrain, x, z, site.clearing)) {
+            if (!site.gone() && within(site, terrain, x, z, site.clearing)) {
                 return true;
             }
         }
@@ -167,6 +164,9 @@ public final class Sites {
         ChunkPos chunk = event.getChunk().getPos();
         DeltaTerrain terrain = DeltaWorld.terrain(level);
         for (Site site : Site.values()) {
+            if (site.gone()) {
+                continue;
+            }
             around(site, terrain, chunk.getMiddleBlockX(), chunk.getMiddleBlockZ()).filter(at -> at.getX() >> 4 == chunk.x() && at.getZ() >> 4 == chunk.z()).ifPresent(at -> {
                 SiteLog log = SiteLog.of(level);
                 if (event.isNewChunk()) {

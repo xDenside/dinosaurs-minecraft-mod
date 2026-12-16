@@ -120,7 +120,7 @@ public final class BehaviorGoals {
         });
     }
 
-    private static void addPackGoals(PackHunterEntity dino) {
+    static void addPackGoals(PackHunterEntity dino) {
         dino.goalSelector.addGoal(1, new AvoidEntityGoal<>(dino, ApexPredatorEntity.class, 15, 1.3, 1.6, hunter -> !dino.isTame() || !HerdDefendGoal.harmless(hunter)));
         dino.goalSelector.addGoal(2, new PackHuntGoal(dino));
         dino.goalSelector.addGoal(3, new PanicGoal(dino, 1.5) {

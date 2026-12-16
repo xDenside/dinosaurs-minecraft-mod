@@ -197,8 +197,8 @@ class Model:
             Image.fromarray(out).save(ROOT / f'src/main/resources/assets/dinosaurs/textures/entity/{name}_armour.png', optimize=True)
 
     # the kinds big enough for saddlebags, and the hunters that can grow into an alpha; CompanionEntity has the same lists
-    BAGGED = ('triceratops', 'pachyrhinosaurus', 'parasaurolophus', 'diplodocus', 'stegosaurus', 'ankylosaurus', 'tyrannosaurus', 'spinosaurus', 'allosaurus', 'nanuqsaurus', 'therizinosaurus')
-    ALPHAS = ('tyrannosaurus', 'allosaurus', 'nanuqsaurus', 'spinosaurus', 'sarcosuchus', 'baryonyx', 'velociraptor', 'dilophosaurus', 'carnotaurus')
+    BAGGED = ('triceratops', 'pachyrhinosaurus', 'parasaurolophus', 'diplodocus', 'stegosaurus', 'ankylosaurus', 'tyrannosaurus', 'spinosaurus', 'allosaurus', 'nanuqsaurus', 'therizinosaurus', 'iguanodon')
+    ALPHAS = ('tyrannosaurus', 'allosaurus', 'nanuqsaurus', 'spinosaurus', 'sarcosuchus', 'baryonyx', 'velociraptor', 'dilophosaurus', 'carnotaurus', 'deinonychus')
 
     def _bag_panels(s):
         """The outermost side panel of the saddle on each flank (blanket flap, basket wall or chest): bags hang there."""

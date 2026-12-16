@@ -32,4 +32,6 @@ public class HeavyRenderState extends LivingEntityRenderState {
     /** A rare wild alpha: darker, scarred. */
     public boolean alpha;
     public boolean bags;
+    /** Blocks (at adult size) the body is lowered while it lies down to rest; see client/alive/RestPose. */
+    public float rest;
 }

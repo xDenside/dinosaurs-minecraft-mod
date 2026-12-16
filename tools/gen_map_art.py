@@ -53,3 +53,8 @@ if len(sys.argv) > 1:
     for k, s in enumerate((1, 2, 4)):
         t = MAP.resize((16 * s, 16 * s), Image.NEAREST); sheet.paste(t, (230 + k * 60, 80), t)
     sheet.save(sys.argv[1])
+
+# Nobody left maps lying about: you draw your own, once a tooth tells you what rock to look for.
+D = A.parent.parent / 'data/dinosaurs'
+js(D / 'recipe/fossil_map.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+   'ingredients': ['minecraft:map', 'dinosaurs:fossil_tooth', 'minecraft:bone'], 'result': {'id': 'dinosaurs:fossil_map'}})

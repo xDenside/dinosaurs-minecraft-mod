@@ -133,10 +133,31 @@ public final class Species {
             "carnotaurus", Era.CRETACEOUS, BehaviorClass.SKIRMISHER,
             1.5F, 3.0F, 70.0, 0.3, 10.0, 36.0);
 
+    // more forest kinds and the canyon pack
+    /** A big plant eater with a spike for a thumb; walks on two legs or four. Rideable, two seats. */
+    public static final DinosaurSpecies IGUANODON = new DinosaurSpecies(
+            "iguanodon", Era.CRETACEOUS, BehaviorClass.HERD_GRAZER,
+            1.8F, 3.0F, 90.0, 0.2, 8.0, 28.0);
+
+    /** A crow-sized glider with four feathered wings: climbs trees and glides from one to the next. */
+    public static final DinosaurSpecies MICRORAPTOR = new DinosaurSpecies(
+            "microraptor", Era.CRETACEOUS, BehaviorClass.SMALL_CRITTER,
+            0.5F, 0.5F, 6.0, 0.3, 1.0, 16.0);
+
+    /** Bigger than a Velociraptor; packs of three or four that come at you from the sides. */
+    public static final DinosaurSpecies DEINONYCHUS = new DinosaurSpecies(
+            "deinonychus", Era.CRETACEOUS, BehaviorClass.PACK_HUNTER,
+            1.2F, 2.3F, 40.0, 0.31, 6.0, 32.0);
+
+    /** The Stegosaurus' small cousin: spikes down its back and a long one out of each shoulder. */
+    public static final DinosaurSpecies KENTROSAURUS = new DinosaurSpecies(
+            "kentrosaurus", Era.JURASSIC, BehaviorClass.ARMORED_TANK,
+            1.6F, 1.8F, 60.0, 0.19, 7.0, 20.0);
+
     public static final List<DinosaurSpecies> ALL = List.of(TYRANNOSAURUS, TRICERATOPS, BRACHIOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS,
             VELOCIRAPTOR, PTERANODON, GALLIMIMUS, STEGOSAURUS, ALLOSAURUS, PACHYRHINOSAURUS, NANUQSAURUS, DIPLODOCUS, COMPSOGNATHUS, PLESIOSAURUS, MOSASAURUS,
             SPINOSAURUS, QUETZALCOATLUS, ICHTHYOSAURUS, ARCHELON, SARCOSUCHUS, BARYONYX, PROTOCERATOPS, OVIRAPTOR, DILOPHOSAURUS, PACHYCEPHALOSAURUS,
-            THERIZINOSAURUS, TROODON, CARNOTAURUS);
+            THERIZINOSAURUS, TROODON, CARNOTAURUS, IGUANODON, MICRORAPTOR, DEINONYCHUS, KENTROSAURUS);
 
     /** Thick fur or feathers: nothing keeps a friend warmer. */
     public static boolean shaggy(DinosaurSpecies species) {

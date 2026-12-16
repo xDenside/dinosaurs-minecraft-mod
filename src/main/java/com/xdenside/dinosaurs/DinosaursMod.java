@@ -56,11 +56,19 @@ public final class DinosaursMod {
 
         CompanionTests.register(modBus);
         com.xdenside.dinosaurs.test.DigTests.register(modBus);
+        com.xdenside.dinosaurs.test.RaceTests.register(modBus);
         com.xdenside.dinosaurs.test.NewKindsTests.register(modBus);
+        com.xdenside.dinosaurs.test.MoreKindsTests.register(modBus);
         com.xdenside.dinosaurs.ranch.Ranch.register(modBus);
+        com.xdenside.dinosaurs.race.Races.register(modBus);
+        com.xdenside.dinosaurs.camera.Camera.register(modBus);
         com.xdenside.dinosaurs.test.CraftTests.register(modBus);
         com.xdenside.dinosaurs.test.LifeTests.register(modBus);
         com.xdenside.dinosaurs.life.Life.register(modBus);
+        com.xdenside.dinosaurs.alive.Alive.register(modBus);
+        com.xdenside.dinosaurs.test.AliveTests.register(modBus);
+        com.xdenside.dinosaurs.life.sky.SkyLife.register(modBus);
+        com.xdenside.dinosaurs.test.SkyTests.register(modBus);
         modBus.addListener(RideAttack::register);
         modBus.addListener(JournalSync::register);
         modBus.addListener(NameDinosaur::register);

@@ -24,7 +24,6 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 /** The {@link WildernessFeature} kinds of the far lands and the sea caves. Each stays within the chunks next to its own. */
 final class FarLandFeatures {
-    static final ResourceKey<LootTable> SEA_CAVE_LOOT = ResourceKey.create(Registries.LOOT_TABLE, DinosaursMod.id("chests/sea_cave"));
     /** The rock bands of the canyon walls from the top down: thickness and block. The same list as CANYON_BANDS in tools/gen_delta_data.py. */
     private static final Object[][] BANDS = {{4, Blocks.TERRACOTTA}, {2, Blocks.DYED_TERRACOTTA.orange()}, {5, Blocks.TERRACOTTA}, {1, Blocks.DYED_TERRACOTTA.yellow()},
             {3, Blocks.DYED_TERRACOTTA.red()}, {6, Blocks.TERRACOTTA}, {2, Blocks.DYED_TERRACOTTA.white()}, {4, Blocks.DYED_TERRACOTTA.orange()}, {1, Blocks.DYED_TERRACOTTA.brown()},
@@ -121,7 +120,7 @@ final class FarLandFeatures {
         return true;
     }
 
-    /** An old dig: a shallow oval hollow in pale layered rock, with the bones of something big lying in the floor. */
+    /** A fossil bed the rain has opened: a shallow oval hollow in pale layered rock, with the bones of something big lying in the floor. */
     static boolean fossilBed(WorldGenLevel level, RandomSource random, BlockPos o) {
         int y0 = ground(level, o.getX(), o.getZ());
         if (y0 < 64 || hot(level, o.atY(y0), 9)) {
@@ -393,15 +392,6 @@ final class FarLandFeatures {
                     }
                 }
             }
-        }
-        // the chest stands at the back, on the floor
-        BlockPos chest = middle.relative(way, (int) rx - 2);
-        while (carved.contains(chest.below()) && chest.getY() > middle.getY() - 5) {
-            chest = chest.below();
-        }
-        if (carved.contains(chest)) {
-            level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, way.getOpposite()).setValue(ChestBlock.WATERLOGGED, chest.getY() <= 62), 2);
-            RandomizableContainer.setBlockEntityLootTable(level, random, chest, SEA_CAVE_LOOT);
         }
     }
 }

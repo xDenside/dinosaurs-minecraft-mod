@@ -333,9 +333,9 @@ make_biome('cretaceous_delta', ['bones', 'boulders', 'tree_redwood_sparse', 'tre
 make_biome('delta_river', ['horsetails', 'minecraft:patch_waterlily', 'minecraft:seagrass_river', 'minecraft:patch_sugar_cane', 'minecraft:patch_firefly_bush_near_water'],
            '#86b049', '#5f9a34', '#86bfe6', '#d8dcc8', '#3f8f86', SMALL + [spawn(PTERA, 2, 4, 2)], 'delta', [('dinosaurs:mist', 0.0002)], haze=(30, 480))
 make_biome('magnolia_grove', ['boulders', 'tree_magnolia', 'tree_redwood_sparse', 'tree_fern_sparse', 'cycads', 'grove_flowers', 'big_ferns_few', 'meadow_cover', 'fallen_log'],
-           '#93b850', '#6ca23c', '#92c3e8', '#ecd9cb', '#48958c', SMALL + [spawn(PARA, 4, 6, 5), spawn(TRIKE, 3, 5, 3), spawn(RAPTOR, 3, 3, 1), spawn(GALLI, 5, 7, 2), spawn(COMPY, 4, 8, 4), spawn('dinosaurs:therizinosaurus', 1, 2, 1), spawn('dinosaurs:troodon', 3, 4, 1)], 'delta', [('dinosaurs:pollen', 0.006)], haze=(30, 420))
+           '#93b850', '#6ca23c', '#92c3e8', '#ecd9cb', '#48958c', SMALL + [spawn(PARA, 4, 6, 5), spawn(TRIKE, 3, 5, 3), spawn(RAPTOR, 3, 3, 1), spawn(GALLI, 5, 7, 2), spawn(COMPY, 4, 8, 4), spawn('dinosaurs:therizinosaurus', 1, 2, 1), spawn('dinosaurs:troodon', 3, 4, 1), spawn('dinosaurs:iguanodon', 3, 5, 3), spawn('dinosaurs:microraptor', 2, 4, 2)], 'delta', [('dinosaurs:pollen', 0.006)], haze=(30, 420))
 make_biome('jungle_edge', ['waterfall', 'boulders', 'tree_redwood', 'tree_redwood_young', 'tree_giant', 'tree_canopy', 'tree_fern', 'fallen_giant', 'fallen_log', 'cycads', 'big_ferns', 'big_leaves', 'ground_ferns', 'minecraft:vines'],
-           '#5f9a35', '#3f8427', '#7fb3d6', '#b9c9a8', '#37806c', SMALL + [spawn(RAPTOR, 3, 5, 5), spawn(REX, 1, 1, 3), spawn(ANKY, 1, 2, 2), spawn(PARA, 3, 5, 2), spawn('dinosaurs:therizinosaurus', 1, 1, 1)], 'jungle', [POLLEN, MIST], haze=(12, 300))
+           '#5f9a35', '#3f8427', '#7fb3d6', '#b9c9a8', '#37806c', SMALL + [spawn(RAPTOR, 3, 5, 5), spawn(REX, 1, 1, 3), spawn(ANKY, 1, 2, 2), spawn(PARA, 3, 5, 2), spawn('dinosaurs:therizinosaurus', 1, 1, 1), spawn('dinosaurs:iguanodon', 2, 4, 2)], 'jungle', [POLLEN, MIST], haze=(12, 300))
 make_biome('volcano_slopes', ['boulders', 'tree_snag', 'ash_scrub', 'tree_fern_sparse'], '#8c9a52', '#6f8740', '#a7adb0', '#b9a596', '#4c7f7c', [spawn('minecraft:rabbit', 1, 2, 1), spawn(ANKY, 2, 3, 4), spawn(PTERA, 2, 3, 2)], 'volcano',
            particles=[('minecraft:white_ash', 0.03), ('minecraft:ash', 0.02)], temp=1.6, haze=(20, 420))
 make_biome('stone_towers', ['waterfall', 'boulders_many', 'tree_araucaria_sparse', 'tree_canopy', 'tree_fern', 'fallen_log', 'big_ferns', 'big_leaves', 'ground_ferns', 'minecraft:vines'],
@@ -348,7 +348,7 @@ make_biome('hidden_valley', ['boulders', 'tree_magnolia_sparse', 'tree_araucaria
 
 # The Conifer Valleys and the Snowlands.
 make_biome('conifer_valleys', ['waterfall', 'boulders', 'hot_spring_rare', 'tree_redwood_grove', 'tree_fir', 'tree_fir_few', 'tree_ginkgo', 'fallen_giant', 'horsetails', 'big_ferns_few', 'forest_cover'],
-           '#6f9a4e', '#4f8040', '#8fb4cf', '#c2cfd0', '#3a7788', SMALL + [spawn(STEGO, 2, 4, 5), spawn(ALLO, 2, 2, 2), spawn(PTERA, 2, 3, 1), spawn(DIPLO, 3, 4, 1), spawn(COMPY, 4, 6, 3), spawn('dinosaurs:therizinosaurus', 1, 3, 3), spawn('dinosaurs:troodon', 3, 5, 2)], 'conifer', [('dinosaurs:mist', 0.0002), ('dinosaurs:pollen', 0.001)], temp=0.5, haze=(16, 330))
+           '#6f9a4e', '#4f8040', '#8fb4cf', '#c2cfd0', '#3a7788', SMALL + [spawn(STEGO, 2, 4, 5), spawn(ALLO, 2, 2, 2), spawn(PTERA, 2, 3, 1), spawn(DIPLO, 3, 4, 1), spawn(COMPY, 4, 6, 3), spawn('dinosaurs:therizinosaurus', 1, 3, 3), spawn('dinosaurs:troodon', 3, 5, 2), spawn('dinosaurs:iguanodon', 3, 5, 2), spawn('dinosaurs:microraptor', 2, 4, 3), spawn('dinosaurs:kentrosaurus', 2, 4, 3)], 'conifer', [('dinosaurs:mist', 0.0002), ('dinosaurs:pollen', 0.001)], temp=0.5, haze=(16, 330))
 make_biome('misty_peaks', ['waterfall', 'boulders_many', 'tree_fir_few', 'peak_cover'],
            '#7a9a5a', '#58824a', '#a3bfd4', '#d3dce0', '#3a7788', [spawn('minecraft:goat', 1, 3, 2), spawn(PTERA, 2, 4, 4)], 'highlands', [('dinosaurs:mist', 0.0004)], temp=0.22, haze=(10, 300))
 make_biome('mountain_lake', ['horsetails', 'minecraft:patch_waterlily', 'minecraft:seagrass_river'],
@@ -378,7 +378,7 @@ make_biome('volcanic_badlands', ['bones', 'fossil_beds', 'hot_vents', 'tree_dead
            '#8c8a5a', '#6f7a48', '#b0a69c', '#a8978a', '#4c7f7c', [spawn(ANKY, 2, 3, 3), spawn(PTERA, 2, 3, 2), spawn('dinosaurs:protoceratops', 3, 5, 6), spawn('dinosaurs:oviraptor', 1, 2, 3), spawn('dinosaurs:quetzalcoatlus', 1, 2, 1), spawn('dinosaurs:carnotaurus', 1, 1, 2)], 'volcano',
            [('minecraft:white_ash', 0.02), ('minecraft:ash', 0.015)], temp=1.6, haze=(24, 360), music='badlands')
 make_biome('red_canyons', ['stone_arches', 'canyon_fossils', 'tree_dead', 'dry_scrub', 'cycads'],
-           '#b8a55a', '#9a9a4a', '#8ec2ea', '#e8d2b4', '#3f8f86', [spawn(GALLI, 5, 8, 3), spawn(RAPTOR, 2, 3, 2), spawn('dinosaurs:dilophosaurus', 2, 3, 4), spawn('dinosaurs:pachycephalosaurus', 2, 4, 5), spawn('dinosaurs:quetzalcoatlus', 1, 2, 2)], 'highlands',
+           '#b8a55a', '#9a9a4a', '#8ec2ea', '#e8d2b4', '#3f8f86', [spawn(GALLI, 5, 8, 3), spawn(RAPTOR, 2, 3, 2), spawn('dinosaurs:dilophosaurus', 2, 3, 4), spawn('dinosaurs:pachycephalosaurus', 2, 4, 5), spawn('dinosaurs:quetzalcoatlus', 1, 2, 2), spawn('dinosaurs:deinonychus', 3, 4, 2)], 'highlands',
            None, temp=1.4, haze=(60, 620), music='desert', rain=False)
 
 ZONES = ['delta_river', 'cretaceous_delta', 'magnolia_grove', 'jungle_edge', 'volcano_slopes', 'stone_towers', 'cloud_highlands', 'hidden_valley',

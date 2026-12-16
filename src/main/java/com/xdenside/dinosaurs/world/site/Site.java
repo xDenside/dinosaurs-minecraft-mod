@@ -45,6 +45,14 @@ public enum Site {
         return this == DIG;
     }
 
+    /**
+     * Places only people would leave: camps and digs. Nobody else was ever here, so they are no longer built, kept clear or
+     * written down. They stay in the list so that every other place stays where it was.
+     */
+    public boolean gone() {
+        return this == CAMP || this == DIG;
+    }
+
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }

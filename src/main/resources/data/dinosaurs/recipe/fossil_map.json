@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:map",
+    "dinosaurs:fossil_tooth",
+    "minecraft:bone"
+  ],
+  "result": {
+    "id": "dinosaurs:fossil_map"
+  }
+}

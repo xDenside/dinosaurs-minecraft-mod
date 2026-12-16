@@ -8,6 +8,8 @@
     "dinosaurs:incubator",
     "dinosaurs:fossil_lab",
     "dinosaurs:paddock_gate",
-    "dinosaurs:hitching_post"
+    "dinosaurs:hitching_post",
+    "dinosaurs:race_flag",
+    "dinosaurs:start_post"
   ]
 }

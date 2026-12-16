@@ -204,7 +204,14 @@ public class FlyerEntity extends CompanionEntity {
         if (!air) {
             if (giant()) {
                 stroll(level);
+            } else if (perchUntil != 0 && (tickCount > perchUntil || isInWater() || getLastHurtByMob() != null && tickCount - getLastHurtByMobTimestamp() < 40)) {
+                perchUntil = 0;
+                perchAt = null;
+                launch();
             }
+            return;
+        }
+        if (perchAt != null && glideDown(level)) {
             return;
         }
         if (giant() && tickCount % 200 == 0 && random.nextInt(6) == 0 && !young() && land(level)) {
@@ -367,6 +374,49 @@ public class FlyerEntity extends CompanionEntity {
         if (horizontalCollision) {      // up and over
             setDeltaMovement(getDeltaMovement().x, 0.32, getDeltaMovement().z);
         }
+    }
+
+    // --- scavenging (see alive/Carcasses) ----------------------------------------------------------------------------
+
+    private @Nullable Vec3 perchAt;
+    private int perchUntil;
+
+    /** A wild one circles over this spot for a while. */
+    public void circleOver(Vec3 spot, int ticks) {
+        if (!isTame()) {
+            centre = spot;
+            moveOn = tickCount + ticks;
+        }
+    }
+
+    /** A wild one glides down to this spot, stands about there until the time is up, and takes off again. */
+    public void perch(Vec3 spot, int ticks) {
+        if (!isTame() && !young()) {
+            perchAt = spot;
+            perchUntil = tickCount + ticks;
+        }
+    }
+
+    /** Whether it is down on the ground beside a carcass, or on its way there. */
+    public boolean perching() {
+        return perchUntil != 0;
+    }
+
+    /** A long glide down to the perch; true while it is on the way. */
+    private boolean glideDown(ServerLevel level) {
+        if (tickCount > perchUntil) {
+            perchAt = null;
+            perchUntil = 0;
+            return false;
+        }
+        Vec3 to = perchAt.subtract(position());
+        double far = to.horizontalDistance();
+        steer(to, perchAt.y + Math.min(far * 0.45, 30), Mth.clamp(far * 0.04, 0.18, 0.6), 6, 0.35);
+        if (far < 2.5 && getY() - perchAt.y < 2.5 || airTicks > 40 && onGround()) {
+            setAir(false);
+            setDeltaMovement(getDeltaMovement().multiply(0.3, 0, 0.3));
+        }
+        return true;
     }
 
     /** Comes down on open dry ground below, if there is any, for a walk. */

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#minecraft:meat",
+    "#minecraft:fishes",
+    "#minecraft:eggs",
+    "dinosaurs:dinosaur_meat",
+    "dinosaurs:cooked_dinosaur_meat"
+  ]
+}

@@ -56,10 +56,16 @@ public final class JournalClient {
                 toast(Component.translatable("journal.dinosaurs.place." + place.id()), "found");
             }
         }
-        for (int page = 1; page <= JournalNotes.PAGES; page++) {
-            if (JournalNotes.pageKey(page).equals(payload.fresh())) {
-                JournalScreen.turnToPage(page);
-                toast(Component.translatable("journal.dinosaurs.page", page), page == 2 || page == 3 || page == 5 ? "page.lead" : "page.new");
+        for (Site place : JournalNotes.PLACES) {
+            if (("spotted/" + place.id()).equals(payload.fresh())) {
+                JournalScreen.turnTo(place);
+                toast(Component.translatable("journal.dinosaurs.place." + place.id()), "spotted");
+            }
+        }
+        for (DinosaurSpecies species : com.xdenside.dinosaurs.entity.dinosaur.Species.ALL) {
+            if (com.xdenside.dinosaurs.journal.FieldJournal.photoKey(species).equals(payload.fresh())) {
+                JournalScreen.turnTo(species);
+                toast(Component.translatable("entity.dinosaurs." + species.id()), "photo.new");
             }
         }
         if (payload.fresh().startsWith("fossil/")) {

@@ -19,7 +19,7 @@ import net.minecraft.core.BlockPos;
  */
 public record JournalNotes(Map<String, Entry> entries, Optional<BlockPos> lair, Map<String, BlockPos> leads) {
     /** The sites that have a page of their own, in the order of the book. */
-    public static final List<Site> PLACES = List.of(Site.CAMP, Site.TAR_PIT, Site.TITAN, Site.VALLEY);
+    public static final List<Site> PLACES = List.of(Site.TAR_PIT, Site.TITAN, Site.VALLEY);
     /** How many loose pages there are to find. */
     public static final int PAGES = 8;
 
@@ -107,11 +107,12 @@ public record JournalNotes(Map<String, Entry> entries, Optional<BlockPos> lair, 
 
     /** Which far land an animal lives in, if it lives in one. */
     public static Optional<String> land(DinosaurSpecies species) {
-        return Optional.ofNullable(species == Species.STEGOSAURUS || species == Species.ALLOSAURUS || species == Species.THERIZINOSAURUS || species == Species.TROODON ? FOREST : Species.shaggy(species) ? SNOW
+        return Optional.ofNullable(species == Species.STEGOSAURUS || species == Species.ALLOSAURUS || species == Species.THERIZINOSAURUS || species == Species.TROODON
+                || species == Species.IGUANODON || species == Species.MICRORAPTOR || species == Species.KENTROSAURUS ? FOREST : Species.shaggy(species) ? SNOW
                 : SEA_ANIMALS.contains(species) ? SEA
                 : species == Species.SARCOSUCHUS || species == Species.BARYONYX ? SWAMP
                 : species == Species.PROTOCERATOPS || species == Species.OVIRAPTOR || species == Species.CARNOTAURUS ? BADLANDS
-                : species == Species.DILOPHOSAURUS || species == Species.PACHYCEPHALOSAURUS ? CANYON : null);
+                : species == Species.DILOPHOSAURUS || species == Species.PACHYCEPHALOSAURUS || species == Species.DEINONYCHUS ? CANYON : null);
     }
 
     /** How many of the species other than the T. rex have been seen. */

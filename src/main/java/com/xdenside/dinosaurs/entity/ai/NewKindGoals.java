@@ -212,6 +212,9 @@ final class NewKindGoals {
 
         @Override
         public void tick() {
+            if (branch == null) {
+                return;
+            }
             ticks++;
             Vec3 at = Vec3.atCenterOf(branch);
             dino.getLookControl().setLookAt(at.x, at.y, at.z, 10, 40);

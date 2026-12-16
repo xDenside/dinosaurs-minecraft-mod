@@ -625,6 +625,114 @@
       "apply": {
         "model": "dinosaurs:block/troodon_egg_hatching"
       }
+    },
+    {
+      "when": {
+        "egg": "24",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/iguanodon_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "24",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/iguanodon_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "24",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/iguanodon_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "25",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/microraptor_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "25",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/microraptor_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "25",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/microraptor_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "26",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/deinonychus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "26",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/deinonychus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "26",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/deinonychus_egg_hatching"
+      }
+    },
+    {
+      "when": {
+        "egg": "27",
+        "cracks": "0"
+      },
+      "apply": {
+        "model": "dinosaurs:block/kentrosaurus_egg"
+      }
+    },
+    {
+      "when": {
+        "egg": "27",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "dinosaurs:block/kentrosaurus_egg_cracked"
+      }
+    },
+    {
+      "when": {
+        "egg": "27",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "dinosaurs:block/kentrosaurus_egg_hatching"
+      }
     }
   ]
 }

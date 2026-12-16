@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "L": "#minecraft:logs",
+    "W": "minecraft:white_wool",
+    "B": "minecraft:black_wool"
+  },
+  "pattern": [
+    "LW",
+    "LB",
+    "L "
+  ],
+  "result": {
+    "id": "dinosaurs:start_post"
+  }
+}

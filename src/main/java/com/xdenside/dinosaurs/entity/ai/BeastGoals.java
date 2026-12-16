@@ -41,6 +41,10 @@ final class BeastGoals {
     /** Adds the goals for one of them; false for every other kind. */
     static boolean add(DinosaurEntity dino) {
         switch (dino) {
+            case com.xdenside.dinosaurs.entity.dinosaur.IguanodonEntity thumb -> MoreKindGoals.iguanodon(thumb);
+            case com.xdenside.dinosaurs.entity.dinosaur.MicroraptorEntity glider -> MoreKindGoals.microraptor(glider);
+            case com.xdenside.dinosaurs.entity.dinosaur.DeinonychusEntity claw -> MoreKindGoals.deinonychus(claw);
+            case com.xdenside.dinosaurs.entity.dinosaur.KentrosaurusEntity spikes -> MoreKindGoals.kentrosaurus(spikes);
             case SarcosuchusEntity croc -> sarcosuchus(croc);
             case BaryonyxEntity fisher -> baryonyx(fisher);
             case DilophosaurusEntity spitter -> dilophosaurus(spitter);
